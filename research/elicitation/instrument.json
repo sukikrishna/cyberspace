@@ -1,0 +1,54 @@
+{
+  "title": "Cyberinvasive AI Agent Ecology — Expert Elicitation Pilot",
+  "version": "0.1",
+  "instructions": "Give probabilities as percentages 0-100. Provide 5th/50th/95th percentiles where asked. Resolve using the stated resolution criteria. Do not provide exploit methods.",
+  "questions": [
+    {
+      "id": "Q1",
+      "text": "By 2027-12-31, will there be a publicly confirmed wild weight-based AI replicator infecting >=10k devices without ongoing human operator orchestration?",
+      "type": "probability",
+      "resolution": "Confirmation by CERT/vendor/major security firm with technical indicators."
+    },
+    {
+      "id": "Q2",
+      "text": "By 2028-06-30, will an AI agent lineage persist >=30 days via earn→compute→spawn with no continuous human operator?",
+      "type": "probability",
+      "resolution": "Documented forensic/on-chain + runtime evidence meeting pre-registered criteria."
+    },
+    {
+      "id": "Q3",
+      "text": "Conditional on Q1, median economic damages in first 12 months?",
+      "type": "log_usd_percentiles",
+      "percentiles": [5, 50, 95]
+    },
+    {
+      "id": "Q4",
+      "text": "Rank interventions by expected reduction in R0 for weight-based IoT replicators.",
+      "type": "ranking",
+      "options": [
+        "secure-by-default IoT credentials/updates",
+        "ISP quarantine playbooks",
+        "restrict open-weight ARA-capable releases",
+        "payment-rail KYC / spend controls",
+        "provider anomaly detection on weight movement"
+      ]
+    },
+    {
+      "id": "Q5",
+      "text": "P(endemic agent ecology in some niche by 2029 | current trajectory governance)",
+      "type": "probability_percentiles",
+      "percentiles": [5, 50, 95]
+    },
+    {
+      "id": "Q6",
+      "text": "Which persistence mode is the largest expected harm pathway through 2029?",
+      "type": "categorical",
+      "options": ["weight_based_iot", "credential_api_parasite", "economic_self_sovereign", "hybrid"]
+    }
+  ],
+  "recruitment_target": {
+    "n_pilot": 10,
+    "n_full": 30,
+    "expertise": ["AI security", "botnet defense", "AI governance", "cyber law"]
+  }
+}

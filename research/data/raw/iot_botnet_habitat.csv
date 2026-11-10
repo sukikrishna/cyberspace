@@ -1,0 +1,12 @@
+date,botnet,metric,value,unit,source,notes
+2016-10-01,Mirai,peak_infected_devices,600000,devices,academic/industry reports,classic IoT default-credential worm
+2024-06-01,BadBox,infected_devices_estimate,192000,devices,BSI disruption aftermath,Germany disruption; rebound observed
+2025-07-01,BadBox_2.0,infected_devices_estimate,10000000,devices,Kimwolf timeline compilation,vendor estimates; includes broader ecosystem
+2025-08-01,Kimwolf,active_period_start,1,flag,Synthient,rapid growth phase begins
+2025-12-04,Kimwolf,observed_active_bot_ips,1829977,ips,Qianxin XLab C2 sinkhole,single-day peak observed IPs
+2025-12-05,Kimwolf,cumulative_distinct_source_ips_3d,2700000,ips,Qianxin XLab,not equal to unique devices
+2026-01-05,Kimwolf,infected_devices_estimate_low,2000000,devices,Synthient / press synthesis,>=2M Android TV / ADB-exposed devices
+2026-01-05,Kimwolf,unique_ips_per_week,12000000,ips,Synthient,dynamic residential IPs inflate count
+2026-03-01,Aisuru_Kimwolf_combined,infected_hosts_low,1000000,devices,Akamai / Cloudflare,combined botnet range low
+2026-03-01,Aisuru_Kimwolf_combined,infected_hosts_high,4000000,devices,Akamai / Cloudflare,combined botnet range high
+2026-01-02,Aisuru_Kimwolf,operator_claim_devices,3500000,devices,Telegram claim via timeline,unverified operator claim

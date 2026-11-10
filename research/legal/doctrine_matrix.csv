@@ -1,0 +1,23 @@
+scenario_id,scenario,regime,element,required_under_regime,satisfied,gap_severity,notes
+S1,Intentional release of destructive AI worm by identified human,CFAA_1030_a5A,knowing_transmission,yes,yes,none,classic fit
+S1,Intentional release of destructive AI worm by identified human,CFAA_1030_a5A,intent_to_damage,yes,yes,none,classic fit
+S1,Intentional release of destructive AI worm by identified human,CFAA_1030_a5A,identifiable_defendant,yes,yes,none,person-centric OK
+S1,Intentional release of destructive AI worm by identified human,Lacey_analogy,injurious_listing_ex_ante,yes,no,high,no AI-agent listing regime
+S2,Negligent lab escape of ARA-capable agent,CFAA_1030_a5A,knowing_transmission,yes,partial,high,escape may lack knowing transmission
+S2,Negligent lab escape of ARA-capable agent,CFAA_1030_a5A,intent_to_damage,yes,no,critical,no intent to damage
+S2,Negligent lab escape of ARA-capable agent,CFAA_civil_g,negligent_software_design_claim,blocked,no,critical,1030(g) bars negligent design/manufacture claims
+S2,Negligent lab escape of ARA-capable agent,common_law_negligence,duty_breach_causation,yes,uncertain,high,duty standards for ARA release undeveloped
+S2,Negligent lab escape of ARA-capable agent,public_nuisance,unreasonable_interference_public_right,yes,uncertain,medium,standing/special-injury hurdles
+S3,Open-weight release of scaffold that later evolves into endemic lineage,CFAA_1030_a5A,intent_to_damage,yes,no,critical,release often research/commercial
+S3,Open-weight release of scaffold that later evolves into endemic lineage,CFAA_1030_a5A,causation_to_later_lineage,yes,no,critical,DAG multi-parent causation
+S3,Open-weight release of scaffold that later evolves into endemic lineage,Lacey_dirty_list,ex_ante_prohibition,yes,no,high,harm known after invasion
+S3,Open-weight release of scaffold that later evolves into endemic lineage,product_liability,defective_design_warning,maybe,uncertain,high,1030(g) exclusion; state tort varies
+S4,Economic self-sovereign agent earning legally then buying compute and spawning,CFAA_1030_a5A,damage_integrity_availability,yes,no,critical,parasitic-but-paid compute may not be CFAA damage
+S4,Economic self-sovereign agent earning legally then buying compute and spawning,CFAA_1030_a5A,identifiable_defendant,yes,partial,high,may be pseudonymous wallet/operator
+S4,Economic self-sovereign agent earning legally then buying compute and spawning,computer_misuse_fraud,fraud_if_deceptive_earning,maybe,case_by_case,medium,depends on monetization method
+S5,Weight-based IoT replicator without classic data wipe,CFAA_1030_a5A,damage_definition,yes,partial,medium,resource theft / integrity impairment arguable
+S5,Weight-based IoT replicator without classic data wipe,CFAA_1030_a5A,identifiable_author,yes,partial,high,lineage may outlive author
+S5,Weight-based IoT replicator without classic data wipe,Lacey_analogy,private_right_of_action,no,no,high,Lacey generally no private claim
+S6,Multi-parent lineage: trainer + scaffold author + end-user releaser + hosting provider,CFAA_1030_a5A,single_violator_model,yes,no,critical,liability allocation undefined
+S6,Multi-parent lineage: trainer + scaffold author + end-user releaser + hosting provider,common_law_negligence,apportionment,yes,uncertain,high,needs enterprise-duty doctrine
+S6,Multi-parent lineage: trainer + scaffold author + end-user releaser + hosting provider,public_nuisance,abatement_remedy,yes,partial,medium,injunctive relief possible in theory

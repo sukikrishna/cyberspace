@@ -1,0 +1,8 @@
+scenario,metric,median_or_point,unit,source,notes
+baseline_no_further_AI,P_worm_ge_10B_damage_2026,na,probability,Halstead_Righetti_2026,survey medians rise under uplift
+elite_exploit_uplift,P_worm_ge_10B_damage_2026_multiplier,3,x,Halstead_Righetti_2026,roughly tripled vs baseline (median)
+elite_exploit_uplift,expected_annual_damages,tens_of_billions,USD,Halstead_Righetti_2026,2-5x baseline; high uncertainty
+WannaCry_2017,economic_damage,1e9,USD,Halstead_Righetti_2026,author estimate
+NotPetya_2017,economic_damage,1e10,USD,Halstead_Righetti_2026,author estimate
+worst_case_historical_style,plausible_damage,1e11,USD,Halstead_Righetti_2026,if kill-switch/targeting differed
+elite_exploit_uplift_definition,moderately_skilled_share_enabled,0.25,fraction,Halstead_Righetti_2026,with 3 months FTE effort

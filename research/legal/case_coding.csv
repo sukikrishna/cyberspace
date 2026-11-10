@@ -1,0 +1,13 @@
+case_or_authority,year,domain,holding_or_doctrine,relevance_to_agents,source_type
+18_USC_1030_a5A,current,virus_criminal,knowing transmission + intentional unauthorized damage,covers intentional AI worm release by humans; misses negligent escape,statute
+18_USC_1030_g,current,virus_civil,civil action available with limits; excludes negligent design/manufacture of HW/SW/firmware,blocks product-style claims for unsafe agent design,statute
+18_USC_42_Lacey_injurious,current,invasive_species,dirty-list import/transport prohibitions; gov penalties,analogue for ex ante listing but lags unknown harms; no AI list,statute
+Trimble_v_Helwig,2020,invasive_species,Lacey Act generally no private cause of action,citizens cannot easily sue releasers under Lacey,case_discussion
+Larsen_Duke_ELPF,1995,invasive_species_tort,argues public nuisance to fill statutory gaps for exotic introductions,template for AI ecology tort theory,law_review
+Shannon_Environs,2008,invasive_species_tort,public nuisance for NIS introduction; standing critical,shows tort gap-filling is jurisdiction-dependent,law_review
+Fordham_IPLJ_virus_note,2008,virus_criminal,CFAA focuses on knowing release/intent damage; writing virus alone not covered; negligence weakly covered,maps directly to agent-release mens rea gap,law_review
+CRS_R47557,2023plus,CFAA_primer,damage = integrity/availability impairment; dual mens rea for a5A,parasitic paid compute may fall outside damage,crs_report
+Restatement_wild_animals_507,classic,strict_liability,possessor of wild animal liable for escape harm despite care,tempting analogy for dangerous digital organisms; not applied to software,restatement
+WannaCry_NotPetya_history,2017,worm_damage,elite exploits + worms caused ~$1B/$10B damages,upper bound reference for human-directed worms vs agent ecology,empirical
+Mirai_ISP_quarantine,2016plus,botnet_remediation,ISP quarantine/notification reduced infections substantially,defense playbook transferable to weight-based replicators,empirical
+Anthropic_ARA_2026,2026,capability,small models approaching autonomous replication on IoT,establishes capability object law must address,empirical
