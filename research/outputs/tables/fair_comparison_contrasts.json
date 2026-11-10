@@ -1,0 +1,8 @@
+{
+  "hybrid_minus_markets_strict": 0.145,
+  "hybrid_minus_compromise_same_cost_strict": 0.2375,
+  "hybrid_minus_above_ceiling_strict": 0.15,
+  "hybrid_minus_below_capability_strict": 0.15,
+  "wsp_minus_hybrid_strict": 0.35000000000000003,
+  "interpretation": "Matched-parameter suite isolates channel effects. Prefer persist_strict over weak persisted. Hybrid need not dominate single paths; ceiling/capability gates remain first-order when parameters are held fixed."
+}

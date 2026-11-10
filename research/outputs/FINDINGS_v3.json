@@ -1,0 +1,100 @@
+{
+  "fair": {
+    "hybrid_minus_markets_strict": 0.145,
+    "hybrid_minus_compromise_same_cost_strict": 0.2375,
+    "hybrid_minus_above_ceiling_strict": 0.15,
+    "hybrid_minus_below_capability_strict": 0.15,
+    "wsp_minus_hybrid_strict": 0.35000000000000003,
+    "interpretation": "Matched-parameter suite isolates channel effects. Prefer persist_strict over weak persisted. Hybrid need not dominate single paths; ceiling/capability gates remain first-order when parameters are held fixed."
+  },
+  "priors": {
+    "viable_by_prior": {
+      "baseline": 0.34025,
+      "optimistic": 0.9985,
+      "pessimistic": 0.01
+    },
+    "finding": "The ~33% baseline viable rate is prior-dependent: optimistic priors raise it, pessimistic priors lower it. Qualitative binding roles of capability and memory remain first-order across priors."
+  },
+  "api_baseline": {
+    "n_habitat_workload_pairs": 30,
+    "viable_pair_rate": 0.4,
+    "under_ceiling_rate": 0.4,
+    "mc_n": 8000,
+    "mc_viable_rate": 0.331375,
+    "mc_viable_ci95": [
+      0.32105952101159524,
+      0.3416904789884047
+    ],
+    "mc_memory_fail_rate": 0.316875,
+    "mc_budget_fail_rate": 0.036,
+    "mc_throughput_fail_rate": 0.0,
+    "mc_capability_fail_rate": 0.475875,
+    "top_binding": {
+      "none": 0.331375,
+      "capability": 0.326625,
+      "memory": 0.174625,
+      "memory|capability": 0.131375,
+      "budget|capability": 0.013
+    },
+    "interpretation": "API/memory ceilings are the practical analogue of IoT size ceilings for agents that live on hosted APIs. Viability requires joint satisfaction of context memory, throughput, budget, and capability floor."
+  },
+  "sir": {
+    "grid_endemic_rate_ceiling1": 0.1728395061728395,
+    "grid_endemic_rate_ceiling0": 0.0,
+    "mc": [
+      {
+        "regime": "under_ceiling_capable",
+        "peak_mean": 17484.86997466342,
+        "peak_ci_lo": 16764.344406012027,
+        "peak_ci_hi": 18074.68236288167,
+        "final_mean": 17484.86997466342,
+        "final_median": 17528.50834979125,
+        "final_infected_fraction": 0.874243498733171,
+        "endemic_rate": 1.0,
+        "n": 200
+      },
+      {
+        "regime": "under_ceiling_weak_cap",
+        "peak_mean": 2245.148184352695,
+        "peak_ci_lo": 21.431020708159313,
+        "peak_ci_hi": 7406.432461194535,
+        "final_mean": 2244.1018370726474,
+        "final_median": 1272.8121471800566,
+        "final_infected_fraction": 0.11220509185363237,
+        "endemic_rate": 0.835,
+        "n": 200
+      },
+      {
+        "regime": "above_ceiling",
+        "peak_mean": 15.0,
+        "peak_ci_lo": 15.0,
+        "peak_ci_hi": 15.0,
+        "final_mean": 6.0322250185963556e-05,
+        "final_median": 6.0322250185963576e-05,
+        "final_infected_fraction": 3.016112509298178e-09,
+        "endemic_rate": 0.0,
+        "n": 200
+      },
+      {
+        "regime": "hardened_recovery",
+        "peak_mean": 13188.027610977115,
+        "peak_ci_lo": 11335.74939383967,
+        "peak_ci_hi": 14691.6063076065,
+        "final_mean": 13188.027610977115,
+        "final_median": 13273.317174323638,
+        "final_infected_fraction": 0.6594013805488558,
+        "endemic_rate": 1.0,
+        "n": 200
+      }
+    ]
+  },
+  "coupled_legacy": {
+    "hybrid_vs_above_ceiling": 0.2885714285714286,
+    "hybrid_vs_below_capability": 0.29714285714285715,
+    "wsp_vs_no_mutation": 0.4057142857142857,
+    "markets_only": 0.9685714285714285,
+    "compromise_only": 0.9857142857142858,
+    "hybrid": 0.8428571428571429,
+    "finding": "Persistence is jointly gated by API/memory/compute ceilings and the capability floor. Either a strong markets path or a strong compromise path can sustain lineages when under-ceiling; raising the ceiling barrier or lowering capability cuts hybrid persistence by ~0.29. WSP-like mutation materially raises persistence vs no mutation; strong eradication cuts it."
+  }
+}
