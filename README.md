@@ -10,7 +10,8 @@ python3 -m venv .venv
 MPLBACKEND=Agg .venv/bin/python research/scripts/run_robust_suite.py
 ```
 
-Primary brief: [`research/outputs/FINDINGS_v2.md`](research/outputs/FINDINGS_v2.md)  
+Primary brief: [`research/outputs/FINDINGS_v3.md`](research/outputs/FINDINGS_v3.md)  
+Argument audit: [`research/ARGUMENT_WEAKNESSES.md`](research/ARGUMENT_WEAKNESSES.md)  
 Audited claims: [`research/CLAIMS.md`](research/CLAIMS.md)  
 Data sources: [`research/DATA_PROVENANCE.md`](research/DATA_PROVENANCE.md)
 

@@ -16,8 +16,9 @@ MPLBACKEND=Agg .venv/bin/python research/scripts/run_all.py
 
 ## Outputs
 
-- `outputs/FINDINGS_v2.md` — **primary** robust-suite brief
-- `outputs/FINDINGS.md` — earlier indicator synthesis
+- `outputs/FINDINGS_v3.md` — **primary** patched findings (fair comparison + prior sensitivity)
+- `outputs/FINDINGS_v2.md` — earlier robust-suite brief
+- `ARGUMENT_WEAKNESSES.md` — known argument gaps and patches
 - `CLAIMS.md` — audited claim register (supported / anchored / rejected)
 - `DATA_PROVENANCE.md` — dataset sources and regeneration notes
 - `outputs/figures/` — plots (api_ceiling_*, coupled_*, sir_*)
