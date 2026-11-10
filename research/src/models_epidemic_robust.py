@@ -48,7 +48,9 @@ def simulate_sir_heterogeneous(
         if remaining <= 0:
             break
 
-    p = infect_p * under_ceiling * capability_gate
+    # Stronger capability gate: below ~0.5 effective transmission collapses
+    gated = float(capability_gate) ** 2
+    p = infect_p * under_ceiling * gated
     # SIS: cleaned hosts return to susceptible (re-infectable IoT / API accounts)
     I_series = []
     for _ in range(days):
@@ -70,7 +72,7 @@ def simulate_sir_heterogeneous(
 
 
 def mean_field_r0(contacts, infect_p, recovery, under_ceiling=1.0, capability_gate=1.0):
-    return contacts * infect_p * under_ceiling * capability_gate / recovery
+    return contacts * infect_p * under_ceiling * (capability_gate**2) / recovery
 
 
 def main():
@@ -119,13 +121,16 @@ def main():
             peaks.append(series.max())
             finals.append(series[-1])
             endemic.append(series[-1] > 50)
+        finals_arr = np.asarray(finals, dtype=float)
         mc_rows.append(
             {
                 "regime": name,
                 "peak_mean": float(np.mean(peaks)),
                 "peak_ci_lo": float(np.percentile(peaks, 2.5)),
                 "peak_ci_hi": float(np.percentile(peaks, 97.5)),
-                "final_mean": float(np.mean(finals)),
+                "final_mean": float(np.mean(finals_arr)),
+                "final_median": float(np.median(finals_arr)),
+                "final_infected_fraction": float(np.mean(finals_arr) / 20_000),
                 "endemic_rate": float(np.mean(endemic)),
                 "n": 200,
             }

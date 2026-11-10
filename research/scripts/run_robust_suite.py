@@ -13,13 +13,16 @@ PY = Path(sys.executable)
 
 STEPS = [
     "models_api_ceiling.py",
+    "models_api_ceiling_priors.py",
     "models_epidemic_robust.py",
     "models_coupled_ecology.py",
+    "models_fair_comparison.py",
     "models_stealth.py",
     "models_dag_evolution.py",
     "models_economy.py",
     "analyze_legal.py",
     "integrate_findings_v2.py",
+    "integrate_findings_v3.py",
 ]
 
 
