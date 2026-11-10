@@ -1,0 +1,104 @@
+{
+  "n_unique_repos": 122,
+  "median_stars": 38.0,
+  "feature_rates": {
+    "wallet": 0.4262295081967213,
+    "autonomy_loop": 0.28688524590163933,
+    "multi_agent": 0.22950819672131148,
+    "spawn_or_deploy": 0.02459016393442623,
+    "tools_browser": 0.0
+  },
+  "high_feature_repos": 16,
+  "top_repos": [
+    {
+      "full_name": "TauricResearch/TradingAgents",
+      "stars": 121707,
+      "feature_count": 1,
+      "html_url": "https://github.com/TauricResearch/TradingAgents"
+    },
+    {
+      "full_name": "FoundationAgents/MetaGPT",
+      "stars": 71233,
+      "feature_count": 1,
+      "html_url": "https://github.com/FoundationAgents/MetaGPT"
+    },
+    {
+      "full_name": "openai/openai-agents-python",
+      "stars": 30592,
+      "feature_count": 1,
+      "html_url": "https://github.com/openai/openai-agents-python"
+    },
+    {
+      "full_name": "deepset-ai/haystack",
+      "stars": 26970,
+      "feature_count": 0,
+      "html_url": "https://github.com/deepset-ai/haystack"
+    },
+    {
+      "full_name": "xbtlin/ai-berkshire",
+      "stars": 17075,
+      "feature_count": 1,
+      "html_url": "https://github.com/xbtlin/ai-berkshire"
+    },
+    {
+      "full_name": "raga-ai-hub/RagaAI-Catalyst",
+      "stars": 16193,
+      "feature_count": 1,
+      "html_url": "https://github.com/raga-ai-hub/RagaAI-Catalyst"
+    },
+    {
+      "full_name": "omnigent-ai/omnigent",
+      "stars": 11305,
+      "feature_count": 0,
+      "html_url": "https://github.com/omnigent-ai/omnigent"
+    },
+    {
+      "full_name": "MervinPraison/PraisonAI",
+      "stars": 9333,
+      "feature_count": 0,
+      "html_url": "https://github.com/MervinPraison/PraisonAI"
+    },
+    {
+      "full_name": "internet-court/internet-court-skill",
+      "stars": 7089,
+      "feature_count": 1,
+      "html_url": "https://github.com/internet-court/internet-court-skill"
+    },
+    {
+      "full_name": "InternLM/MindSearch",
+      "stars": 6945,
+      "feature_count": 1,
+      "html_url": "https://github.com/InternLM/MindSearch"
+    },
+    {
+      "full_name": "BlockRunAI/ClawRouter",
+      "stars": 6661,
+      "feature_count": 2,
+      "html_url": "https://github.com/BlockRunAI/ClawRouter"
+    },
+    {
+      "full_name": "ageerle/ruoyi-ai",
+      "stars": 5824,
+      "feature_count": 1,
+      "html_url": "https://github.com/ageerle/ruoyi-ai"
+    },
+    {
+      "full_name": "simonlin1212/TradingAgents-astock",
+      "stars": 3941,
+      "feature_count": 1,
+      "html_url": "https://github.com/simonlin1212/TradingAgents-astock"
+    },
+    {
+      "full_name": "LazyAGI/LazyLLM",
+      "stars": 3891,
+      "feature_count": 1,
+      "html_url": "https://github.com/LazyAGI/LazyLLM"
+    },
+    {
+      "full_name": "alsk1992/CloddsBot",
+      "stars": 3091,
+      "feature_count": 1,
+      "html_url": "https://github.com/alsk1992/CloddsBot"
+    }
+  ]
+}

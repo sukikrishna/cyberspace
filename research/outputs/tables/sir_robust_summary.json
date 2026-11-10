@@ -1,0 +1,42 @@
+{
+  "grid_endemic_rate_ceiling1": 0.2222222222222222,
+  "grid_endemic_rate_ceiling0": 0.0,
+  "mc": [
+    {
+      "regime": "under_ceiling_capable",
+      "peak_mean": 17484.86997466342,
+      "peak_ci_lo": 16764.344406012027,
+      "peak_ci_hi": 18074.68236288167,
+      "final_mean": 17484.86997466342,
+      "endemic_rate": 1.0,
+      "n": 200
+    },
+    {
+      "regime": "under_ceiling_weak_cap",
+      "peak_mean": 13082.434252772895,
+      "peak_ci_lo": 10906.316792179447,
+      "peak_ci_hi": 15106.880706521002,
+      "final_mean": 13082.434252772895,
+      "endemic_rate": 1.0,
+      "n": 200
+    },
+    {
+      "regime": "above_ceiling",
+      "peak_mean": 15.0,
+      "peak_ci_lo": 15.0,
+      "peak_ci_hi": 15.0,
+      "final_mean": 6.0322250185963556e-05,
+      "endemic_rate": 0.0,
+      "n": 200
+    },
+    {
+      "regime": "hardened_recovery",
+      "peak_mean": 13188.027610977115,
+      "peak_ci_lo": 11335.74939383967,
+      "peak_ci_hi": 14691.6063076065,
+      "final_mean": 13188.027610977115,
+      "endemic_rate": 1.0,
+      "n": 200
+    }
+  ]
+}

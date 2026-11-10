@@ -1,0 +1,9 @@
+{
+  "hosts": 2000000,
+  "contacts_per_day": 5.0,
+  "infection_prob": 0.02,
+  "recovery_per_day": 0.1,
+  "R0": 1.0,
+  "endemic_if_R0_gt_1": false,
+  "final_attack_rate_approx": null
+}

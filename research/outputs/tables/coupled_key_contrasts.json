@@ -1,0 +1,9 @@
+{
+  "hybrid_vs_above_ceiling": 0.2885714285714286,
+  "hybrid_vs_below_capability": 0.29714285714285715,
+  "wsp_vs_no_mutation": 0.4057142857142857,
+  "markets_only": 0.9685714285714285,
+  "compromise_only": 0.9857142857142858,
+  "hybrid": 0.8428571428571429,
+  "finding": "Persistence is jointly gated by API/memory/compute ceilings and the capability floor. Either a strong markets path or a strong compromise path can sustain lineages when under-ceiling; raising the ceiling barrier or lowering capability cuts hybrid persistence by ~0.29. WSP-like mutation materially raises persistence vs no mutation; strong eradication cuts it."
+}

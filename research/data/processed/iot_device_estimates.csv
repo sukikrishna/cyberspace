@@ -1,0 +1,7 @@
+date,botnet,metric,value,unit,source,notes
+2016-10-01,Mirai,peak_infected_devices,600000,devices,academic/industry reports,classic IoT default-credential worm
+2024-06-01,BadBox,infected_devices_estimate,192000,devices,BSI disruption aftermath,Germany disruption; rebound observed
+2025-07-01,BadBox_2.0,infected_devices_estimate,10000000,devices,Kimwolf timeline compilation,vendor estimates; includes broader ecosystem
+2026-01-05,Kimwolf,infected_devices_estimate_low,2000000,devices,Synthient / press synthesis,>=2M Android TV / ADB-exposed devices
+2026-03-01,Aisuru_Kimwolf_combined,infected_hosts_low,1000000,devices,Akamai / Cloudflare,combined botnet range low
+2026-03-01,Aisuru_Kimwolf_combined,infected_hosts_high,4000000,devices,Akamai / Cloudflare,combined botnet range high

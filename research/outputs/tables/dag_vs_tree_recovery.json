@@ -1,0 +1,6 @@
+{
+  "tree_post_rotation_fitness_mean": 0.9699508965827264,
+  "dag_post_rotation_fitness_mean": 0.9961810500018515,
+  "dag_recovery_advantage": 0.026230153419125157,
+  "n_rotation_windows": 200
+}

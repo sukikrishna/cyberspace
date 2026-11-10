@@ -1,0 +1,4 @@
+hosts,contacts_per_day,infection_prob,recovery_per_day,R0,endemic_if_R0_gt_1,final_attack_rate_approx,scenario
+2000000,8.0,0.03,0.07,3.428571428571428,True,0.9675667591052045,weak_iot_defaults
+2000000,3.0,0.01,0.15,0.2,False,,hardened_defaults
+2000000,5.0,0.02,0.25,0.4,False,,isp_quarantine_uplift

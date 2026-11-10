@@ -1,0 +1,23 @@
+{
+  "n_habitat_workload_pairs": 30,
+  "viable_pair_rate": 0.4,
+  "under_ceiling_rate": 0.4,
+  "mc_n": 8000,
+  "mc_viable_rate": 0.331375,
+  "mc_viable_ci95": [
+    0.32105952101159524,
+    0.3416904789884047
+  ],
+  "mc_memory_fail_rate": 0.316875,
+  "mc_budget_fail_rate": 0.036,
+  "mc_throughput_fail_rate": 0.0,
+  "mc_capability_fail_rate": 0.475875,
+  "top_binding": {
+    "none": 0.331375,
+    "capability": 0.326625,
+    "memory": 0.174625,
+    "memory|capability": 0.131375,
+    "budget|capability": 0.013
+  },
+  "interpretation": "API/memory ceilings are the practical analogue of IoT size ceilings for agents that live on hosted APIs. Viability requires joint satisfaction of context memory, throughput, budget, and capability floor."
+}

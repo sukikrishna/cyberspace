@@ -1,0 +1,14 @@
+{
+  "worst_scenario": "S3",
+  "worst_inadequacy": 0.85,
+  "best_scenario": "S1",
+  "best_inadequacy": 0.17500000000000002,
+  "top_failing_elements": {
+    "intent_to_damage": 2,
+    "abatement_remedy": 1,
+    "apportionment": 1,
+    "single_violator_model": 1,
+    "private_right_of_action": 1
+  },
+  "finding": "Classic intentional worm (S1) fits CFAA; negligent escape, open-weight evolution, economic persistence, and multi-parent lineages systematically break intent, damage, defendant, and causation elements."
+}

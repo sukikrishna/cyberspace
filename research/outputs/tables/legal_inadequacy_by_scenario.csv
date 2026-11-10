@@ -1,0 +1,7 @@
+scenario_id,scenario,n_elements,n_gaps,mean_severity,max_severity,critical_gaps,inadequacy_index
+S3,Open-weight release of scaffold that later evolves into endemic lineage,4,4,3.5,4,2,0.85
+S2,Negligent lab escape of ARA-capable agent,5,5,3.2,4,2,0.8
+S4,Economic self-sovereign agent earning legally then buying compute and spawning,3,3,3.0,4,1,0.7666666666666667
+S6,Multi-parent lineage: trainer + scaffold author + end-user releaser + hosting provider,3,3,3.0,4,1,0.7666666666666667
+S5,Weight-based IoT replicator without classic data wipe,3,3,2.6666666666666665,3,0,0.6666666666666667
+S1,Intentional release of destructive AI worm by identified human,4,1,0.75,3,0,0.17500000000000002
