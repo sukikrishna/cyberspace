@@ -182,3 +182,37 @@ def test_compare_forms_prefers_the_generating_form():
     x = np.repeat([2, 4, 8, 16, 32, 64, 128], 15).astype(float)
     y = 5.0 * x**-0.5 * np.exp(rng.normal(0, 0.05, len(x)))
     assert compare_forms(x, y)["best_lolo"] == "power law"
+
+
+# ---- black-box coordination monitor ------------------------------------------------------
+def _ring(n):
+    return np.array([[(i - 1) % n, (i + 1) % n] for i in range(n)])
+
+
+def test_monitor_ignores_independent_actors():
+    from popwatch.monitor import monitor
+    rng = np.random.default_rng(1)
+    a = (rng.random((60, 400)) < 0.05).astype(float)
+    r = monitor(a, _ring(400), rng=rng)
+    assert abs(r.clustering_z) < 3 and not r.contested
+
+
+def test_monitor_flags_pairs_at_the_same_rate():
+    from popwatch.monitor import monitor
+    rng = np.random.default_rng(2)
+    a = np.zeros((60, 400))
+    for t in range(60):
+        s = rng.choice(200, 10, replace=False) * 2
+        a[t, s] = a[t, s + 1] = 1
+    r = monitor(a, _ring(400), rng=rng)
+    assert r.level < 0.1 and r.clustering_z > 10 and r.contested
+
+
+def test_monitor_complementarity_sign():
+    from popwatch.monitor import complementarity
+    rng = np.random.default_rng(3)
+    nbr = _ring(300)
+    a = (rng.random((50, 300)) < 0.3).astype(float)
+    together = ((a[:, nbr] > 0).any(2)) & (a > 0)
+    pay = np.where(together, 2.0, np.where(a > 0, -1.0, 1.0))
+    assert complementarity(a, nbr, pay) > 2.5
