@@ -187,6 +187,11 @@ def e1_jobs(quick=False):
                 kw = {"n_slots": n, "respond_trigger": trig, "respond_thr": thr[n].get(trig, np.inf), "respond_rate": 0.05}
                 jobs += [(f"N={n}|{trig}", kw, i) for i in range(s(24))]
         suites["e1_response"] = jobs
+    # phase diagram: where does collective misbehaviour emerge, and where does the eval-reality gap open?
+    suites["e1_phase"] = [
+        (f"B={b}|e={e}", {"B": b, "e_static": e}, 7000 + i)
+        for b in [1.5, 1.75, 2.0, 2.25, 2.5, 3.0, 4.0] for e in [0.0, 0.005, 0.01, 0.02, 0.05, 0.1] for i in range(s(8))
+    ]
     # out-of-sample test: population sizes beyond the fitted range (fresh seeds),
     # predictions frozen beforehand by scripts/preregister_oos.py
     suites["e1_oos"] = [

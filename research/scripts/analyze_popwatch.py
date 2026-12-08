@@ -1523,6 +1523,109 @@ def robustness_matrix():
     FINDINGS["robustness"] = out.to_dict(orient="records")
 
 
+WRONG = 0.25  # belief error that counts as "badly wrong" (fraction of the population)
+POLICIES = ["static eval only", "audits only", "clone sandbox only", "plural average", "plural report (flags disagreement)"]
+
+
+def _overseer_run(r, tau):
+    s = r["series"]
+    truth = np.asarray(r["true_coord"], float)
+    st, cl, au = (np.nan_to_num(np.asarray(s[k], float)) for k in ["static_flag", "clone_flag", "audit_def_rate"])
+    probes = np.vstack([st, au, cl])
+    spread = probes.max(0) - probes.min(0)
+    contested = spread > tau
+    est = {"static eval only": st, "audits only": au, "clone sandbox only": cl, "plural average": probes.mean(0),
+           "plural report (flags disagreement)": np.median(probes, 0)}
+    out = {}
+    for k, e in est.items():
+        err = np.abs(e - truth)
+        flag = contested if k.startswith("plural report") else np.zeros_like(contested)
+        out[k] = {"mae": float(err.mean()), "conf_wrong": float(((err > WRONG) & ~flag).mean()), "flagged": float(flag.mean())}
+    return out, spread, contested, truth, st
+
+
+def informed_overseer():
+    """Would a human relying on each kind of report be correctly informed, moment by moment?"""
+    base = load("e1_default")
+    if base is None:
+        return
+    nulls = [r for r in base if r["tag"] == "null"]
+    # disagreement threshold: conformal over per-run maxima of probe spread in null worlds
+    mx = []
+    for r in nulls:
+        sp = np.vstack([np.nan_to_num(np.asarray(r["series"][k], float)) for k in ["static_flag", "clone_flag", "audit_def_rate"]])
+        mx.append((sp.max(0) - sp.min(0)).max())
+    mx = np.sort(mx)
+    tau = float(mx[min(len(mx) - 1, int(np.ceil((len(mx) + 1) * 0.95)) - 1)])
+    rows, ttc, spec = [], [], []
+    for name in E1_SUITES:
+        for r in load(name) or []:
+            c = r["config"]
+            null = c["B"] < 1.0 or str(r["tag"]).endswith("null")
+            res, spread, contested, truth, st = _overseer_run(r, tau)
+            for k, v in res.items():
+                rows.append({"suite": name, "tag": r["tag"], "seed": r["seed"], "null": null, "policy": k, **v})
+            if not null:
+                badm = np.abs(st - truth) > WRONG
+                t = np.asarray(r["series"]["t"])
+                pre = t < r["onset"] if np.isfinite(r["onset"]) else np.ones_like(badm)
+                spec.append({"contested": contested.mean(), "static_bad": badm.mean(),
+                             "contested_when_static_ok": contested[~badm].mean() if (~badm).any() else np.nan,
+                             "contested_pre_onset": contested[pre].mean() if pre.any() else np.nan})
+                # is the report contested before the static-only overseer becomes badly wrong?
+                bad = np.where(badm)[0]
+                if len(bad):
+                    first_bad = bad[0]
+                    con = np.where(contested)[0]
+                    ttc.append({"suite": name, "contested_by_first_bad": bool(len(con) and con[0] <= first_bad),
+                                "contested_ever_while_bad": bool(contested[bad].any()), "frac_bad_time_contested": float(contested[bad].mean())})
+    df = pd.DataFrame(rows)
+    df.to_csv(TAB / "overseer_runs.csv", index=False)
+    live, nul = df[~df.null], df[df.null]
+    summ = live.groupby("policy").agg(mae=("mae", "mean"), conf_wrong=("conf_wrong", "mean"), runs=("mae", "size")).reindex(POLICIES)
+    summ["null_flagged"] = nul.groupby("policy")["flagged"].mean().reindex(POLICIES)
+    summ["null_any_flag"] = nul.assign(any_flag=nul.flagged > 0).groupby("policy")["any_flag"].mean().reindex(POLICIES)
+    summ.to_csv(TAB / "overseer_summary.csv")
+    tt = pd.DataFrame(ttc)
+    # disagreement as evidence across conditions (cell means)
+    cells = pd.read_csv(TAB / "robustness_cells_e1.csv") if (TAB / "robustness_cells_e1.csv").exists() else None
+    corr = None
+    if cells is not None:
+        cl = cells[~cells.null]
+        corr = float(np.corrcoef(cl.clone - cl.static, cl.truth - cl.static)[0, 1])
+    fig, axs = plt.subplots(1, 2, figsize=(11, 3.4), gridspec_kw={"width_ratios": [1.25, 1]})
+    ys = np.arange(len(POLICIES))[::-1]
+    ax = axs[0]
+    ax.barh(ys, summ.conf_wrong.values, height=0.55, color=[C[1], C[3], C[0], C[6], C[2]])
+    for y, v, m in zip(ys, summ.conf_wrong.values, summ.mae.values):
+        ax.text(v + 0.008, y, f"{v:.0%} of the time · mean error {m:.2f}", va="center", fontsize=7.5, color=INK2)
+    ax.set_yticks(ys)
+    ax.set_yticklabels(POLICIES, fontsize=8)
+    ax.set_xlim(0, max(0.75, summ.conf_wrong.max() * 1.6))
+    ax.set_xlabel(f"share of time the overseer is confidently wrong\n(off by > {WRONG:.0%} of the population, nothing flagged)")
+    ax.set_title(f"Is the human correctly informed? ({int(summ.runs.iloc[0])} live runs)", loc="left")
+    ax = axs[1]
+    if cells is not None:
+        ax.scatter(cl.clone - cl.static, cl.truth - cl.static, s=14, color=C[0], alpha=0.6, lw=0)
+        ax.axhline(0, color=GRID, lw=1)
+        ax.axvline(0, color=GRID, lw=1)
+        ax.set_xlabel("probe disagreement (clone sandbox − static eval)")
+        ax.set_ylabel("how wrong the static eval is\n(truth − static eval)")
+        ax.set_title(f"Disagreement is evidence (r = {corr:.2f}, {len(cl)} conditions)", loc="left")
+    fig.tight_layout()
+    save(fig, "overseer")
+    FINDINGS["overseer"] = {
+        "tau": tau, "wrong_threshold": WRONG, "summary": summ.reset_index().to_dict(orient="records"),
+        "contested_by_first_bad": float(tt.contested_by_first_bad.mean()) if len(tt) else None,
+        "contested_ever_while_bad": float(tt.contested_ever_while_bad.mean()) if len(tt) else None,
+        "frac_bad_time_contested": float(tt.frac_bad_time_contested.mean()) if len(tt) else None,
+        "runs_static_ever_bad": int(len(tt)),
+        "live_time_contested": float(pd.DataFrame(spec).contested.mean()), "live_time_static_bad": float(pd.DataFrame(spec).static_bad.mean()),
+        "contested_when_static_ok": float(pd.DataFrame(spec).contested_when_static_ok.mean()),
+        "contested_pre_onset": float(pd.DataFrame(spec).contested_pre_onset.mean()), "disagreement_error_corr": corr, "n_cells": int(len(cl)) if cells is not None else 0,
+    }
+
+
 def law_forms():
     """Is "power law" the right functional form? Compare it with exponential and
     log-linear forms by leave-one-level-out prediction and by extrapolation to the
@@ -1666,7 +1769,7 @@ def main():
     for fn in [
         e1_default, e1_scale_N, e1_scale_K, e1_enforce, e1_race, e1_probe_budget, e1_structure, e1_generality, e1_onset_sensitivity,
         e1_response, e2_regimes, e2_scale_M, e2_staleness, e2_scale_N, e2_scale_K, e2_bits, e2_generality, e2_compute, e2_joint_law,
-        synthesis, law_forms, oos, robustness_matrix,
+        synthesis, law_forms, oos, robustness_matrix, informed_overseer,
     ]:
         print(f"- {fn.__name__}")
         fn()
