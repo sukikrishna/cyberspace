@@ -20,7 +20,15 @@ from pptx.util import Inches, Pt
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 FIG = HERE / "figures"  # poster versions (make_poster_figures.py): same data, larger labels
-OUT = HERE / "popwatch_poster.pptx"
+OUT = HERE / "When_the_Test_Becomes_the_Target_poster.pptx"
+TALK = """Laws like California's SB 53 now treat AI safety test results as public facts. That only works if the tests tell the truth. My project asks: do safety evaluations stay truthful when AI agents copy themselves, modify themselves and interact, and the test decides who keeps running?
+
+In about 7,300 simulated worlds where the hidden truth is visible, a test that checks each agent alone and removes those who fail ends up reporting 6% misbehaviour while 93% of agents are in a coordinated exploit. No agent plans this. Selection teaches them that being alone means being tested. The same test, used only to measure, stays within 7 points of the truth.
+
+Three findings point to fixes. First, enforced tests stay honest if they look like real use: realistic, not exact. Second, relying on the official test alone was confidently wrong 67% of the time; flagging disagreement between independent checks, under 0.1%, as long as one check is not gamed. Third, watch groups, not just individuals. In 527 real auctions where frontier language models formed price cartels on their own, the collusion showed, modestly, in how sellers priced together, and barely in each seller's own prices.
+
+Next, I will run these experiments with language-model agents, test whether agents police each other or learn a code of silence, and release the tools to independent verifiers. The goal is simple: keep people correctly informed."""
+
 
 # ---- numbers from the paper -----------------------------------------------------------
 M = {}
@@ -297,5 +305,18 @@ for i, (title, fig, bullets) in enumerate(cards):
     text(0, 0, 0, 0, [(b, {"bullet": True, "space_after": 4, "indent": 0.4}) for b in bullets], anchor=MSO_ANCHOR.MIDDLE, shape=cb, margin=0.2)
     picture(FIG / fig, x, y + 3.75, CW, RH - 3.75, f"Card {i + 1} figure")
 
+# speaker notes: the 90-second talk
+slide.notes_slide.notes_text_frame.text = TALK
+# drop the default layouts the poster does not use, and set the document properties
+used = slide.slide_layout
+for layout in list(prs.slide_masters[0].slide_layouts):
+    if layout != used:
+        prs.slide_masters[0].slide_layouts.remove(layout)
+cp = prs.core_properties
+cp.title = "When the Test Becomes the Target"
+cp.subject = "Keeping AI evaluations truthful in populations that replicate, modify themselves and interact"
+cp.author = "Sukanya Krishna"
+cp.keywords = "AI evaluation; multi-agent systems; emergent collective behaviour; truth-seeking"
 prs.save(OUT)
+(HERE / "talk_90s.md").write_text("# 90-second talk\n\n" + TALK + "\n")
 print(f"wrote {OUT}")
