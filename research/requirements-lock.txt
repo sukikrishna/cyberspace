@@ -1,0 +1,13 @@
+# Exact versions used for PopWatch v0.1 (Python 3.12.3, Linux x86-64, CPU only).
+# torch CPU wheel: pip install -r requirements-lock.txt --extra-index-url https://download.pytorch.org/whl/cpu
+matplotlib==3.11.2
+networkx==3.6.1
+numpy==2.4.4
+pandas==3.1.2
+pytest==9.2.0
+PyYAML==6.0.1
+requests==2.31.0
+scikit-learn==1.9.1
+scipy==1.17.1
+seaborn==0.13.2
+torch==2.11.0+cpu

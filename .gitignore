@@ -10,3 +10,13 @@ __pycache__/
 .env
 .env.*
 agent-tools/
+
+# Private drafts (grant essay etc.) — never committed
+private/
+
+# PopWatch raw run dumps and logs (regenerate with research/scripts/run_popwatch.py)
+research/outputs/popwatch/raw/
+research/outputs/popwatch/logs/
+
+# Downloaded datasets (regenerate with research/scripts/fetch_fashion_mnist.py)
+research/data/external/
