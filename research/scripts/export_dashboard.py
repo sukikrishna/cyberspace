@@ -168,7 +168,7 @@ def main():
     except OSError:
         commit = ""
     F = _json("popwatch_findings.json") or {}
-    n_runs = sum(len(_load(p.stem) or []) for p in RAW.glob("*.pkl"))
+    n_runs = sum(len(_load(p.stem) or []) for p in RAW.glob("*.pkl") if not p.stem.endswith("_noseries"))
     data = {
         "generated_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
         "commit": commit,
