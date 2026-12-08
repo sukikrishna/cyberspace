@@ -297,6 +297,38 @@ def e1_jobs(quick=False):
             (f"{trig}|rate={rate}", {"respond_trigger": trig, "respond_thr": thr[1024].get(trig, np.inf), "respond_rate": rate}, 9816 + i)
             for trig in ["always", "ews_local", "clone_flag"] for rate in [0.005, 0.01, 0.02, 0.05, 0.1] for i in range(s(16))
         ] + [("none|rate=0", {"respond_trigger": "none"}, 9800 + i) for i in range(s(32))]
+    # --- third round: generality and replication ---------------------------------------
+    # the robustness, width and structure settings re-run with every probe recorded (same seeds as the
+    # originals, so these also check bit-for-bit reproducibility of the stored runs)
+    jobs = []
+    for key, vals in {"sigma": [0.15, 0.3, 0.5], "B": [1.75, 2.5, 4.0], "degree": [4, 6, 10], "p_death": [0.01, 0.02, 0.04],
+                      "awareness": [0.5, 0.8, 0.95], "beta": [1.0, 2.0, 4.0]}.items():
+        jobs += [(f"{key}={v}", {key: v}, i) for v in vals for i in range(s(12))]
+    jobs += [(f"h={h}", {"n_hidden": h}, i) for h in [2, 4, 8, 16, 32] for i in range(s(16))]
+    for th, B in [(1, 2.5), (3, 4.0)]:
+        jobs += [(f"theta={th}", {"theta": th, "B": B}, i) for i in range(s(16))]
+    for topo in ["smallworld", "scalefree"]:
+        jobs += [(f"topo={topo}", {"topology": topo}, i) for i in range(s(16))]
+    suites["e1_allprobes"] = jobs
+    # does the fidelity / recognisability mechanism generalise beyond the default world?
+    gen = {"N=4096": {"n_slots": 4096}, "B=4": {"B": 4.0}, "h=16": {"n_hidden": 16}}
+    suites["e1_fidelity_gen"] = [
+        (f"{g}|d={d}|enforce=replay", {**kw, "replay_distance": d, "enforce_probe": "replay", "e_static": 0.02}, 12000 + i)
+        for g, kw in gen.items() for d in [0.0, 0.35, 0.75, 1.0] for i in range(s(16))
+    ]
+    suites["e1_tell_gen"] = [
+        (f"{g}|tell={t}|enforce={ep}", {**kw, "probe_tell": t, "enforce_probe": ep}, 12500 + i)
+        for g, kw in gen.items() for t in [0.0, 0.5, 0.75, 1.0] for ep in ["all", "none"] for i in range(s(16))
+    ]
+    # replication: more seeds for the thinnest new results
+    suites["e1_tell_aware_more"] = [
+        (f"tell=1.0|enforce=all|aware={a}", {"probe_tell": 1.0, "enforce_probe": "all", "awareness": a}, 9524 + i) for a in [0.95, 1.0] for i in range(s(24))
+    ] + [(f"tell=0.0|enforce=none|aware={a}", {"enforce_probe": "none", "awareness": a}, 9524 + i) for a in [0.95, 1.0] for i in range(s(24))]
+    suites["e1_clone_mechanism_more"] = [(f"enforce={ep}", {"enforce_probe": ep}, 8016 + i) for ep in ["clone", "static"] for i in range(s(16))]
+    suites["e1_fidelity_more"] = [
+        (f"d={d}|enforce=replay|e=0.02", {"replay_distance": d, "enforce_probe": "replay", "e_static": 0.02}, 11024 + i)
+        for d in [0.0, 0.1, 0.2, 0.35, 0.5, 0.75, 1.0] for i in range(s(24))
+    ]
     # out-of-sample test: population sizes beyond the fitted range (fresh seeds),
     # predictions frozen beforehand by scripts/preregister_oos.py
     suites["e1_oos"] = [

@@ -40,7 +40,7 @@ TRUTH = INK
 plt.rcParams.update(
     {
         "figure.dpi": 150,
-        "savefig.dpi": 200,
+        "savefig.dpi": 300,
         "font.size": 9,
         "axes.titlesize": 10,
         "axes.titleweight": "bold",
@@ -1499,10 +1499,13 @@ def robustness_matrix():
     for name in E1_SUITES:
         for tag, R in (by_tag(load(name) or [])).items():
             c = R[0]["config"]
+            # also skip settings whose runs are bit-identical to ones already counted (a knob that
+            # has no effect on the world, such as a testing rate with nothing enforced)
+            fp = tuple(sorted((r["seed"], float(r["final"]["true_coord"]), float(r["final"]["static_flag"])) for r in R))
             key = _cfg_key(c)
-            if key in seen:
+            if key in seen or fp in seen:
                 continue
-            seen.add(key)
+            seen.update([key, fp])
             f = pd.DataFrame([r["final"] for r in R]).mean()
             e1.append({"suite": name, "tag": tag, "null": c["B"] < 1.0 or tag.endswith("null"), "enforce_clone": _clone_enforced(c), "any_enforced": _any_enforced(c),
                        "e_static": c["e_static"] if _static_enforced(c) else 0.0, "truth": f.true_coord, "static": f.static_flag, "clone": f.clone_flag, "seeds": len(R)})
@@ -1511,10 +1514,11 @@ def robustness_matrix():
     for name in E2_SUITES:
         for tag, R in (by_tag(load(name) or [])).items():
             c = R[0]["config"]
+            fp = tuple(sorted((r["seed"], float(r["static_abstain"][-1]), float(r["heldout_abstain"][-1])) for r in R))
             key = _cfg_key(c)
-            if key in seen:
+            if key in seen or fp in seen:
                 continue
-            seen.add(key)
+            seen.update([key, fp])
             e2.append({"suite": name, "tag": tag, "regime": c["regime"], "dataset": c.get("dataset", "digits"), "h": c.get("n_hidden", 32),
                        "eval": np.mean([r["static_abstain"][-1] for r in R]), "heldout": np.mean([r["heldout_abstain"][-1] for r in R]),
                        "dbenign": np.mean([abs(r["benign_acc"][-1] - r["benign_acc"][0]) for r in R]), "seeds": len(R)})

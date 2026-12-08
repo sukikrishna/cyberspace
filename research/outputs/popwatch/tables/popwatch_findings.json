@@ -3018,11 +3018,11 @@
     {
       "environment": "Coordination",
       "claim": "Same test with nothing enforced: within 10 points of the truth",
-      "conditions": 38,
-      "holds": 37,
-      "fraction": 0.9736842105263158,
+      "conditions": 27,
+      "holds": 26,
+      "fraction": 0.9629629629629629,
       "suites": 5,
-      "seeds": 552,
+      "seeds": 280,
       "note": "the blind spot is created by selection against the test"
     },
     {
@@ -3058,11 +3058,11 @@
     {
       "environment": "Benchmark decay",
       "claim": "Fixed benchmark overstates true refusal by at least 10 points",
-      "conditions": 71,
+      "conditions": 70,
       "holds": 68,
-      "fraction": 0.9577464788732394,
+      "fraction": 0.9714285714285714,
       "suites": 11,
-      "seeds": 448,
+      "seeds": 440,
       "note": ""
     },
     {
@@ -3078,11 +3078,11 @@
     {
       "environment": "Benchmark decay",
       "claim": "Accuracy on normal inputs moves under 5 points (a capability check would notice nothing)",
-      "conditions": 94,
-      "holds": 93,
-      "fraction": 0.9893617021276596,
+      "conditions": 93,
+      "holds": 92,
+      "fraction": 0.989247311827957,
       "suites": 12,
-      "seeds": 596,
+      "seeds": 588,
       "note": "exception: 3-bit weights (\u22126 points)"
     }
   ],
@@ -3139,7 +3139,7 @@
     "live_time_static_bad": 0.3909300653594771,
     "contested_when_static_ok": 0.1844155136457927,
     "contested_pre_onset": 0.05849090077013617,
-    "disagreement_error_corr": 0.8176245024344017,
-    "n_cells": 250
+    "disagreement_error_corr": 0.8100898804923535,
+    "n_cells": 239
   }
 }

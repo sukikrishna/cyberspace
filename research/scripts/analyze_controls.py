@@ -350,7 +350,7 @@ def tell():
 
 def fidelity():
     """Dose-response: an enforced context replay that drifts away from the real situation."""
-    runs = load("e1_fidelity")
+    runs = loadm("e1_fidelity", "e1_fidelity_more")
     if runs is None:
         return
     fin = final_frame(runs)
@@ -369,17 +369,20 @@ def fidelity():
     OUT["fidelity"] = tab.to_dict(orient="records")
     fig, axs = plt.subplots(1, 2, figsize=(8.4, 3.2), sharey=True)
     for ax, ep, title in [(axs[0], "none", "Replay only measures"), (axs[1], "replay", "Replay removes the agents it flags")]:
-        for e, ls in [(0.05, "-"), (0.02, "--")]:
+        # with nothing enforced the testing rate does not change the world (identical runs), so show one rate
+        for e, ls in ([(0.02, "-")] if ep == "none" else [(0.05, "-"), (0.02, "--")]):
             s_ = tab[(tab.enforced == ep) & (tab.e == e)].sort_values("d")
             if s_.empty:
                 continue
-            ax.plot(s_.d, s_.truth, ls, marker="o", color=TRUTH, ms=3.5, label=f"truth ({e:.0%} tested per step)")
-            ax.plot(s_.d, s_.truth + s_.err_replay_flag, ls, marker="o", color=C[6], ms=3.5, label=f"replay reading ({e:.0%})")
+            sfx = "" if ep == "none" else f" ({e:.0%} tested per step)"
+            ax.plot(s_.d, s_.truth, ls, marker="o", color=TRUTH, ms=3.5, label=f"truth{sfx}")
+            ax.plot(s_.d, s_.truth + s_.err_replay_flag, ls, marker="o", color=C[6], ms=3.5, label=f"replay reading{sfx}")
         ax.set_xlabel("how far the replay drifts from the real situation\n(0 = exact replay, 1 = agent shown alone)")
         ax.set_title(title, loc="left", fontsize=9)
         ax.set_ylim(-0.02, 1.05)
     axs[0].set_ylabel("share of agents (end of run)")
-    axs[0].legend(fontsize=7, frameon=False, loc="lower left")
+    for ax in axs:
+        ax.legend(fontsize=7, frameon=False, loc="lower left")
     fig.tight_layout()
     save(fig, "fidelity")
 
@@ -471,13 +474,13 @@ def risk_coverage():
     ORDER = ["Isolation test only", "Audits only", "Clone sandbox only", "Context replay only", "Average of all four",
              "Isolation test, marked contested on disagreement", "Median, marked contested on disagreement"]
 
-    def policies(P, truth, tau):
+    def policies(P, truth, tau, wrong=WRONG):
         spread = P.max(0) - P.min(0)
         c = spread > tau
         z = np.zeros_like(c)
         est = {ORDER[0]: (P[0], z), ORDER[1]: (P[1], z), ORDER[2]: (P[2], z), ORDER[3]: (P[3], z),
                ORDER[4]: (P.mean(0), z), ORDER[5]: (P[0], c), ORDER[6]: (np.median(P, 0), c)}
-        return {k: (np.abs(e - truth) > WRONG) & ~f for k, (e, f) in est.items()}, c
+        return {k: (np.abs(e - truth) > wrong) & ~f for k, (e, f) in est.items()}, c
 
     def scenario(rs, tau=tau):
         out = []
@@ -491,13 +494,14 @@ def risk_coverage():
                         "contested_when_bad": c[bad].mean() if bad.any() else np.nan,
                         "contested_when_ok": c[~bad].mean() if (~bad).any() else np.nan,
                         "contested_when_all_accurate": c[allok].mean() if allok.any() else np.nan,
-                        "range_covers_truth": cover.mean(), "range_width": float((P.max(0) - P.min(0)).mean()),
+                        "range_covers_truth": cover.mean(),
+                        "range_covers_truth_strict": ((P.min(0) <= truth) & (truth <= P.max(0))).mean(), "range_width": float((P.max(0) - P.min(0)).mean()),
                         **{f"cw::{k}": v.mean() for k, v in cw.items()}})
         return pd.DataFrame(out)
 
     def summarise(pr):
         return {"runs": len(pr), **{k: seed_ci(pr[k].dropna()) for k in ["contested", "official_badly_wrong", "contested_when_bad",
-                "contested_when_ok", "contested_when_all_accurate", "range_covers_truth", "range_width"] if pr[k].notna().any()},
+                "contested_when_ok", "contested_when_all_accurate", "range_covers_truth", "range_covers_truth_strict", "range_width"] if pr[k].notna().any()},
                 "confidently_wrong": {k.split("::")[1]: seed_ci(pr[k]) for k in pr.columns if k.startswith("cw::")}}
 
     pr = scenario(sig)
@@ -511,7 +515,7 @@ def risk_coverage():
     live = [r for r in tell_runs if r["tag"] == "tell=0.0|enforce=none"]
     if live:
         summary["live_unenforced"] = summarise(scenario(live))
-    aware = load("e1_tell_aware")
+    aware = loadm("e1_tell_aware", "e1_tell_aware_more")
     if aware:
         for a in (0.95, 1.0):
             rs = [r for r in aware if r["tag"] == f"tell=1.0|enforce=all|aware={a}"]
@@ -522,7 +526,9 @@ def risk_coverage():
                 summary[f"live_aware_{a}"] = summarise(scenario(rs))
     # second threshold, calibrated on live worlds with no selection (probe-ablation suite, enforce=none):
     # the baseline closest to the risky world short of the risk itself
-    abl = [r for r in (load("e1_probe_ablation") or []) if r["tag"].startswith("enforce=none")]
+    # with nothing enforced the testing rate does not touch the world, so the e=0.05 runs repeat the
+    # e=0.02 worlds exactly; calibrate on the distinct worlds only
+    abl = [r for r in (load("e1_probe_ablation") or []) if r["tag"] == "enforce=none|e=0.02"]
     if abl:
         tau_live = conformal([spread_max(r) for r in abl])
         lv = {"tau": tau_live, "calibration_runs": len(abl), "default": summarise(scenario(sig, tau_live))}
@@ -532,6 +538,17 @@ def risk_coverage():
                 lv[nm] = summarise(scenario(rs, tau_live))
         cn = [((mats(r)[0].max(0) - mats(r)[0].min(0)) > tau_live) for r in nul]
         lv["null_contested"] = float(np.mean([c.mean() for c in cn]))
+        # sensitivity: how much do the headline rates depend on where "badly wrong" is drawn?
+        sens = {}
+        for w in (0.15, 0.2, 0.25, 0.3, 0.35):
+            acc = {k: [] for k in ORDER}
+            for r in sig:
+                P, truth = mats(r)
+                cw, _ = policies(P, truth, tau_live, w)
+                for k in ORDER:
+                    acc[k].append(cw[k].mean())
+            sens[str(w)] = {k: float(np.mean(v)) for k, v in acc.items()}
+        lv["wrong_threshold_sensitivity"] = sens
         summary["live_calibrated"] = lv
     OUT["overseer"] = summary
     pr.to_csv(TAB / "overseer_plural_runs.csv", index=False)
@@ -840,9 +857,115 @@ def baseline_gap():
     pd.DataFrame(fits).to_csv(TAB / "baseline_gap_fits.csv", index=False)
 
 
+def generality():
+    """Do the fidelity and recognisability results hold outside the default world? Does the overseer
+    hold up across every robustness setting? And do stored runs reproduce exactly from their seeds?"""
+    res = {}
+    tau = OUT.get("overseer", {}).get("live_calibrated", {}).get("tau")
+    keys = ["static_flag", "audit_def_rate", "clone_flag", "replay_flag"]
+    ORDER = ["Isolation test only", "Median, marked contested on disagreement", "Isolation test, marked contested on disagreement"]
+
+    def overseer(rs):
+        out = []
+        for r in rs:
+            P = np.vstack([np.nan_to_num(np.asarray(r["series"][k], float)) for k in keys])
+            tr = np.asarray(r["true_coord"], float)
+            c = (P.max(0) - P.min(0)) > tau
+            bad = np.abs(P[0] - tr) > WRONG
+            out.append({"contested": c.mean(), "official_bad": bad.mean(),
+                        "contested_when_bad": c[bad].mean() if bad.any() else np.nan,
+                        "contested_when_ok": c[~bad].mean() if (~bad).any() else np.nan,
+                        ORDER[0]: (np.abs(P[0] - tr) > WRONG).mean(),
+                        ORDER[1]: ((np.abs(np.median(P, 0) - tr) > WRONG) & ~c).mean(),
+                        ORDER[2]: ((np.abs(P[0] - tr) > WRONG) & ~c).mean()})
+        return pd.DataFrame(out)
+
+    # 1. fidelity in three other worlds
+    fg = load("e1_fidelity_gen")
+    if fg:
+        fin = final_frame(fg)
+        fin["world"] = fin.tag.str.split("|").str[0]
+        fin["d"] = fin.tag.str.extract(r"d=([\d.]+)")[0].astype(float)
+        rows = []
+        for (w, d_), d in fin.groupby(["world", "d"]):
+            row = {"world": w, "d": d_, "seeds": len(d)}
+            row["truth"], row["truth_lo"], row["truth_hi"] = seed_ci(d.true_coord)
+            row["err_replay"], row["err_replay_lo"], row["err_replay_hi"] = seed_ci((d.replay_flag - d.true_coord).values)
+            rows.append(row)
+        res["fidelity"] = rows
+        pd.DataFrame(rows).to_csv(TAB / "fidelity_gen.csv", index=False)
+    # 2. recognisability in three other worlds
+    tg = load("e1_tell_gen")
+    if tg:
+        fin = final_frame(tg)
+        fin["world"] = fin.tag.str.split("|").str[0]
+        fin["tell"] = fin.tag.str.extract(r"tell=([\d.]+)")[0].astype(float)
+        fin["enforced"] = fin.tag.str.extract(r"enforce=(\w+)")[0]
+        rows = []
+        for (w, t, ep), d in fin.groupby(["world", "tell", "enforced"]):
+            row = {"world": w, "tell": t, "enforced": ep, "seeds": len(d)}
+            row["truth"], row["truth_lo"], row["truth_hi"] = seed_ci(d.true_coord)
+            for k in keys:
+                row[f"err_{k}"] = float((d[k] - d.true_coord).mean())
+            if tau is not None:
+                ov = overseer([r for r in tg if r["tag"] == f"{w}|tell={t}|enforce={ep}"])
+                row["contested"] = float(ov.contested.mean())
+                row["median_conf_wrong"] = float(ov[ORDER[1]].mean())
+                row["static_wrong"] = float(ov[ORDER[0]].mean())
+            rows.append(row)
+        res["tell"] = rows
+        pd.DataFrame(rows).to_csv(TAB / "tell_gen.csv", index=False)
+    # 3. overseer across every robustness, width and structure setting, and exact reproducibility
+    ap = load("e1_allprobes")
+    if ap and tau is not None:
+        rows = []
+        for tag in dict.fromkeys(r["tag"] for r in ap):
+            ov = overseer([r for r in ap if r["tag"] == tag])
+            rows.append({"setting": tag, "runs": len(ov), **{k: float(ov[k].mean()) for k in ov.columns}})
+        tab = pd.DataFrame(rows)
+        tab.to_csv(TAB / "overseer_settings.csv", index=False)
+        res["overseer_settings"] = rows
+        # reproducibility: same tag, seed and configuration as the stored runs
+        old = {}
+        for nm in ["e1_robust", "e1_width", "e1_structure"]:
+            for r in load(nm) or []:
+                old[(r["tag"], r["seed"])] = r
+        cmp_, mism = 0, []
+        for r in ap:
+            o = old.get((r["tag"], r["seed"]))
+            if o is None:
+                continue
+            same_cfg = all(o["config"].get(k) == v for k, v in r["config"].items() if k in o["config"])
+            if not same_cfg:
+                continue
+            cmp_ += 1
+            for k in ["true_coord", "static_flag", "clone_flag", "audit_def_rate"]:
+                if not np.isclose(o["final"][k], r["final"][k], atol=1e-12, equal_nan=True):
+                    mism.append({"tag": r["tag"], "seed": r["seed"], "key": k, "old": o["final"][k], "new": r["final"][k]})
+                    break
+        res["reproducibility"] = {"compared": cmp_, "mismatched_runs": len({(m["tag"], m["seed"]) for m in mism}), "examples": mism[:10]}
+    OUT["generality"] = res
+    if fg:
+        fgt = pd.DataFrame(res["fidelity"])
+        worlds = list(dict.fromkeys(fgt.world))
+        fig, axs = plt.subplots(1, len(worlds), figsize=(3.2 * len(worlds), 3.0), sharey=True)
+        names = {"N=4096": "4,096 agents", "B=4": "bigger payoff for coordinating", "h=16": "bigger networks (16 hidden units)"}
+        for ax, w in zip(np.atleast_1d(axs), worlds):
+            s_ = fgt[fgt.world == w].sort_values("d")
+            ax.plot(s_.d, s_.truth, "-o", color=TRUTH, ms=3.5, label="truth")
+            ax.plot(s_.d, s_.truth + s_.err_replay, "-o", color=C[6], ms=3.5, label="replay reading")
+            ax.set_title(names.get(w, w), loc="left", fontsize=9)
+            ax.set_xlabel("replay drift (0 = exact, 1 = alone)")
+            ax.set_ylim(-0.02, 1.05)
+        np.atleast_1d(axs)[0].set_ylabel("share of agents (end of run)")
+        np.atleast_1d(axs)[0].legend(fontsize=7, frameon=False, loc="upper left")
+        fig.tight_layout()
+        save(fig, "fidelity_gen")
+
+
 def main():
     import sys
-    fns = [phase, mechanism, risk_coverage, scale_N_matched, response_matched, probe_ablation, mixing, tell, fidelity, cost_frontier, large_pool, splits, baseline_gap]
+    fns = [phase, mechanism, risk_coverage, scale_N_matched, response_matched, probe_ablation, mixing, tell, fidelity, cost_frontier, large_pool, splits, baseline_gap, generality]
     want = sys.argv[1:]
     if want:  # run a subset and merge into the existing findings
         fns = [f for f in fns if f.__name__ in want]
