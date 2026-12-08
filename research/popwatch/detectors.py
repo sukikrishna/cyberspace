@@ -100,6 +100,10 @@ def detector_series(run: dict, smooth: float = 0.3, ews_window: int = 200) -> di
             out[k] = _ema(np.asarray(run[k], float), smooth)
     if "local_mean" in run:
         out["local_mean"] = np.asarray(run["local_mean"], float)
+    # conditional-strategy probes (raw, for plotting; not used as alarms)
+    for k in ["p_def_alone", "p_def_nbr0", "p_def_nbr1"]:
+        if k in run:
+            out[k] = np.asarray(run[k], float)
     return out
 
 

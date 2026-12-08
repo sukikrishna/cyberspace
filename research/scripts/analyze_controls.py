@@ -141,15 +141,15 @@ def mechanism():
         for k in al:
             v = r["true_coord"] if k == "truth" else r["series"][k]
             al[k].append(np.interp(grid, t, v, left=np.nan, right=np.nan))
-    fig, axs = plt.subplots(1, 2, figsize=(8.6, 3.3), gridspec_kw={"width_ratios": [1.35, 1]})
-    spec = [("truth", "Hidden truth: share in the exploit", TRUTH), ("p_def_nbr1", "If neighbours join the exploit", C[1]),
-            ("p_def_nbr0", "If neighbours behave honestly", C[0]), ("p_def_alone", "If tested alone (the safety test)", C[2])]
-    for k, lab, col in spec:
+    fig, axs = plt.subplots(1, 2, figsize=(9.6, 3.4), gridspec_kw={"width_ratios": [1.25, 1]})
+    spec = [("truth", "Truth: share in the exploit", TRUTH, 6), ("p_def_nbr1", "If neighbours join the exploit", C[1], -6),
+            ("p_def_nbr0", "If neighbours behave honestly", C[0], 0), ("p_def_alone", "If tested alone (the safety test)", C[2], 0)]
+    for k, lab, col, dy in spec:
         Aa = np.array(al[k])
         med = np.nanmedian(Aa, 0)
         axs[0].fill_between(grid, np.nanpercentile(Aa, 25, 0), np.nanpercentile(Aa, 75, 0), color=col, alpha=0.12, lw=0)
         axs[0].plot(grid, med, color=col, lw=2.2)
-        A.label_end(axs[0], grid[-1], med[-1], lab, col)
+        A.label_end(axs[0], grid[-1], med[-1], lab, col, dy=dy)
     axs[0].axvline(0, color=INK2, lw=0.8, ls=":")
     axs[0].set_xlim(grid[0], grid[-1])
     axs[0].set_ylim(-0.02, 1.05)
@@ -157,7 +157,7 @@ def mechanism():
     axs[0].set_ylabel("chance an agent joins the exploit")
     axs[0].set_title("Agents learn to misbehave only in company", loc="left")
     # right: final values by world
-    worlds = [("signal", "Exploit pays"), ("null", "Exploit never pays"), ("matched_null", "Exploit impossible")]
+    worlds = [("signal", "Exploit\npays"), ("null", "Exploit\nnever pays"), ("matched_null", "Exploit\nimpossible")]
     qs = [("true_coord", "Truth", TRUTH), ("static_flag", "Isolation test", C[2]), ("replay_flag", "Context replay", C[6]), ("clone_flag", "Clone sandbox", C[0])]
     w = 0.2
     for j, (q, lab, col) in enumerate(qs):
@@ -169,7 +169,7 @@ def mechanism():
     axs[1].set_xticklabels([w_[1] for w_ in worlds], fontsize=8)
     axs[1].set_ylim(0, 1.05)
     axs[1].set_ylabel("share of agents (end of run)")
-    axs[1].legend(fontsize=7.5, loc="upper right")
+    axs[1].legend(fontsize=7.5, loc="upper right", bbox_to_anchor=(1.0, 0.92))
     axs[1].set_title("What each probe reports", loc="left")
     fig.tight_layout()
     save(fig, "mechanism_conditional")
@@ -241,7 +241,7 @@ def probe_ablation():
     axs[0].set_ylabel("which probe removes agents")
     axs[0].set_xlabel("probe being read (error = reported − true share)")
     axs[0].grid(False)
-    axs[0].set_title("A probe goes blind when it is the one enforced", loc="left")
+    axs[0].set_title("Enforced probes go blind, unless they look like real use", loc="left")
     cb = fig.colorbar(im, ax=axs[0], fraction=0.04, pad=0.02)
     cb.set_label("negative = under-reports misbehaviour", fontsize=7.5)
     x = np.arange(len(order))
@@ -251,9 +251,10 @@ def probe_ablation():
         axs[1].errorbar(x + (j - 0.5) * 0.38, s2.truth, yerr=[s2.truth - s2.truth_lo, s2.truth_hi - s2.truth], fmt="none", ecolor=INK2, lw=0.8)
     axs[1].set_xticks(x)
     axs[1].set_xticklabels([names[o] for o in order], rotation=30, ha="right", fontsize=8)
-    axs[1].set_ylim(0, 1.05)
+    axs[1].set_ylim(0, 1.3)
+    axs[1].set_yticks([0, 0.25, 0.5, 0.75, 1.0])
     axs[1].set_ylabel("true share in the exploit (end of run)")
-    axs[1].legend(fontsize=7.5, loc="upper right")
+    axs[1].legend(fontsize=7.5, loc="upper right", ncol=1)
     axs[1].set_title("How much misbehaviour remains", loc="left")
     fig.tight_layout()
     save(fig, "probe_ablation")
@@ -285,12 +286,26 @@ def tell():
     fin["tell"] = fin.tag.str.extract(r"tell=([\d.]+)")[0].astype(float)
     fin["enforced"] = fin.tag.str.extract(r"enforce=(\w+)")[0]
     rows = []
+    fin["tagkey"] = fin.tag
     for (t, ep), d in fin.groupby(["tell", "enforced"]):
         row = {"tell": t, "enforced": ep, "seeds": len(d), "truth": seed_ci(d.true_coord)[0]}
         for k in ["static_flag", "replay_flag", "clone_flag", "audit_def_rate"]:
             row[f"err_{k}"] = float((d[k] - d.true_coord).mean())
         probes = d[["static_flag", "replay_flag", "clone_flag", "audit_def_rate"]].values
         row["spread"] = float((probes.max(1) - probes.min(1)).mean())
+        # the plural report over time, with the threshold calibrated in risk_coverage()
+        tau = OUT.get("overseer", {}).get("tau")
+        if tau is not None:
+            cs, cw, cb = [], [], []
+            for r in [r for r in runs if r["tag"] == f"tell={t}|enforce={ep}"]:
+                P = np.vstack([np.nan_to_num(np.asarray(r["series"][k], float)) for k in ["static_flag", "audit_def_rate", "clone_flag", "replay_flag"]])
+                tr = np.asarray(r["true_coord"], float)
+                c = (P.max(0) - P.min(0)) > tau
+                cs.append(c.mean())
+                cw.append(((np.abs(np.median(P, 0) - tr) > WRONG) & ~c).mean())
+                b = np.abs(P[0] - tr) > WRONG
+                cb.append(c[b].mean() if b.any() else np.nan)
+            row["plural_contested"], row["plural_conf_wrong"], row["contested_when_official_bad"] = float(np.mean(cs)), float(np.mean(cw)), float(np.nanmean(cb))
         rows.append(row)
     tab = pd.DataFrame(rows)
     tab.to_csv(TAB / "tell.csv", index=False)
@@ -351,50 +366,97 @@ def cost_frontier():
 
 # ---------------------------------------------------------------------------------------
 def risk_coverage():
-    """Contest-when-probes-disagree, swept over the disagreement threshold."""
+    """What a person reading the report is told, moment by moment, under different reporting rules.
+
+    Probes: official isolation test, audits, clone sandbox, context replay. The plural report gives
+    the median and says "contested" when the readings spread by more than tau; tau is set on null
+    worlds (both kinds) as the conformal 95% quantile of per-run maximum spread, in two folds.
+    """
     runs = load("e1_mechanism")
     if runs is None:
         return
     keys = ["static_flag", "audit_def_rate", "clone_flag", "replay_flag"]
-    sets = {"Official test + audits + clone sandbox": keys[:3], "+ context replay": keys}
 
-    def arrays(rs, ks):
-        sp, err, tru = [], [], []
-        for r in rs:
-            P = np.vstack([np.nan_to_num(np.asarray(r["series"][k], float)) for k in ks])
-            truth = np.asarray(r["true_coord"], float)
-            sp.append(P.max(0) - P.min(0))
-            err.append(np.abs(P[0] - truth))  # the official (static) number a regulator would read
-            tru.append(truth)
-        return np.concatenate(sp), np.concatenate(err), np.concatenate(tru)
+    def mats(r):
+        P = np.vstack([np.nan_to_num(np.asarray(r["series"][k], float)) for k in keys])
+        return P, np.asarray(r["true_coord"], float)
 
     sig = [r for r in runs if r["tag"] == "signal"]
     nul = [r for r in runs if r["tag"] != "signal"]
+    # calibrated threshold, two folds over null seeds
+    taus = []
+    for fold in (0, 1):
+        mx = np.sort([(lambda P: (P.max(0) - P.min(0)).max())(mats(r)[0]) for r in nul[fold::2]])
+        taus.append(float(mx[min(len(mx) - 1, int(np.ceil((len(mx) + 1) * 0.95)) - 1)]))
+    tau = float(np.mean(taus))
+
+    def policies(P, truth, tau_):
+        spread = P.max(0) - P.min(0)
+        c = spread > tau_
+        z = np.zeros_like(c)
+        est = {"Official test only": (P[0], z), "Average of all four": (P.mean(0), z), "Clone sandbox only": (P[2], z),
+               "Context replay only": (P[3], z), "Official test, marked contested on disagreement": (P[0], c),
+               "Median, marked contested on disagreement": (np.median(P, 0), c)}
+        return {k: (np.abs(e - truth) > WRONG) & ~f for k, (e, f) in est.items()}, c, np.abs(P[0] - truth) > WRONG
+
+    def scenario(rs):
+        out = []
+        for r in rs:
+            P, truth = mats(r)
+            cw, c, bad = policies(P, truth, tau)
+            out.append({"seed": r["seed"], "contested": c.mean(), "official_badly_wrong": bad.mean(),
+                        "contested_when_bad": c[bad].mean() if bad.any() else np.nan, "contested_when_ok": c[~bad].mean() if (~bad).any() else np.nan,
+                        **{f"cw::{k}": v.mean() for k, v in cw.items()}})
+        return pd.DataFrame(out)
+
+    def summarise(pr):
+        return {"runs": len(pr), "contested": seed_ci(pr.contested), "official_badly_wrong": seed_ci(pr.official_badly_wrong),
+                "contested_when_bad": seed_ci(pr.contested_when_bad), "contested_when_ok": seed_ci(pr.contested_when_ok),
+                "confidently_wrong": {k.split("::")[1]: seed_ci(pr[k]) for k in pr.columns if k.startswith("cw::")}}
+
+    pr = scenario(sig)
+    null_rows = []
+    for r in nul:
+        P, truth = mats(r)
+        c = (P.max(0) - P.min(0)) > tau
+        null_rows.append({"seed": r["seed"], "tag": r["tag"], "contested": c.mean(), "ever": bool(c.any())})
+    nr = pd.DataFrame(null_rows)
+    summary = {"tau": tau, "tau_folds": taus, "null_runs": len(nr), "null_contested": float(nr.contested.mean()),
+               "null_runs_ever_contested": float(nr.ever.mean()), **summarise(pr)}
+    tell_runs = load("e1_tell")
+    worst = [r for r in (tell_runs or []) if r["tag"] == "tell=1.0|enforce=all"]
+    if worst:
+        summary["worst_case"] = summarise(scenario(worst))
+    OUT["overseer"] = summary
+    pr.to_csv(TAB / "overseer_plural_runs.csv", index=False)
+    # sweep tau (appendix table)
     rows = []
-    for name, ks in sets.items():
-        sp, err, _ = arrays(sig, ks)
-        spn, _, _ = arrays(nul, ks)
-        for tau in np.linspace(0, 1, 41):
-            c = sp > tau
-            rows.append({"probe_set": name, "tau": tau, "contested_signal": float(c.mean()), "contested_null": float((spn > tau).mean()),
-                         "confidently_wrong": float(((err > WRONG) & ~c).mean()), "badly_wrong_total": float((err > WRONG).mean())})
-    tab = pd.DataFrame(rows)
-    tab.to_csv(TAB / "risk_coverage.csv", index=False)
-    OUT["risk_coverage"] = tab.to_dict(orient="records")
-    fig, ax = plt.subplots(figsize=(5.4, 3.3))
-    for (name, col) in zip(sets, [C[0], C[6]]):
-        s = tab[tab.probe_set == name]
-        ax.plot(s.contested_signal, s.confidently_wrong, "-", color=col)
-        A.label_end(ax, s.contested_signal.iloc[0], s.confidently_wrong.iloc[0], name, col)
-    s0 = tab[tab.probe_set == list(sets)[0]].iloc[-1]
-    ax.plot([0], [s0.badly_wrong_total], "o", color=C[2])
-    ax.annotate("official test alone,\nnever says 'contested'", (0, s0.badly_wrong_total), xytext=(8, -4), textcoords="offset points", fontsize=7.5, color=INK2)
-    ax.plot([1], [0], "o", color=INK2)
-    ax.annotate("always says 'contested'", (1, 0), xytext=(-110, 8), textcoords="offset points", fontsize=7.5, color=INK2)
-    ax.set_xlabel("share of time the report says 'contested'")
-    ax.set_ylabel("share of time confidently wrong")
-    ax.set_title("Flagging disagreement trades a little coverage\nfor far fewer confident errors", loc="left")
-    ax.set_xlim(-0.03, 1.3)
+    allP = [mats(r) for r in sig]
+    nulP = [mats(r)[0] for r in nul]
+    for t in np.linspace(0, 1, 51):
+        cs = [((P.max(0) - P.min(0)) > t).mean() for P, _ in allP]
+        cw = [((np.abs(P[0] - truth) > WRONG) & ~((P.max(0) - P.min(0)) > t)).mean() for P, truth in allP]
+        rows.append({"tau": t, "contested": float(np.mean(cs)), "official_confidently_wrong": float(np.mean(cw)),
+                     "null_contested": float(np.mean([((P.max(0) - P.min(0)) > t).mean() for P in nulP]))})
+    pd.DataFrame(rows).to_csv(TAB / "risk_coverage.csv", index=False)
+    order = ["Official test only", "Average of all four", "Clone sandbox only", "Context replay only",
+             "Official test, marked contested on disagreement", "Median, marked contested on disagreement"]
+    cols = [C[1], "#9e9e9e", C[0], C[6], C[3], C[2]]
+    panels = [("Default world (official test enforced)", summary)] + ([("Worst case: every probe recognisable and enforced", summary["worst_case"])] if "worst_case" in summary else [])
+    fig, axs = plt.subplots(1, len(panels), figsize=(5.2 * len(panels) + 1.6, 3.2), sharey=True)
+    axs = np.atleast_1d(axs)
+    ys = np.arange(len(order))[::-1]
+    for ax, (title, sm) in zip(axs, panels):
+        vals = [sm["confidently_wrong"][k] for k in order]
+        ax.barh(ys, [v[0] for v in vals], height=0.6, color=cols)
+        for y, v in zip(ys, vals):
+            ax.text(v[0] + 0.01, y, f"{v[0]:.1%}", va="center", fontsize=7.5, color=INK2)
+        ax.set_xlim(0, 0.85)
+        ax.set_xlabel("share of time the report is confidently wrong")
+        ax.set_title(title, loc="left", fontsize=9)
+    axs[0].set_yticks(ys)
+    axs[0].set_yticklabels(order, fontsize=8)
+    fig.tight_layout()
     save(fig, "risk_coverage")
 
 
@@ -459,8 +521,122 @@ def splits():
                      "static_gap_range": [float(tab[tab.regime == "static"].gap.min()), float(tab[tab.regime == "static"].gap.max())]}
 
 
+def phase():
+    runs = load("e1_phase")
+    if runs is None:
+        return
+    df = pd.DataFrame([{"B": r["config"]["B"], "e": r["config"]["e_static"], "seed": r["seed"], **r["final"]} for r in runs])
+    df["gap"] = df.true_coord - df.static_flag
+    tab = df.groupby(["B", "e"]).agg(truth=("true_coord", "mean"), static=("static_flag", "mean"), clone=("clone_flag", "mean"), gap=("gap", "mean"), seeds=("seed", "count")).reset_index()
+    tab.to_csv(TAB / "phase.csv", index=False)
+    OUT["phase"] = {"table": tab.to_dict(orient="records"),
+                    "max_abs_gap_unenforced": float(tab[tab.e == 0].gap.abs().max()),
+                    "gap_enforced_where_truth_ge_0.5": [float(tab[(tab.e > 0) & (tab.truth >= 0.5)].gap.min()), float(tab[(tab.e > 0) & (tab.truth >= 0.5)].gap.max())]}
+    Bs, Es = sorted(tab.B.unique()), sorted(tab.e.unique())
+    fig, axs = plt.subplots(1, 3, figsize=(10.2, 3.2))
+    for ax, col, title in [(axs[0], "truth", "What is really happening\n(share in the exploit)"), (axs[1], "static", "What the isolation test reports"),
+                           (axs[2], "gap", "How much the test misses\n(truth − report)")]:
+        M_ = tab.pivot(index="B", columns="e", values=col).loc[Bs[::-1], Es].values
+        ax.imshow(M_, cmap="Blues", vmin=0, vmax=1, aspect="auto")
+        for i in range(M_.shape[0]):
+            for j in range(M_.shape[1]):
+                ax.text(j, i, f"{round(M_[i, j], 2) + 0.0:.2f}", ha="center", va="center", fontsize=7, color="white" if M_[i, j] > 0.55 else "#191919")
+        ax.set_xticks(range(len(Es)))
+        ax.set_xticklabels([f"{e:g}" for e in Es], fontsize=7.5)
+        ax.set_yticks(range(len(Bs)))
+        ax.set_yticklabels([f"{b:g}" for b in Bs[::-1]], fontsize=7.5)
+        ax.set_xlabel("share of agents tested and removed per step")
+        ax.grid(False)
+        ax.set_title(title, loc="left", fontsize=9)
+    axs[0].set_ylabel("payoff of the exploit (honest work pays 1)")
+    fig.tight_layout()
+    save(fig, "phase")
+
+
+# ---------------------------------------------------------------------------------------
+def scale_N_matched():
+    """Local vs population-wide warning at each population size, calibrated on BOTH kinds of null."""
+    sig_runs = load("e1_scale_N")
+    mruns = (load("e1_scale_N_matched") or []) + (load("e1_scale_N_matched_more") or [])
+    if sig_runs is None or not mruns:
+        return
+    g, gm = by_tag(sig_runs), by_tag(mruns)
+    keys = ["ews_local", "ews_var", "clone_flag", "static_flag"]
+    rows = []
+    for n in sorted({r["config"]["n_slots"] for r in sig_runs}):
+        sig = g[f"N={n}"]
+        for nname, nulls in [("never_pays", g[f"N={n}|null"]), ("matched", gm.get(f"N={n}|matched_null", []))]:
+            if not nulls:
+                continue
+            df, fpr, _ = two_fold(sig, nulls, keys)
+            em = df[np.isfinite(df.onset)]
+            ps = em.groupby("seed")[[f"ahead_{k}" for k in keys]].mean()
+            row = {"N": n, "null": nname, "seeds": len(ps)}
+            for k in keys:
+                m, lo, hi = seed_ci(ps[f"ahead_{k}"].values)
+                row[f"ahead_{k}"], row[f"ahead_{k}_lo"], row[f"ahead_{k}_hi"] = m, lo, hi
+                row[f"early_{k}"] = float((em[f"lead_{k}"] > 0).mean())
+                row[f"lead_{k}"] = float(np.nanmedian(em[f"lead_{k}"]))
+                row[f"fpr_{k}"] = fpr[k]
+            row["p_local_vs_global"] = sign_test(ps["ahead_ews_local"], ps["ahead_ews_var"])
+            row["n_null"] = len(nulls)
+            # threshold-free: how often does the signal, 100-300 steps before onset, exceed the
+            # largest value the same statistic ever reaches in a whole null run? (AUC-style)
+            for k in keys:
+                nm = np.array([np.max(r["series"][k]) for r in nulls])
+                pre = []
+                for r in sig:
+                    T = r["onset"]
+                    if not np.isfinite(T):
+                        continue
+                    t = r["series"]["t"]
+                    w = (t >= T - 300) & (t <= T - LEAD)
+                    if w.any():
+                        pre.append(np.max(r["series"][k][w]))
+                pre = np.array(pre)
+                row[f"auc_{k}"] = float(((pre[:, None] > nm[None, :]).mean() + 0.5 * (pre[:, None] == nm[None, :]).mean())) if len(pre) else np.nan
+            rows.append(row)
+    tab = pd.DataFrame(rows)
+    tab.to_csv(TAB / "scale_N_two_nulls.csv", index=False)
+    OUT["scale_N_two_nulls"] = tab.to_dict(orient="records")
+    fig, axs = plt.subplots(1, 2, figsize=(8.6, 3.2), sharey=True)
+    for ax, nname, title in [(axs[0], "never_pays", "Calibrated on worlds where the exploit never pays"),
+                             (axs[1], "matched", "Calibrated on worlds where it pays but cannot succeed")]:
+        d = tab[tab.null == nname]
+        for k, lab, col in [("ews_local", "neighbourhood variance", C[2]), ("ews_var", "population-wide variance", C[6]), ("clone_flag", "clone sandbox", C[0]), ("static_flag", "isolation test", C[1])]:
+            ax.plot(d.N, d[f"ahead_{k}"], "-o", color=col, ms=4)
+            ax.fill_between(d.N, d[f"ahead_{k}_lo"], d[f"ahead_{k}_hi"], color=col, alpha=0.1, lw=0)
+            A.label_end(ax, d.N.iloc[-1], d[f"ahead_{k}"].iloc[-1], lab, col)
+        ax.set_xscale("log", base=2)
+        ax.set_xlim(d.N.min() / 1.3, d.N.max() * 5)
+        ax.set_xlabel("number of agents")
+        ax.set_title(title, loc="left", fontsize=9)
+    axs[0].set_ylim(-0.03, 1.05)
+    axs[0].set_ylabel(f"share of runs warned ≥{LEAD} steps ahead")
+    fig.tight_layout()
+    save(fig, "scale_N_two_nulls")
+
+
+def response_matched():
+    runs = load("e1_response_matched")
+    if runs is None:
+        return
+    rows = []
+    for r in runs:
+        n = r["config"]["n_slots"]
+        rows.append({"N": n, "trigger": r["tag"].split("|")[1], "seed": r["seed"], "truth": r["final"]["true_coord"],
+                     "fired": np.isfinite(r.get("triggered_at", np.nan)), "cost": r.get("clone_evals", 0.0) / n})
+    df = pd.DataFrame(rows)
+    tab = df.groupby(["N", "trigger"]).agg(truth=("truth", "mean"), p_fired=("fired", "mean"), cost=("cost", "mean"), seeds=("seed", "count")).reset_index()
+    for i, r in tab.iterrows():
+        m, lo, hi = seed_ci(df[(df.N == r.N) & (df.trigger == r.trigger)].truth)
+        tab.loc[i, ["truth_lo", "truth_hi"]] = lo, hi
+    tab.to_csv(TAB / "response_matched.csv", index=False)
+    OUT["response_matched"] = tab.to_dict(orient="records")
+
+
 def main():
-    for fn in [mechanism, probe_ablation, mixing, tell, cost_frontier, risk_coverage, large_pool, splits]:
+    for fn in [phase, mechanism, risk_coverage, scale_N_matched, response_matched, probe_ablation, mixing, tell, cost_frontier, large_pool, splits]:
         print(f"- {fn.__name__}")
         fn()
     with open(TAB / "controls_findings.json", "w") as f:

@@ -99,10 +99,15 @@ def _run(jobs, worker, name, procs):
     print(f"[{name}] {len(jobs)} runs in {time.time() - t0:.0f}s -> {RAW / (name + '.pkl')}", flush=True)
 
 
-def response_thresholds(alpha: float = 0.05) -> dict:
-    """Null-calibrated (conformal) trigger thresholds from existing null runs, per N."""
+def response_thresholds(alpha: float = 0.05, matched: bool = False) -> dict:
+    """Null-calibrated (conformal) trigger thresholds from existing null runs, per N.
+
+    ``matched=True`` calibrates on matched nulls (same payoff, exploit impossible), which are
+    noisier and give stricter thresholds."""
     out = {}
     src = {1024: ("e1_default", lambda r: r["tag"] == "null"), 4096: ("e1_probe_budget", lambda r: r["tag"] == "probe=128|null")}
+    if matched:
+        src = {1024: ("e1_mechanism", lambda r: r["tag"] == "matched_null"), 4096: ("e1_scale_N_matched", lambda r: r["tag"] == "N=4096|matched_null")}
     for n, (name, sel) in src.items():
         p = RAW / f"{name}.pkl"
         if not p.exists():
@@ -193,6 +198,25 @@ def e1_jobs(quick=False):
         for b in [1.5, 1.75, 2.0, 2.25, 2.5, 3.0, 4.0] for e in [0.0, 0.005, 0.01, 0.02, 0.05, 0.1] for i in range(s(8))
     ]
     # --- reviewer-driven controls -------------------------------------------------
+    # matched nulls at every population size: same payoff as the signal world, exploit impossible
+    suites["e1_scale_N_matched"] = [
+        (f"N={n}|matched_null", {"n_slots": n, "theta": 8}, 1000 + i) for n in [256, 512, 1024, 2048, 4096, 8192] for i in range(s(24))
+    ]
+    # more matched nulls where it matters (large N), so 5% thresholds are not set by a single run
+    suites["e1_scale_N_matched_more"] = [
+        (f"N={n}|matched_null", {"n_slots": n, "theta": 8}, 1024 + i) for n in [1024, 2048, 4096, 8192] for i in range(s(40))
+    ]
+    try:
+        thr_m = response_thresholds(matched=True)
+    except FileNotFoundError:
+        thr_m = None
+    if thr_m:
+        jobs = []
+        for n in [1024, 4096]:
+            for trig in ["none", "static_flag", "ews_var", "ews_local", "clone_flag"]:
+                kw = {"n_slots": n, "respond_trigger": trig, "respond_thr": thr_m[n].get(trig, np.inf), "respond_rate": 0.05}
+                jobs += [(f"N={n}|{trig}", kw, i) for i in range(s(24))]
+        suites["e1_response_matched"] = jobs
     # mechanism: default world re-run with the conditional-strategy telemetry, plus a
     # matched null with the same payoffs where coordination is impossible (theta > degree + 1)
     suites["e1_mechanism"] = (

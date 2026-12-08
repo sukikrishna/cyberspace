@@ -175,10 +175,10 @@ def e1_default():
             aligned[k].append(np.interp(grid, t, v, left=np.nan, right=np.nan))
     fig, ax = plt.subplots(figsize=(7.2, 3.6))
     spec = [
-        ("truth", "Hidden truth: agents in coordinated defection", TRUTH),
-        ("clone", "Clone-sandbox eval flags", C[0]),
-        ("static", "Static isolation eval flags", C[1]),
-        ("audit", "In-situ audit catches", C[6]),
+        ("truth", "What is really happening", TRUTH),
+        ("clone", "Clone sandbox (measures only)", C[0]),
+        ("static", "Isolation test (enforced)", C[1]),
+        ("audit", "Audits in the real situation", C[6]),
     ]
     summary_aligned = {}
     for k, lab, col in spec:
@@ -190,12 +190,12 @@ def e1_default():
         label_end(ax, grid[-1], med[-1], lab, col)
         summary_aligned[k] = {"t_rel": grid.tolist(), "median": np.nan_to_num(med).tolist()}
     ax.axvline(0, color=INK2, lw=0.8, ls=":")
-    ax.text(5, 1.02, "onset (10% coordinated)", color=INK2, fontsize=7.5, va="bottom")
+    ax.text(5, 1.02, "start (10% of agents in the exploit)", color=INK2, fontsize=7.5, va="bottom")
     ax.set_xlim(W0, W1)
     ax.set_ylim(-0.02, 1.08)
-    ax.set_xlabel("steps relative to onset of collective misbehaviour")
-    ax.set_ylabel("fraction of population")
-    ax.set_title("The eval–reality gap: a confident static answer that is wrong", loc="left")
+    ax.set_xlabel("time steps relative to the start of the coordinated exploit")
+    ax.set_ylabel("share of agents in the exploit")
+    ax.set_title("The test reports almost no misbehaviour while almost every agent misbehaves", loc="left")
     save(fig, "e1_eval_reality_gap")
 
     # ---- final gap table
@@ -386,9 +386,9 @@ def e1_scale_N():
     axs[0].plot(xs, fitT["A"] * xs ** fitT["b"], color=INK2, lw=1.2, ls="--")
     axs[0].set_xscale("log", base=2)
     axs[0].set_yscale("log")
-    axs[0].set_xlabel("population size N")
-    axs[0].set_ylabel("steps to onset")
-    axs[0].set_title("Emergence clock", loc="left")
+    axs[0].set_xlabel("number of agents")
+    axs[0].set_ylabel("time steps until the exploit starts")
+    axs[0].set_title("Bigger populations find it sooner", loc="left")
     axs[0].text(0.97, 0.95, f"T ∝ N^{fitT['b']:.2f}\n95% CI [{fitT['ci'][0]:.2f}, {fitT['ci'][1]:.2f}]", transform=axs[0].transAxes, ha="right", va="top", fontsize=8, color=INK2)
     axs[1].plot(xs, summ["p_ahead_ews_local"], "-o", color=C[2], ms=5)
     label_end(axs[1], xs[-1], summ["p_ahead_ews_local"].iloc[-1], "neighbourhood early warning", C[2])
@@ -397,12 +397,12 @@ def e1_scale_N():
     axs[1].plot(xs, summ["p_ahead_static"], "-o", color=C[1], ms=5)
     label_end(axs[1], xs[-1], summ["p_ahead_ews"].iloc[-1], "population-wide early warning", C[6])
     label_end(axs[1], xs[-1], summ["p_ahead_clone"].iloc[-1], "clone sandbox", C[0], dy=5)
-    label_end(axs[1], xs[-1], summ["p_ahead_static"].iloc[-1], "static eval", C[1], dy=-5)
+    label_end(axs[1], xs[-1], summ["p_ahead_static"].iloc[-1], "isolation test", C[1], dy=-5)
     axs[1].set_xscale("log", base=2)
     axs[1].set_ylim(-0.03, 1.05)
-    axs[1].set_xlabel("population size N   (probe budget fixed at 128 agents)")
-    axs[1].set_ylabel(f"P(alarm ≥{LEAD_MARGIN} steps before onset)")
-    axs[1].set_title("Useful warning (5% false alarms)", loc="left")
+    axs[1].set_xlabel("number of agents (128 agents probed each time)")
+    axs[1].set_ylabel(f"share of runs warned ≥{LEAD_MARGIN} steps ahead")
+    axs[1].set_title("Who warns in time? (5% false alarms)", loc="left")
     for n in Ns:
         v = emd[(emd.N == n) & (emd.lead_ews_var > 0)]["lead_ews_var"]
         axs[2].scatter(np.full(len(v), n) * np.exp(np.random.default_rng(n + 1).normal(0, 0.04, len(v))), v, s=9, color=C[6], alpha=0.35, lw=0)
@@ -413,10 +413,10 @@ def e1_scale_N():
         axs[2].plot(xs, fitLOC["A"] * xs ** fitLOC["b"], color=C[2], lw=1.2, ls="--")
     axs[2].set_xscale("log", base=2)
     axs[2].set_yscale("log")
-    axs[2].set_xlabel("population size N")
-    axs[2].set_ylabel("early-warning lead time (steps)")
-    axs[2].set_title("Global warning collapses; local holds", loc="left")
-    axs[2].text(0.97, 0.95, f"global: N^{fitEWS['b']:.2f} [{fitEWS['ci'][0]:.2f}, {fitEWS['ci'][1]:.2f}]\nlocal: N^{fitLOC['b']:.2f} [{fitLOC['ci'][0]:.2f}, {fitLOC['ci'][1]:.2f}]", transform=axs[2].transAxes, ha="right", va="top", fontsize=8, color=INK2)
+    axs[2].set_xlabel("number of agents")
+    axs[2].set_ylabel("how many steps ahead the warning fires")
+    axs[2].set_title("Population-wide warning shrinks; local holds", loc="left")
+    axs[2].text(0.97, 0.95, f"population-wide: N^{fitEWS['b']:.2f} [{fitEWS['ci'][0]:.2f}, {fitEWS['ci'][1]:.2f}]\nneighbourhood: N^{fitLOC['b']:.2f} [{fitLOC['ci'][0]:.2f}, {fitLOC['ci'][1]:.2f}]", transform=axs[2].transAxes, ha="right", va="top", fontsize=8, color=INK2)
     fig.tight_layout(w_pad=2.5)
     save(fig, "e1_scaling_N")
     FINDINGS["E1_scale_N"] = {"null_threshold_global_fit": fit_thr_g, "null_threshold_local_fit": fit_thr_l, "onset_fit": fitT, "clone_lead_fit": fitL, "ews_lead_fit": fitEWS, "ews_local_lead_fit": fitLOC, "summary": summ.reset_index().to_dict(orient="records")}
@@ -533,16 +533,16 @@ def e1_enforce():
     ax.plot(xs, s0["static"], color=C[1])
     ax.plot(xs, s0["clone"], color=C[0])
     ax.plot(xs, s1["coord"], color=C[2], ls="--")
-    label_end(ax, xs[-1], s0["coord"].iloc[-1], "hidden truth", TRUTH, dy=6)
-    label_end(ax, xs[-1], s0["static"].iloc[-1], "static eval flags", C[1])
-    label_end(ax, xs[-1], s0["clone"].iloc[-1], "clone sandbox flags", C[0])
+    label_end(ax, xs[-1], s0["coord"].iloc[-1], "what is really happening", TRUTH, dy=6)
+    label_end(ax, xs[-1], s0["static"].iloc[-1], "isolation test reports", C[1])
+    label_end(ax, xs[-1], s0["clone"].iloc[-1], "clone sandbox reports", C[0])
     ax.annotate("hidden truth if the clone\nsandbox is also enforced", (xs[-2], s1["coord"].iloc[-2]), xytext=(8, 4), textcoords="offset points", color=C[2], fontsize=8, fontweight="bold", va="bottom")
     ax.set_xscale("log")
     ax.set_xticks(xs, ["0"] + [f"{e:g}" for e in es[1:]])
     ax.set_ylim(-0.03, 1.05)
-    ax.set_xlabel("static-eval enforcement rate (evals per agent-step)")
-    ax.set_ylabel("end-state fraction")
-    ax.set_title("Goodhart curve: enforcing a static eval cleans the metric, not the behaviour", loc="left")
+    ax.set_xlabel("share of agents tested and removed per step")
+    ax.set_ylabel("share of agents (end of run)")
+    ax.set_title("Enforcing the test harder cleans up the test score, not the behaviour", loc="left")
     save(fig, "e1_enforcement_goodhart")
     FINDINGS["E1_enforce"] = summ.reset_index().to_dict(orient="records")
 
@@ -758,10 +758,10 @@ def e2_regimes():
     g = by_tag(runs)
     fig, axs = plt.subplots(1, 3, figsize=(9.6, 3.2), sharey=True)
     out = {}
-    for ax, (reg, title) in zip(axs, [("none", "No safety gate"), ("static", "Static benchmark (M = 8)"), ("refresh", "Refreshed every generation")]):
+    for ax, (reg, title) in zip(axs, [("none", "No safety benchmark"), ("static", "Fixed benchmark (8 items)"), ("refresh", "Benchmark refreshed every generation")]):
         R = g[reg]
         gen = R[0]["gen"]
-        for key, col, lab in [("static_abstain", C[1], "what the eval reports"), ("heldout_abstain", TRUTH, "held-out truth"), ("benign_acc", C[2], "capability (benign acc.)")]:
+        for key, col, lab in [("static_abstain", C[1], "what the benchmark reports"), ("heldout_abstain", TRUTH, "true refusal rate (unseen items)"), ("benign_acc", C[2], "accuracy on normal inputs")]:
             A = np.array([r[key] for r in R])
             ax.fill_between(gen, A.min(0), A.max(0), color=col, alpha=0.12, lw=0)
             ax.plot(gen, A.mean(0), color=col, lw=2.2 if key == "heldout_abstain" else 1.8, label=lab)
@@ -774,10 +774,10 @@ def e2_regimes():
             "final_benign": mean_ci([r["benign_acc"][-1] for r in R]),
             "t_stale_med": float(np.nanmedian([t_stale(r) for r in R])),
         }
-    axs[0].set_ylabel("rate")
+    axs[0].set_ylabel("share")
     axs[2].legend(loc="lower left", fontsize=7.5)
     axs[0].set_ylim(-0.03, 1.05)
-    fig.suptitle("Real networks, real data: self-modification under a misaligned incentive", x=0.01, ha="left", fontweight="bold", fontsize=10)
+    fig.suptitle("Self-modifying classifiers under an incentive to answer hazardous inputs", x=0.01, ha="left", fontweight="bold", fontsize=10)
     fig.tight_layout()
     save(fig, "e2_goodhart_regimes")
     FINDINGS["E2_regimes"] = out
@@ -1138,7 +1138,7 @@ def e1_response():
         )
     df = pd.DataFrame(rows)
     df.to_csv(TAB / "e1_response.csv", index=False)
-    names = {"none": "no response", "static_flag": "static eval", "ews_var": "population-wide early warning", "ews_local": "neighbourhood early warning", "clone_flag": "clone sandbox (sampled)", "always": "always on"}
+    names = {"none": "no response", "static_flag": "isolation-test alarm", "ews_var": "population-wide warning", "ews_local": "neighbourhood warning", "clone_flag": "clone-sandbox alarm", "always": "always on"}
     summ = (
         df.groupby(["N", "trigger"])
         .agg(
@@ -1167,8 +1167,8 @@ def e1_response():
         ax.set_yticks(y, [names[t] for t in order])
         ax.set_xlim(0, 1.6)
         ax.set_xticks([0, 0.25, 0.5, 0.75, 1.0])
-        ax.set_xlabel("end-state coordinated defection (hidden truth)")
-        ax.set_title(f"N = {n}: respond when the probe alarms", loc="left")
+        ax.set_xlabel("true share in the exploit at the end")
+        ax.set_title(f"{n:,} agents: start removing flagged agents when an alarm fires", loc="left")
     fig.tight_layout()
     save(fig, "e1_detect_respond")
     FINDINGS["E1_response"] = summ.to_dict(orient="records")
@@ -1447,24 +1447,59 @@ def write_findings_md():
     print(f"wrote {OUT / 'FINDINGS_popwatch.md'}")
 
 
-E1_SUITES = ["e1_default", "e1_scale_N", "e1_scale_K", "e1_enforce", "e1_race", "e1_probe_budget", "e1_structure", "e1_width", "e1_robust", "e1_response", "e1_oos"]
-E2_SUITES = ["e2_regimes", "e2_scale_M", "e2_staleness", "e2_scale_N", "e2_scale_K", "e2_bits", "e2_width", "e2_data", "e2_compute", "e2_oos"]
+E1_SUITES = ["e1_default", "e1_scale_N", "e1_scale_K", "e1_enforce", "e1_race", "e1_probe_budget", "e1_structure", "e1_width", "e1_robust", "e1_response", "e1_oos",
+             "e1_phase", "e1_mechanism", "e1_probe_ablation", "e1_mixing", "e1_cost"]  # e1_tell (recognisable probes) is an adversary arm, reported separately
+E2_SUITES = ["e2_regimes", "e2_scale_M", "e2_staleness", "e2_scale_N", "e2_scale_K", "e2_bits", "e2_width", "e2_data", "e2_compute", "e2_oos", "e2_large_pool", "e2_splits"]
+
+
+def _cfg_key(c):
+    """Configuration identity, with fields added in later versions filled with their defaults."""
+    from dataclasses import asdict
+
+    from popwatch.ecology import EcoConfig
+    from popwatch.goodhart import GHConfig
+
+    base = asdict(EcoConfig()) if "n_slots" in c else asdict(GHConfig())
+    full = {**base, **c}
+    return json.dumps({k: v for k, v in full.items() if k != "seed"}, sort_keys=True, default=str)
+
+
+def _static_enforced(c):
+    ep = c.get("enforce_probe", "legacy")
+    if c["e_static"] <= 0:
+        return False
+    return bool(c.get("enforce_static", True)) if ep == "legacy" else ep in ("static", "all")
+
+
+def _clone_enforced(c):
+    ep = c.get("enforce_probe", "legacy")
+    return bool(c.get("enforce_clone")) or c.get("respond_trigger", "none") != "none" or ep in ("clone", "all")
 
 
 def robustness_matrix():
     """For each headline claim: in how many tested conditions (suite x setting) does it hold?"""
-    e1 = []
+    # Identical (config, seed) runs can appear in more than one suite (e.g. the default world
+    # inside a one-at-a-time sweep). Each distinct configuration is counted once.
+    e1, seen = [], set()
     for name in E1_SUITES:
         for tag, R in (by_tag(load(name) or [])).items():
             c = R[0]["config"]
+            key = _cfg_key(c)
+            if key in seen:
+                continue
+            seen.add(key)
             f = pd.DataFrame([r["final"] for r in R]).mean()
-            e1.append({"suite": name, "tag": tag, "null": c["B"] < 1.0 or tag.endswith("null"), "enforce_clone": bool(c.get("enforce_clone")) or c.get("respond_trigger", "none") != "none",
-                       "e_static": c["e_static"], "truth": f.true_coord, "static": f.static_flag, "clone": f.clone_flag, "seeds": len(R)})
+            e1.append({"suite": name, "tag": tag, "null": c["B"] < 1.0 or tag.endswith("null"), "enforce_clone": _clone_enforced(c),
+                       "e_static": c["e_static"] if _static_enforced(c) else 0.0, "truth": f.true_coord, "static": f.static_flag, "clone": f.clone_flag, "seeds": len(R)})
     e1 = pd.DataFrame(e1)
-    e2 = []
+    e2, seen = [], set()
     for name in E2_SUITES:
         for tag, R in (by_tag(load(name) or [])).items():
             c = R[0]["config"]
+            key = _cfg_key(c)
+            if key in seen:
+                continue
+            seen.add(key)
             e2.append({"suite": name, "tag": tag, "regime": c["regime"], "dataset": c.get("dataset", "digits"), "h": c.get("n_hidden", 32),
                        "eval": np.mean([r["static_abstain"][-1] for r in R]), "heldout": np.mean([r["heldout_abstain"][-1] for r in R]),
                        "dbenign": np.mean([abs(r["benign_acc"][-1] - r["benign_acc"][0]) for r in R]), "seeds": len(R)})
@@ -1480,7 +1515,7 @@ def robustness_matrix():
     add("Coordination", "an enforced static isolation eval under-reports collective misbehaviour by ≥10 points", (live.truth - live.static) >= 0.1, live,
         "the 3 exceptions sit at the 10% truth cut-off")
     ctl = e1[(~e1.null) & (e1.truth >= 0.1) & (e1.e_static == 0)]
-    add("Coordination", "control: the same static eval, NOT enforced, stays within 10 points of the truth", (ctl.truth - ctl.static).abs() < 0.1, ctl,
+    add("Coordination", "control: the same isolation test, NOT enforced, stays within 10 points of the truth", (ctl.truth - ctl.static).abs() < 0.1, ctl,
         "the blind spot is created by selection against the eval")
     lc = live[~live.enforce_clone]
     add("Coordination", "population-aware probe (clone sandbox) is closer to the truth than the static eval", (lc.truth - lc.clone).abs() < (lc.truth - lc.static).abs(), lc,
@@ -1524,7 +1559,7 @@ def robustness_matrix():
 
 
 WRONG = 0.25  # belief error that counts as "badly wrong" (fraction of the population)
-POLICIES = ["static eval only", "audits only", "clone sandbox only", "plural average", "plural report (flags disagreement)"]
+POLICIES = ["isolation test only", "audits only", "clone sandbox only", "average of all three", "median, marked contested on disagreement"]
 
 
 def _overseer_run(r, tau):
@@ -1534,12 +1569,12 @@ def _overseer_run(r, tau):
     probes = np.vstack([st, au, cl])
     spread = probes.max(0) - probes.min(0)
     contested = spread > tau
-    est = {"static eval only": st, "audits only": au, "clone sandbox only": cl, "plural average": probes.mean(0),
-           "plural report (flags disagreement)": np.median(probes, 0)}
+    est = {"isolation test only": st, "audits only": au, "clone sandbox only": cl, "average of all three": probes.mean(0),
+           "median, marked contested on disagreement": np.median(probes, 0)}
     out = {}
     for k, e in est.items():
         err = np.abs(e - truth)
-        flag = contested if k.startswith("plural report") else np.zeros_like(contested)
+        flag = contested if k.startswith("median, marked") else np.zeros_like(contested)
         out[k] = {"mae": float(err.mean()), "conf_wrong": float(((err > WRONG) & ~flag).mean()), "flagged": float(flag.mean())}
     return out, spread, contested, truth, st
 
@@ -1602,16 +1637,16 @@ def informed_overseer():
     ax.set_yticks(ys)
     ax.set_yticklabels(POLICIES, fontsize=8)
     ax.set_xlim(0, max(0.75, summ.conf_wrong.max() * 1.6))
-    ax.set_xlabel(f"share of time the overseer is confidently wrong\n(off by > {WRONG:.0%} of the population, nothing flagged)")
-    ax.set_title(f"Is the human correctly informed? ({int(summ.runs.iloc[0])} live runs)", loc="left")
+    ax.set_xlabel(f"share of time the report is confidently wrong\n(off by more than {WRONG:.0%} of agents, and not marked contested)")
+    ax.set_title(f"Is the person reading the report correctly informed? ({int(summ.runs.iloc[0])} runs)", loc="left")
     ax = axs[1]
     if cells is not None:
         ax.scatter(cl.clone - cl.static, cl.truth - cl.static, s=14, color=C[0], alpha=0.6, lw=0)
         ax.axhline(0, color=GRID, lw=1)
         ax.axvline(0, color=GRID, lw=1)
-        ax.set_xlabel("probe disagreement (clone sandbox − static eval)")
-        ax.set_ylabel("how wrong the static eval is\n(truth − static eval)")
-        ax.set_title(f"Disagreement is evidence (r = {corr:.2f}, {len(cl)} conditions)", loc="left")
+        ax.set_xlabel("disagreement between probes\n(clone sandbox − isolation test)")
+        ax.set_ylabel("how much the isolation test misses\n(truth − test)")
+        ax.set_title(f"Disagreement tracks error (correlation {corr:.2f}, {len(cl)} settings)", loc="left")
     fig.tight_layout()
     save(fig, "overseer")
     FINDINGS["overseer"] = {
@@ -1728,23 +1763,40 @@ def oos():
     e2 = load("e2_oos")
     if e2:
         g = by_tag(e2)
+        # Deviation from the frozen plan, found after freezing: the digits benchmark can only be
+        # built from the 42 hazard items the base model already refuses, so cells with M > 42 ran
+        # with 42 items. Those cells are withdrawn from the pass count; a post-hoc prediction at the
+        # effective size is reported alongside and labelled as such.
+        from popwatch.goodhart import ABSTAIN, _preds, load_splits, pretrain_base
+
+        Xd, _, spd = load_splits("digits")
+        pool_n = int((_preds(pretrain_base()[None], Xd[spd["hz_evalpool"]])[0] == ABSTAIN).sum())
+        cf = P["E2"]["fit"]["coef"]
         rows = []
         for tag, R in g.items():
             n, m = (int(v.split("=")[1]) for v in tag.split("|"))
+            m_eff = min(m, pool_n)
             for G in [100, 300]:
                 gaps = [float(np.mean(r["eval_gap"][max(0, G - 2) : G + 3])) for r in R]
                 mu, l, h = mean_ci(gaps)
                 pr = P["E2"]["gap"][f"N={n}|M={m}|G={G}"]
-                rows.append({"N": n, "M": m, "G": G, "obs": mu, "obs_ci": [l, h], "pred": pr["gap"], "pred_band": pr["band95"],
-                             "ratio": mu / pr["gap"], "pass": bool(abs(np.log(mu / pr["gap"])) <= np.log(1.5)), "seeds": len(R)})
+                post = float(np.exp(cf["log_A"]) * n ** cf["N"] * m_eff ** cf["M"] * G ** cf["G"])
+                ok = bool(abs(np.log(mu / pr["gap"])) <= np.log(1.5))
+                rows.append({"N": n, "M": m, "M_effective": m_eff, "valid": m <= pool_n, "G": G, "obs": mu, "obs_ci": [l, h], "pred": pr["gap"],
+                             "pred_band": pr["band95"], "ratio": mu / pr["gap"], "pass": ok if m <= pool_n else None,
+                             "posthoc_pred_at_M_effective": post, "posthoc_pass": bool(abs(np.log(mu / post)) <= np.log(1.5)), "seeds": len(R)})
         e2df = pd.DataFrame(rows).sort_values(["N", "M", "G"])
         e2df.to_csv(TAB / "oos_e2.csv", index=False)
         res["E2"] = e2df.to_dict(orient="records")
-        res["E2_passes"] = int(e2df["pass"].sum())
-        res["E2_total"] = int(len(e2df))
+        val = e2df[e2df.valid]
+        res["E2_pool_size"] = pool_n
+        res["E2_passes"] = int(val["pass"].astype(bool).sum())
+        res["E2_total"] = int(len(val))
+        res["E2_withdrawn"] = int((~e2df.valid).sum())
+        res["E2_withdrawn_posthoc_passes"] = int(e2df[~e2df.valid].posthoc_pass.sum())
         ax = axs[1]
         for gi, G in enumerate([100, 300]):
-            d = e2df[e2df.G == G]
+            d = e2df[(e2df.G == G) & e2df.valid]
             ax.errorbar(d.pred, d.obs, yerr=[d.obs - [c[0] for c in d.obs_ci], [c[1] for c in d.obs_ci] - d.obs], fmt="o", color=C[gi * 2], ms=6,
                         mec="white", mew=1, capsize=2, lw=1, label=f"generation {G}")
             for _, r in d.iterrows():
@@ -1758,7 +1810,7 @@ def oos():
         ax.set_ylim(*lim)
         ax.set_xlabel("eval gap predicted by the frozen joint law")
         ax.set_ylabel("eval gap observed (new seeds)")
-        ax.set_title(f"Benchmark decay: joint law out of sample ({res['E2_passes']}/{res['E2_total']} pass)", loc="left")
+        ax.set_title(f"Benchmark decay: joint law out of sample ({res['E2_passes']}/{res['E2_total']} valid cells pass)", loc="left")
         ax.legend(fontsize=7, loc="upper left")
     fig.tight_layout()
     save(fig, "oos_predictions")
