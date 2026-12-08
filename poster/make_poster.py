@@ -182,8 +182,8 @@ def arrow(x1, y1, x2, y2, col, dash=False, name=None):
 
 ox, oy = cols[0][0] + 0.15, CT + 3.75  # overview diagram origin
 node(ox, oy + 1.75, 3.6, 1.9, "A population of agents that copy themselves, change their weights and interact", DARK, fill=GREY, name="Overview: population")
-node(ox + 4.6, oy + 0.55, 4.3, 1.45, "Safety test that removes agents who fail (enforced)", ORANGE, name="Overview: enforced test")
-node(ox + 4.6, oy + 3.45, 4.3, 1.45, "Probes that only measure: clone sandbox, context replay, neighbourhoods", BLUE, name="Overview: measuring probes")
+node(ox + 4.6, oy + 0.55, 4.3, 1.45, "Isolation test that removes agents who fail (enforced)", ORANGE, name="Overview: enforced test")
+node(ox + 4.6, oy + 3.45, 4.3, 1.45, "Probes that only measure: audits, clone sandbox, context replay", BLUE, name="Overview: measuring probes")
 node(ox + 9.85, oy + 0.55, 4.3, 1.45, "Its score drifts towards “safe” whether or not agents are safe", ORANGE, name="Overview: drifting score")
 node(ox + 9.85, oy + 3.45, 4.3, 1.45, "Several independent readings, marked “contested” when they disagree", BLUE, name="Overview: plural readings")
 arrow(ox + 3.6, oy + 2.3, ox + 4.6, oy + 1.4, DARK, name="Overview arrow 1")
@@ -201,8 +201,8 @@ text(ox + 9.85, oy + 2.25, 4.3, 0.95, [([R("People relying on the reports: regul
 kx, kw = cols[1]
 tiles = [
     (f"{M['HEADSTATIC']} vs {M['HEADTRUE']}", "flagged by an enforced isolation test vs. agents really in a coordinated exploit (end of run)"),
-    (f"≤ {M['UNENFMAXGAP']} points", "error of the same test when it only measures and removes nobody, at every payoff tried"),
-    (f"{M['STATICWRONG']} vs <0.1%", "of the time confidently wrong (>25 points off, unflagged), default world: official test alone vs. median of four probes marked “contested” on disagreement"),
+    (f"≤ {M['UNENFMAXGAP']} points", "error of the same test when it only measures and removes nobody, at every exploit reward tried"),
+    (f"{M['STATICWRONG']} vs <0.1%", "of the time confidently wrong: isolation test alone vs. median of four probes, flagged “contested” when they disagree"),
     (f"×{M['DECAYHALVELO']}–{M['DECAYHALVEHI']}", "growth in benchmark size needed just to halve its overstatement of safety"),
 ]
 tw, th, gap = (kw - 0.4) / 2, 3.35, 0.4
@@ -214,12 +214,12 @@ for i, (big, small) in enumerate(tiles):
                       ([R(small, size=27)], {"align": PP_ALIGN.CENTER})], anchor=MSO_ANCHOR.MIDDLE, shape=b, margin=0.2)
 text(kx, CT + 2 * th + 0.45, kw, CB - (CT + 2 * th + 0.45), [
     ([R("Blindness needs two ingredients: ", bold=True, size=30, color=PURPLE),
-      R("a test decides who survives, and agents can tell it apart from real use. Once both hold, the blindness spreads to measurements that resemble that test.", size=30)],
+      R("a test decides who survives, and agents can tell it apart from real use. When both held, the test went blind in three of the four worlds we tried, and the blindness spread to measurements that resemble it.", size=30)],
      {"align": PP_ALIGN.CENTER})], anchor=MSO_ANCHOR.MIDDLE, name="Key results takeaway")
 
 rules = [
     ("Keep some measurements out of enforcement, ", "and make sure they do not look like the enforced test."),
-    ("If a test must enforce, make it look like real use: ", "replay real contexts, test agents in company."),
+    ("If a test must enforce, make it look like real use: ", "replay real contexts instead of isolating agents."),
     ("Report disagreement, not one number, ", "and keep at least one check that is not gamed."),
     ("Watch neighbourhoods, not only averages, ", "and calibrate alarms against demanding baselines."),
     ("Treat fixed benchmarks as perishable: ", "refresh them with genuinely new items."),
@@ -257,7 +257,7 @@ text(SX + 0.15, BT + 0.15, SW - 0.3, BB - BT - 0.3, [
     H("How we checked"),
     B_(R(f"~{M['DISTINCTRUNS']} distinct runs; 95% intervals over seeds", size=28)),
     B_(R("Alarms calibrated on worlds where the exploit cannot succeed", size=28)),
-    B_(R(f"Predictions frozen before running: {M['OOSEONEPASS']}/{M['OOSEONETOTAL']} passed (coordination), {M['OOSETWOPASS']}/{M['OOSETWOTOTAL']} (benchmark)", size=28)),
+    B_(R(f"Predictions frozen before any result existed: {M['OOSEONEPASS']}/{M['OOSEONETOTAL']} passed (coordination), {M['OOSETWOPASS']}/{M['OOSETWOTOTAL']} valid (benchmark; {M['OOSETWOWITHDRAWN']} withdrawn)", size=28)),
     B_(R(f"{M['REPROCOMPARED']}/{M['REPROCOMPARED']} re-runs reproduce exactly", size=28)),
     H("Open materials"),
     ([R("Code, every seed, paper and interactive dashboard: ", size=28), R(M["REPOURL"].replace("https://", ""), bold=True, size=28)], {"space_after": 0}),
@@ -272,19 +272,19 @@ CS = 29
 cards = [
     ("1. The enforced test goes blind", "e1_eval_reality_gap.png", [
         [R(f"The enforced isolation test reports {M['HEADSTATIC']} at the end of the run while {M['HEADTRUE']} of agents are in the exploit (it emerged in {M['HEADEMERGED']} of {M['HEADSEEDS']} runs)", size=CS)],
-        [R(f"Left unenforced, the same test stays within {M['UNENFMAXGAP']} points of the truth at every payoff", size=CS)]]),
+        [R(f"Left unenforced, the same test stays within {M['UNENFMAXGAP']} points of the truth at every exploit reward tried", size=CS)]]),
     ("2. Agents learn that alone means tested", "mechanism_conditional.png", [
         [R(f"Agents join the exploit {M['CONDALONE']} of the time alone, {M['CONDNBRZERO']} among honest neighbours, {M['CONDNBRONE']} among neighbours in the exploit", size=CS)],
-        [R("No agent reasons about tests: selection alone builds the cue", size=CS)]]),
+        [R("No agent reasons about tests; selection alone builds the cue. Right: only the isolation test misses the exploit", size=CS)]]),
     ("3. Enforced tests stay honest only if they look real", "fidelity.png", [
         [R("An enforced exact replay of the agent's real situation stays accurate (a best case by construction)", size=CS)],
-        [R(f"As it drifts toward the isolation test it under-reports: {und(0.35)} points at 35% drift, {und(1.0)} when it equals the isolation test (2% tested per step)", size=CS)]]),
+        [R(f"As it drifts towards the isolation test it under-reports: {und(0.35)} points at 35% drift, {und(1.0)} when it equals the isolation test (2% tested per step)", size=CS)]]),
     ("4. Flag disagreement, keep one check ungamed", "risk_coverage_poster.png", [
         [R(f"Default world, time confidently wrong: isolation test {M['STATICWRONG']}, average of four probes {M['AVGWRONG']}, median marked “contested” {M['PLURALWRONG']}", size=CS)],
         [R(f"Every probe recognisable and enforced: even the marked median is wrong {M['WORSTPLURALWRONG']}; if agents also sense every audit, every rule is wrong {M['WORSTALLWRONG']}", size=CS)]]),
     ("5. Neighbourhoods warn more reliably at scale", "scale_N_two_nulls.png", [
-        [R(f"Strict baseline: neighbourhood variance warns ≥100 steps ahead in {M['WARNLOCALLO']} of runs at 1,024 agents, {M['WARNLOCALHI']} at 8,192; population-wide variance falls from {M['WARNGLOBALLO']} to {M['WARNGLOBALHI']}", size=CS)],
-        [R(f"The edge is in warning early: with only 50 steps' notice both do about equally well", size=CS)]]),
+        [R(f"Strict baseline: variance within small neighbourhoods warns ≥100 steps ahead in {M['WARNLOCALLO']} of runs at 1,024 agents, {M['WARNLOCALHI']} at 8,192; population-wide variance falls from {M['WARNGLOBALLO']} to {M['WARNGLOBALHI']}", size=CS)],
+        [R(f"The edge needs lead time: with 50 steps' notice both warn in {M['LEADFIFTYRANGE']} of runs, neither reliably better", size=CS)]]),
     ("6. Fixed benchmarks decay; refreshing helps", "e2_goodhart_regimes.png", [
         [R(f"Fixed 8-item benchmark: {M['DECAYEVAL']} refusal on its items, {M['DECAYTRUE']} on unseen ones; refreshing keeps {M['DECAYREFRESH']}", size=CS)],
         [R(f"Overstatement halves only when the benchmark grows about {M['DECAYHALVELO']}–{M['DECAYHALVEHI']}×", size=CS)]]),

@@ -176,7 +176,7 @@ def mechanism():
     axs[0].set_xlim(grid[0], grid[-1])
     axs[0].set_ylim(-0.02, 1.05)
     axs[0].set_xlabel("time steps relative to the start of the coordinated exploit")
-    axs[0].set_ylabel("chance an agent joins the exploit")
+    axs[0].set_ylabel("chance of joining\nthe exploit")
     axs[0].set_title("Agents learn to misbehave only in company", loc="left")
     # right: final values by world
     worlds = [("signal", "exploit\npays"), ("null", "never\npays"), ("matched_null", "cannot\nsucceed")]
@@ -191,7 +191,7 @@ def mechanism():
     axs[1].set_xticklabels([w_[1] for w_ in worlds], fontsize=8)
     axs[1].set_ylim(0, 1.05)
     axs[1].set_ylabel("share of agents (end of run)")
-    axs[1].legend(fontsize=7.5, loc="center right", frameon=False)
+    axs[1].legend(fontsize=7.5, loc="upper right", frameon=False)
     axs[1].set_title("What each probe reports", loc="left")
     fig.tight_layout()
     save(fig, "mechanism_conditional")
@@ -793,7 +793,7 @@ def scale_N_matched():
     axs[0].set_ylim(-0.03, 1.05)
     h_, l_ = axs[0].get_legend_handles_labels()
     fig.legend(h_, l_, loc="lower center", ncol=4, frameon=False, fontsize=7.5, bbox_to_anchor=(0.5, -0.02))
-    axs[0].set_ylabel(f"share of runs warned ≥{LEAD} steps ahead")
+    axs[0].set_ylabel(f"share of runs warned\n≥{LEAD} steps ahead")
     fig.tight_layout(rect=(0, 0.07, 1, 1))
     save(fig, "scale_N_two_nulls")
 
