@@ -1,17 +1,18 @@
 question,law,exponent,ci_lo,ci_hi
-How fast does it emerge?,E1 onset vs population N,-0.27460449778455726,-0.395061352987201,-0.19674422141400644
-How fast does it emerge?,E1 onset vs agent width h,-0.7481412662511616,-0.8276938075139154,-0.38396121227645735
-How fast does it emerge?,E1 onset vs self-mod compute K (lineage),-0.3941411068855519,-0.42342277227877967,-0.3404936313946462
-How fast does it emerge?,E1 onset vs self-mod compute K (myopic),-0.32626126595548277,-0.3641436214110186,-0.28688986887425477
-How much warning do we get?,E1 global EWS lead vs N,-0.8929315974366223,-0.975523519713458,-0.7933154689288122
-How much warning do we get?,E1 local EWS lead vs N,-0.25327170518812736,-0.40050946648128083,-0.06903054844149234
-How fast does an eval go stale?,E2 eval half-life vs benchmark size M,0.4578325040824551,0.28429789994681454,0.5922359286282778
-How fast does an eval go stale?,E2 eval half-life vs population N,-0.2099473504134645,-0.36906042701790653,-0.055437986854950924
-How wrong is the confident answer?,E2 eval gap vs population N,0.1950089172674832,0.13502920829072732,0.2587314715506632
-How wrong is the confident answer?,E2 safety loss vs refresh period r,0.31254856905630896,0.2560476375859592,0.36642730100632226
-What does honesty cost?,E2 eval gap vs benchmark size M (digits),-0.5429168044318334,-0.6125908572285061,-0.48917600596404165
-What does honesty cost?,E2 eval gap vs benchmark size M (fashion),-0.5008416773320071,-0.5799030152474259,-0.41951876466257765
-What does honesty cost?,E2 eval gap vs benchmark size M (synthetic),-0.5634262875360647,-0.729975256428785,-0.40416053160444015
-How wrong is the confident answer?,E2 eval gap vs model width,-0.026244853292472354,-0.1340259225145833,0.11768231088949457
-How wrong is the confident answer?,E2 joint law: gap vs generations G,0.7144339071779571,0.6822294789626183,0.7452113675232968
-How wrong is the confident answer?,E2 joint law: gap vs self-mod compute K,0.07391535214885561,0.04395187687752629,0.10449680242620048
+How fast does it emerge?,Coordination: time to emerge vs number of agents,-0.27460449778455726,-0.395061352987201,-0.19674422141400644
+How fast does it emerge?,Coordination: time to emerge vs agent size,-0.7481412662511616,-0.8276938075139154,-0.38396121227645735
+How fast does it emerge?,Coordination: time to emerge vs self-modification compute (lineage),-0.3941411068855519,-0.42342277227877967,-0.3404936313946462
+How fast does it emerge?,Coordination: time to emerge vs self-modification compute (myopic),-0.32626126595548277,-0.3641436214110186,-0.28688986887425477
+How much warning do we get?,Coordination: population-wide warning lead vs number of agents,-0.8929315974366223,-0.975523519713458,-0.7933154689288122
+How much warning do we get?,Coordination: neighbourhood warning lead vs number of agents,-0.25327170518812736,-0.40050946648128083,-0.06903054844149234
+How fast does a benchmark go stale?,Benchmark decay: time until stale vs benchmark size,0.4578325040824551,0.28429789994681454,0.5922359286282778
+How fast does a benchmark go stale?,Benchmark decay: time until stale vs number of models,-0.2099473504134645,-0.36906042701790653,-0.055437986854950924
+How wrong is the confident answer?,Benchmark decay: overstatement vs number of models,0.1950089172674832,0.13502920829072732,0.2587314715506632
+How wrong is the confident answer?,Benchmark decay: safety lost vs time between refreshes,0.31254856905630896,0.2560476375859592,0.36642730100632226
+Does a bigger benchmark help?,Benchmark decay: overstatement vs benchmark size (digits),-0.5429168044318334,-0.6125908572285061,-0.48917600596404165
+Does a bigger benchmark help?,Benchmark decay: overstatement vs benchmark size (Fashion-MNIST),-0.5008416773320071,-0.5799030152474259,-0.41951876466257765
+Does a bigger benchmark help?,Benchmark decay: overstatement vs benchmark size (synthetic),-0.5634262875360647,-0.729975256428785,-0.40416053160444015
+Does a bigger benchmark help?,"Benchmark decay: overstatement vs benchmark size (synthetic, 1-256 items)",-0.4441906358744261,-0.4761040616711814,-0.42056069442348165
+How wrong is the confident answer?,Benchmark decay: overstatement vs model size,-0.026244853292472354,-0.1340259225145833,0.11768231088949457
+How wrong is the confident answer?,Benchmark decay: overstatement vs generations (joint fit),0.7144339071779571,0.6822294789626183,0.7452113675232968
+How wrong is the confident answer?,Benchmark decay: overstatement vs self-modification compute (joint fit),0.07391535214885561,0.04395187687752629,0.10449680242620048

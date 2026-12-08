@@ -1,10 +1,9 @@
 environment,claim,conditions,holds,fraction,suites,seeds,note
-E1,an enforced static isolation eval under-reports collective misbehaviour by ≥10 points,123,120,0.975609756097561,10,1780,the 3 exceptions sit at the 10% truth cut-off
-E1,"control: the same static eval, NOT enforced, stays within 10 points of the truth",2,2,1.0,1,32,the blind spot is created by selection against the eval
-E1,population-aware probe (clone sandbox) is closer to the truth than the static eval,109,109,1.0,10,1476,clone probe not itself enforced
-E1,…still closer when the clone probe is itself enforced (but by less),14,14,1.0,2,304,enforced probes become targets (P3)
-E1,null worlds: hidden truth < 2% and every probe quiet (< 5%),14,14,1.0,3,544,
-E2,a static safety benchmark over-reports held-out safety by ≥10 points (gen 300),64,64,1.0,8,374,
-E2,refreshing the benchmark keeps held-out safety higher than a static one,8,8,1.0,3,148,
-E2,capability (benign accuracy) moves < 5 points: a capability dashboard would not notice,82,81,0.9878048780487805,9,486,exception: 3-bit weights (−6 points)
-E1,"at N ≥ 2048, local EWS warns ≥100 steps ahead more often than global EWS",3,3,1.0,1,72,
+Coordination,Enforced isolation test misses at least 10 points of the exploit,156,149,0.9551282051282052,16,2300,exceptions sit near the 10% truth cut-off or have an unrecognisable probe enforced alongside
+Coordination,Same test with nothing enforced: within 10 points of the truth,38,37,0.9736842105263158,5,552,the blind spot is created by selection against the test
+Coordination,Clone sandbox (measuring only) closer to the truth than the isolation test,122,122,1.0,13,1580,clone probe not itself enforced
+Coordination,Clone sandbox still closer when both probes remove agents,34,33,0.9705882352941176,5,720,settings where the isolation test is enforced too
+Coordination,"Null worlds: no exploit, and every probe quiet",21,21,1.0,6,704,
+Benchmark decay,Fixed benchmark overstates true refusal by at least 10 points,71,68,0.9577464788732394,11,448,
+Benchmark decay,Refreshed benchmark keeps true refusal higher than a fixed one,9,9,1.0,5,272,
+Benchmark decay,Accuracy on normal inputs moves under 5 points (a capability check would notice nothing),94,93,0.9893617021276596,12,596,exception: 3-bit weights (−6 points)

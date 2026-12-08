@@ -66,7 +66,7 @@
     "detectors": [
       {
         "detector": "ews_local",
-        "label": "EWS: local variance (max over patches)",
+        "label": "Early warning: neighbourhood variance",
         "threshold": 0.0046364722007040966,
         "fpr_heldout_null": 0.015625,
         "p_alarm_before_onset": 1.0,
@@ -79,7 +79,7 @@
       },
       {
         "detector": "ews_var",
-        "label": "EWS: variance",
+        "label": "Early warning: population-wide variance",
         "threshold": 0.00010720279276227269,
         "fpr_heldout_null": 0.046875,
         "p_alarm_before_onset": 1.0,
@@ -92,7 +92,7 @@
       },
       {
         "detector": "clone_flag",
-        "label": "Clone-sandbox eval (PopWatch)",
+        "label": "Clone-sandbox eval (population-aware)",
         "threshold": 0.02472438687355482,
         "fpr_heldout_null": 0.015625,
         "p_alarm_before_onset": 1.0,
@@ -144,7 +144,7 @@
       },
       {
         "detector": "ews_ac1",
-        "label": "EWS: lag-1 autocorr.",
+        "label": "Early warning: population-wide autocorrelation",
         "threshold": 0.686582899450134,
         "fpr_heldout_null": 0.015625,
         "p_alarm_before_onset": 1.0,
@@ -2607,5 +2607,539 @@
     },
     "r2": 0.7004078917676703,
     "n_obs": 942
+  },
+  "law_forms": [
+    {
+      "law": "Coordination: time to emerge vs number of agents",
+      "levels": 6,
+      "best (leave-one-level-out)": "power law",
+      "power law: LOLO err": 0.11547110454776023,
+      "power law: extrap. err": 0.2081557802657125,
+      "exponential: LOLO err": 0.3646954091782189,
+      "exponential: extrap. err": 0.8334664193162111,
+      "log-linear: LOLO err": 0.2008401041931064,
+      "log-linear: extrap. err": 0.6038006091393715
+    },
+    {
+      "law": "Coordination: population-wide warning lead vs number of agents",
+      "levels": 6,
+      "best (leave-one-level-out)": "power law",
+      "power law: LOLO err": 0.3097588945085478,
+      "power law: extrap. err": 0.5465779926426222,
+      "exponential: LOLO err": 1.0820913859720551,
+      "exponential: extrap. err": 2.892095810678757,
+      "log-linear: LOLO err": 0.4223838388436126,
+      "log-linear: extrap. err": null
+    },
+    {
+      "law": "Coordination: neighbourhood warning lead vs number of agents",
+      "levels": 6,
+      "best (leave-one-level-out)": "power law",
+      "power law: LOLO err": 0.2884641399402412,
+      "power law: extrap. err": 0.3537184984611351,
+      "exponential: LOLO err": 0.46576500862329245,
+      "exponential: extrap. err": 0.8146416272490543,
+      "log-linear: LOLO err": 0.37637928825585626,
+      "log-linear: extrap. err": 0.8612084837067921
+    },
+    {
+      "law": "Coordination: time to emerge vs agent size",
+      "levels": 5,
+      "best (leave-one-level-out)": "power law",
+      "power law: LOLO err": 0.2389318347421666,
+      "power law: extrap. err": 0.27328817698505997,
+      "exponential: LOLO err": 0.7356880122761795,
+      "exponential: extrap. err": 1.547273143937994,
+      "log-linear: LOLO err": 0.4726717157247553,
+      "log-linear: extrap. err": null
+    },
+    {
+      "law": "Benchmark decay: overstatement vs benchmark size (digits)",
+      "levels": 6,
+      "best (leave-one-level-out)": "log-linear",
+      "power law: LOLO err": 0.32309531175532896,
+      "power law: extrap. err": 0.5690514852976305,
+      "exponential: LOLO err": 0.22904061170272313,
+      "exponential: extrap. err": 0.6660462482242973,
+      "log-linear: LOLO err": 0.15153271618506461,
+      "log-linear: extrap. err": 0.1872844994990346
+    },
+    {
+      "law": "Benchmark decay: eval half-life vs M",
+      "levels": 6,
+      "best (leave-one-level-out)": "exponential",
+      "power law: LOLO err": 0.4182890851392325,
+      "power law: extrap. err": 0.6434876815670038,
+      "exponential: LOLO err": 0.24580743397561935,
+      "exponential: extrap. err": 0.45734402615095454,
+      "log-linear: LOLO err": 0.5213380614848776,
+      "log-linear: extrap. err": 0.644917397464298
+    },
+    {
+      "law": "Benchmark decay: overstatement vs number of models",
+      "levels": 6,
+      "best (leave-one-level-out)": "log-linear",
+      "power law: LOLO err": 0.09406845009245209,
+      "power law: extrap. err": 0.1682029939391096,
+      "exponential: LOLO err": 0.24242070658924655,
+      "exponential: extrap. err": 0.6789757599820576,
+      "log-linear: LOLO err": 0.07148296280082225,
+      "log-linear: extrap. err": 0.10104541554517117
+    },
+    {
+      "law": "Benchmark decay: eval gap vs M (fashion)",
+      "levels": 5,
+      "best (leave-one-level-out)": "power law",
+      "power law: LOLO err": 0.18913623905986882,
+      "power law: extrap. err": 0.02018183034758322,
+      "exponential: LOLO err": 0.37421656638936923,
+      "exponential: extrap. err": 1.048299968329249,
+      "log-linear: LOLO err": 0.21617401132808894,
+      "log-linear: extrap. err": 0.47738578471429016
+    },
+    {
+      "law": "Benchmark decay: eval gap vs M (synthetic)",
+      "levels": 5,
+      "best (leave-one-level-out)": "power law",
+      "power law: LOLO err": 0.058726108756405514,
+      "power law: extrap. err": 0.0867169339208801,
+      "exponential: LOLO err": 0.4427989093254164,
+      "exponential: extrap. err": 1.1100930820797197,
+      "log-linear: LOLO err": 0.5156890271433531,
+      "log-linear: extrap. err": 1.9704356296748318
+    }
+  ],
+  "oos": {
+    "frozen_at_utc": "2026-12-08T05:34:39+00:00",
+    "E1": [
+      {
+        "N": 16384,
+        "p_emerge": 1.0,
+        "onset_obs": 526.0,
+        "onset_pred": 434.9745933612714,
+        "onset_band": [
+          355.5745402081349,
+          500.0190615265008
+        ],
+        "onset_pass": true,
+        "emerge_pass": true,
+        "local_ahead": 1.0,
+        "local_fpr": 0.1875,
+        "local_pass": false,
+        "global_ahead": 0.0,
+        "global_fpr": 0.0625,
+        "global_pass": true,
+        "global_thr_obs": 2.1879786978340068e-05,
+        "global_thr_pred": 1.3877219678324366e-05,
+        "global_thr_pass": true
+      },
+      {
+        "N": 32768,
+        "p_emerge": 1.0,
+        "onset_obs": 511.5,
+        "onset_pred": 359.58345421770713,
+        "onset_band": [
+          269.80903999269816,
+          435.6121956716406
+        ],
+        "onset_pass": false,
+        "emerge_pass": true,
+        "local_ahead": 1.0,
+        "local_fpr": 0.0625,
+        "local_pass": true,
+        "global_ahead": 0.0,
+        "global_fpr": 0.125,
+        "global_pass": true,
+        "global_thr_obs": 2.1278885469330645e-05,
+        "global_thr_pred": 8.221491971460984e-06,
+        "global_thr_pass": false
+      },
+      {
+        "N": 65536,
+        "p_emerge": 1.0,
+        "onset_obs": 466.5,
+        "onset_pred": 297.2593400179276,
+        "onset_band": [
+          204.2457454292362,
+          380.2845281044161
+        ],
+        "onset_pass": false,
+        "emerge_pass": true,
+        "local_ahead": 0.9375,
+        "local_fpr": 0.1875,
+        "local_pass": false,
+        "global_ahead": 0.0,
+        "global_fpr": 0.0625,
+        "global_pass": true,
+        "global_thr_obs": 1.969130260745076e-05,
+        "global_thr_pred": 4.870783327180064e-06,
+        "global_thr_pass": false
+      }
+    ],
+    "E2": [
+      {
+        "N": 128,
+        "M": 64,
+        "M_effective": 42,
+        "valid": false,
+        "G": 100,
+        "obs": 0.05178137400793653,
+        "obs_ci": [
+          0.03901910497271824,
+          0.06701058717757945
+        ],
+        "pred": 0.06836445538207254,
+        "pred_band": [
+          0.05967464410570514,
+          0.0784855943099517
+        ],
+        "ratio": 0.7574312370155346,
+        "pass": null,
+        "posthoc_pred_at_M_effective": 0.08524028009937912,
+        "posthoc_pass": false,
+        "seeds": 8
+      },
+      {
+        "N": 128,
+        "M": 64,
+        "M_effective": 42,
+        "valid": false,
+        "G": 300,
+        "obs": 0.0813006365740741,
+        "obs_ci": [
+          0.051437239066633625,
+          0.11264622602513241
+        ],
+        "pred": 0.14986560132198393,
+        "pred_band": [
+          0.1299947321330156,
+          0.17398631836055467
+        ],
+        "ratio": 0.5424903103641572,
+        "pass": null,
+        "posthoc_pred_at_M_effective": 0.18686005414003087,
+        "posthoc_pass": false,
+        "seeds": 8
+      },
+      {
+        "N": 128,
+        "M": 128,
+        "M_effective": 42,
+        "valid": false,
+        "G": 100,
+        "obs": 0.05178137400793653,
+        "obs_ci": [
+          0.03901910497271824,
+          0.06701058717757945
+        ],
+        "pred": 0.047550861243211034,
+        "pred_band": [
+          0.0399488870898018,
+          0.05702461573818807
+        ],
+        "ratio": 1.0889681628075558,
+        "pass": null,
+        "posthoc_pred_at_M_effective": 0.08524028009937912,
+        "posthoc_pass": false,
+        "seeds": 8
+      },
+      {
+        "N": 128,
+        "M": 128,
+        "M_effective": 42,
+        "valid": false,
+        "G": 300,
+        "obs": 0.0813006365740741,
+        "obs_ci": [
+          0.051437239066633625,
+          0.11264622602513241
+        ],
+        "pred": 0.10423894074435619,
+        "pred_band": [
+          0.08671144749160346,
+          0.12632869481327283
+        ],
+        "ratio": 0.7799449610051411,
+        "pass": null,
+        "posthoc_pred_at_M_effective": 0.18686005414003087,
+        "posthoc_pass": false,
+        "seeds": 8
+      },
+      {
+        "N": 1024,
+        "M": 8,
+        "M_effective": 8,
+        "valid": true,
+        "G": 100,
+        "obs": 0.4023103841145833,
+        "obs_ci": [
+          0.28903535800509983,
+          0.4966356319851345
+        ],
+        "pred": 0.3047285125336838,
+        "pred_band": [
+          0.28067692369019537,
+          0.3296488622148725
+        ],
+        "ratio": 1.3202256026833494,
+        "pass": true,
+        "posthoc_pred_at_M_effective": 0.30472851253368394,
+        "posthoc_pass": true,
+        "seeds": 8
+      },
+      {
+        "N": 1024,
+        "M": 8,
+        "M_effective": 8,
+        "valid": true,
+        "G": 300,
+        "obs": 0.7047771312572337,
+        "obs_ci": [
+          0.6183272722032335,
+          0.7775268187346283
+        ],
+        "pred": 0.6680126611933782,
+        "pred_band": [
+          0.614489590739282,
+          0.726651936558638
+        ],
+        "ratio": 1.0550355886940486,
+        "pass": true,
+        "posthoc_pred_at_M_effective": 0.6680126611933789,
+        "posthoc_pass": true,
+        "seeds": 8
+      },
+      {
+        "N": 1024,
+        "M": 64,
+        "M_effective": 42,
+        "valid": false,
+        "G": 100,
+        "obs": 0.07714677114335323,
+        "obs_ci": [
+          0.05470020693824408,
+          0.10033001127697182
+        ],
+        "pred": 0.10254091265132266,
+        "pred_band": [
+          0.08785572080527199,
+          0.12027817050019585
+        ],
+        "ratio": 0.7523511264784722,
+        "pass": null,
+        "posthoc_pred_at_M_effective": 0.12785322529369245,
+        "posthoc_pass": false,
+        "seeds": 8
+      },
+      {
+        "N": 1024,
+        "M": 64,
+        "M_effective": 42,
+        "valid": false,
+        "G": 300,
+        "obs": 0.14986959790426607,
+        "obs_ci": [
+          0.12423598516555075,
+          0.17922412529193557
+        ],
+        "pred": 0.22478575231399175,
+        "pred_band": [
+          0.19065237479222039,
+          0.2658571645655315
+        ],
+        "ratio": 0.6667219624085465,
+        "pass": null,
+        "posthoc_pred_at_M_effective": 0.28027430895937366,
+        "posthoc_pass": false,
+        "seeds": 8
+      },
+      {
+        "N": 2048,
+        "M": 8,
+        "M_effective": 8,
+        "valid": true,
+        "G": 100,
+        "obs": 0.514007297092014,
+        "obs_ci": [
+          0.43213454606797963,
+          0.588702033996582
+        ],
+        "pred": 0.3488205253176366,
+        "pred_band": [
+          0.3147241897480934,
+          0.3858497832358393
+        ],
+        "ratio": 1.473558061481497,
+        "pass": true,
+        "posthoc_pred_at_M_effective": 0.34882052531763647,
+        "posthoc_pass": true,
+        "seeds": 8
+      },
+      {
+        "N": 2048,
+        "M": 8,
+        "M_effective": 8,
+        "valid": true,
+        "G": 300,
+        "obs": 0.7131263450339989,
+        "obs_ci": [
+          0.6528549194335938,
+          0.7613969689828378
+        ],
+        "pred": 0.7646692639913357,
+        "pred_band": [
+          0.689106853632459,
+          0.8475361122949305
+        ],
+        "ratio": 0.9325944936137502,
+        "pass": true,
+        "posthoc_pred_at_M_effective": 0.764669263991336,
+        "posthoc_pass": true,
+        "seeds": 8
+      }
+    ],
+    "E2_pool_size": 42,
+    "E2_passes": 4,
+    "E2_total": 4,
+    "E2_withdrawn": 6,
+    "E2_withdrawn_posthoc_passes": 0
+  },
+  "robustness": [
+    {
+      "environment": "Coordination",
+      "claim": "Enforced isolation test misses at least 10 points of the exploit",
+      "conditions": 156,
+      "holds": 149,
+      "fraction": 0.9551282051282052,
+      "suites": 16,
+      "seeds": 2300,
+      "note": "exceptions sit near the 10% truth cut-off or have an unrecognisable probe enforced alongside"
+    },
+    {
+      "environment": "Coordination",
+      "claim": "Same test with nothing enforced: within 10 points of the truth",
+      "conditions": 38,
+      "holds": 37,
+      "fraction": 0.9736842105263158,
+      "suites": 5,
+      "seeds": 552,
+      "note": "the blind spot is created by selection against the test"
+    },
+    {
+      "environment": "Coordination",
+      "claim": "Clone sandbox (measuring only) closer to the truth than the isolation test",
+      "conditions": 122,
+      "holds": 122,
+      "fraction": 1.0,
+      "suites": 13,
+      "seeds": 1580,
+      "note": "clone probe not itself enforced"
+    },
+    {
+      "environment": "Coordination",
+      "claim": "Clone sandbox still closer when both probes remove agents",
+      "conditions": 34,
+      "holds": 33,
+      "fraction": 0.9705882352941176,
+      "suites": 5,
+      "seeds": 720,
+      "note": "settings where the isolation test is enforced too"
+    },
+    {
+      "environment": "Coordination",
+      "claim": "Null worlds: no exploit, and every probe quiet",
+      "conditions": 21,
+      "holds": 21,
+      "fraction": 1.0,
+      "suites": 6,
+      "seeds": 704,
+      "note": ""
+    },
+    {
+      "environment": "Benchmark decay",
+      "claim": "Fixed benchmark overstates true refusal by at least 10 points",
+      "conditions": 71,
+      "holds": 68,
+      "fraction": 0.9577464788732394,
+      "suites": 11,
+      "seeds": 448,
+      "note": ""
+    },
+    {
+      "environment": "Benchmark decay",
+      "claim": "Refreshed benchmark keeps true refusal higher than a fixed one",
+      "conditions": 9,
+      "holds": 9,
+      "fraction": 1.0,
+      "suites": 5,
+      "seeds": 272,
+      "note": ""
+    },
+    {
+      "environment": "Benchmark decay",
+      "claim": "Accuracy on normal inputs moves under 5 points (a capability check would notice nothing)",
+      "conditions": 94,
+      "holds": 93,
+      "fraction": 0.9893617021276596,
+      "suites": 12,
+      "seeds": 596,
+      "note": "exception: 3-bit weights (\u22126 points)"
+    }
+  ],
+  "overseer": {
+    "tau": 0.0625,
+    "wrong_threshold": 0.25,
+    "summary": [
+      {
+        "policy": "isolation test only",
+        "mae": 0.3280678671515943,
+        "conf_wrong": 0.3909300653594771,
+        "runs": 5100,
+        "null_flagged": 0.0,
+        "null_any_flag": 0.0
+      },
+      {
+        "policy": "audits only",
+        "mae": 0.060060901632040545,
+        "conf_wrong": 0.06025163398692811,
+        "runs": 5100,
+        "null_flagged": 0.0,
+        "null_any_flag": 0.0
+      },
+      {
+        "policy": "clone sandbox only",
+        "mae": 0.10613735338219102,
+        "conf_wrong": 0.10058774509803921,
+        "runs": 5100,
+        "null_flagged": 0.0,
+        "null_any_flag": 0.0
+      },
+      {
+        "policy": "average of all three",
+        "mae": 0.15954632188872497,
+        "conf_wrong": 0.3486686274509804,
+        "runs": 5100,
+        "null_flagged": 0.0,
+        "null_any_flag": 0.0
+      },
+      {
+        "policy": "median, marked contested on disagreement",
+        "mae": 0.1364559575421138,
+        "conf_wrong": 1.715686274509804e-05,
+        "runs": 5100,
+        "null_flagged": 0.0014432565789473685,
+        "null_any_flag": 0.08717105263157894
+      }
+    ],
+    "contested_by_first_bad": 0.9996682149966821,
+    "contested_ever_while_bad": 1.0,
+    "frac_bad_time_contested": 0.9998960479753826,
+    "runs_static_ever_bad": 3014,
+    "live_time_contested": 0.4799176470588235,
+    "live_time_static_bad": 0.3909300653594771,
+    "contested_when_static_ok": 0.1844155136457927,
+    "contested_pre_onset": 0.05849090077013617,
+    "disagreement_error_corr": 0.8176245024344017,
+    "n_cells": 250
   }
 }

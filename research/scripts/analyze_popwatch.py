@@ -1203,7 +1203,12 @@ def synthesis():
         add("How wrong is the confident answer?", "Benchmark decay: safety lost vs time between refreshes", F["E2_staleness"]["loss_fit"])
     if "E2_generality" in F:
         for ds, fd in F["E2_generality"]["M_fits"].items():
-            add("Does a bigger benchmark help?", f"Benchmark decay: overstatement vs benchmark size ({ds})", fd)
+            add("Does a bigger benchmark help?", f"Benchmark decay: overstatement vs benchmark size ({ {'fashion': 'Fashion-MNIST'}.get(ds, ds)})", fd)
+        kc = TAB / "controls_findings.json"
+        if kc.exists():
+            lpf = json.load(open(kc)).get("large_pool", {}).get("fit_all")
+            if lpf:
+                add("Does a bigger benchmark help?", "Benchmark decay: overstatement vs benchmark size (synthetic, 1-256 items)", lpf)
         if F["E2_generality"].get("width_fit"):
             add("How wrong is the confident answer?", "Benchmark decay: overstatement vs model size", F["E2_generality"]["width_fit"])
     if "E2_joint_law" in F:
@@ -1754,7 +1759,7 @@ def oos():
         b = P["E1"]["fit"]["onset_exponent"]
         A = s_old.values[-1] / s_old.index[-1] ** b
         xs = np.logspace(np.log10(200), np.log10(80000), 60)
-        ax.plot(xs, A * xs ** b, ls="--", color=INK2, lw=1.2, label=f"frozen law T ∝ N^{b:.2f}")
+        ax.plot(xs, A * xs ** b, ls="--", color=INK2, lw=1.2, label=f"law fitted beforehand: time ∝ N^{b:.2f}")
         lo = [r["onset_band"][0] for r in rows]
         hi = [r["onset_band"][1] for r in rows]
         ax.fill_between(e1df.N, lo, hi, color=C[0], alpha=0.15, lw=0, label="prediction made before running (95% band)")
@@ -1764,7 +1769,7 @@ def oos():
         ax.set_yscale("log")
         ax.set_xlabel("number of agents")
         ax.set_ylabel("median steps until the exploit starts")
-        ax.set_title("Coordination: when the exploit starts, predicted before running", loc="left")
+        ax.set_title("Coordination: when the exploit starts", loc="left")
         ax.legend(fontsize=7, loc="lower left")
     e2 = load("e2_oos")
     if e2:
@@ -1806,7 +1811,9 @@ def oos():
             ax.errorbar(d.pred, d.obs, yerr=[d.obs - [c[0] for c in d.obs_ci], [c[1] for c in d.obs_ci] - d.obs], fmt="o", color=C[gi * 2], ms=6,
                         mec="white", mew=1, capsize=2, lw=1, label=f"generation {G}")
             for j, (_, r) in enumerate(d.sort_values("pred").iterrows()):
-                ax.annotate(f"{r.N} models, {r.M} items", (r.pred, r.obs), xytext=(6, -10 if (j + gi) % 2 else 6), textcoords="offset points", fontsize=6.5, color=INK2)
+                left = j % 2 == 0
+                ax.annotate(f"{r.N} models, {r.M} items", (r.pred, r.obs), xytext=(-8 if left else 8, 0), textcoords="offset points",
+                            fontsize=6.5, color=INK2, ha="right" if left else "left", va="center")
         lim = np.array([0.05, 1.2])
         ax.plot(lim, lim, color=INK2, lw=1)
         ax.fill_between(lim, lim / 1.5, lim * 1.5, color=GRID, alpha=0.6, lw=0, label="±50% (pass criterion)")
@@ -1816,7 +1823,7 @@ def oos():
         ax.set_ylim(*lim)
         ax.set_xlabel("overstatement predicted before running")
         ax.set_ylabel("overstatement observed (new seeds)")
-        ax.set_title(f"Benchmark decay: {res['E2_passes']} of {res['E2_total']} valid predictions pass", loc="left")
+        ax.set_title(f"Benchmark decay: {res['E2_passes']} of {res['E2_total']} predictions pass", loc="left")
         ax.legend(fontsize=7, loc="upper left")
     fig.tight_layout()
     save(fig, "oos_predictions")
