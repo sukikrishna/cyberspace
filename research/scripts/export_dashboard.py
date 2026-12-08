@@ -147,6 +147,21 @@ def _json(name):
     return json.loads(p.read_text()) if p.exists() else None
 
 
+def overseer_summary():
+    """Reporting-rule summary from the control analysis (threshold set on healthy live worlds)."""
+    K = _json("controls_findings.json") or {}
+    lv = K.get("overseer", {}).get("live_calibrated")
+    if not lv:
+        return _csv("overseer_summary.csv")
+    d = lv["default"]
+    rows = []
+    for k, v in d["confidently_wrong"].items():
+        rows.append({"policy": k.lower(), "conf_wrong": v[0], "conf_wrong_lo": v[1], "conf_wrong_hi": v[2],
+                     "null_flagged": lv.get("null_contested"), "null_any_flag": None,
+                     "worst_case": lv.get("worst_case", {}).get("confidently_wrong", {}).get(k, [None])[0]})
+    return rows
+
+
 def main():
     try:
         commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=ROOT).stdout.strip()
@@ -166,7 +181,7 @@ def main():
         "law_forms": _csv("law_forms.csv"),
         "robustness": _csv("robustness_matrix.csv"),
         "overseer": F.get("overseer") or None,
-        "overseer_summary": _csv("overseer_summary.csv"),
+        "overseer_summary": overseer_summary(),
         "response": _csv("e1_response_summary.csv"),
         "scale_N": _csv("e1_scale_N_summary.csv"),
         "oos_predictions": _json("oos_predictions.json"),

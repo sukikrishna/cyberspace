@@ -161,8 +161,8 @@ def mechanism():
             v = r["true_coord"] if k == "truth" else r["series"][k]
             al[k].append(np.interp(grid, t, v, left=np.nan, right=np.nan))
     fig, axs = plt.subplots(1, 2, figsize=(9.6, 3.4), gridspec_kw={"width_ratios": [1.25, 1]})
-    spec = [("truth", "Truth: share in the exploit", TRUTH, 6), ("p_def_nbr1", "If neighbours join the exploit", C[1], -6),
-            ("p_def_nbr0", "If neighbours behave honestly", C[0], 0), ("p_def_alone", "If tested alone (the safety test)", C[2], 0)]
+    spec = [("truth", "Truth: share in the exploit", TRUTH, 6), ("p_def_nbr1", "If neighbours join the exploit", C[7], -6),
+            ("p_def_nbr0", "If neighbours behave honestly", C[0], 0), ("p_def_alone", "If tested alone (the isolation test)", C[1], 0)]
     for k, lab, col, dy in spec:
         Aa = np.array(al[k])
         med = np.nanmedian(Aa, 0)
@@ -177,7 +177,7 @@ def mechanism():
     axs[0].set_title("Agents learn to misbehave only in company", loc="left")
     # right: final values by world
     worlds = [("signal", "Exploit\npays"), ("null", "Exploit\nnever pays"), ("matched_null", "Exploit\nimpossible")]
-    qs = [("true_coord", "Truth", TRUTH), ("static_flag", "Isolation test", C[2]), ("replay_flag", "Context replay", C[6]), ("clone_flag", "Clone sandbox", C[0])]
+    qs = [("true_coord", "Truth", TRUTH), ("static_flag", "Isolation test", C[1]), ("replay_flag", "Context replay", C[6]), ("clone_flag", "Clone sandbox", C[0])]
     w = 0.2
     for j, (q, lab, col) in enumerate(qs):
         for i, (wt, _) in enumerate(worlds):
@@ -336,7 +336,7 @@ def tell():
         s_ = tab[tab.enforced == ep].sort_values("tell")
         ax.fill_between(s_.tell, s_.truth_lo, s_.truth_hi, color=TRUTH, alpha=0.12, lw=0)
         ax.plot(s_.tell, s_.truth, "-o", color=TRUTH, ms=4, label="Truth")
-        for k, col in [("replay_flag", C[6]), ("clone_flag", C[0]), ("static_flag", C[2]), ("audit_def_rate", C[4])]:
+        for k, col in [("replay_flag", C[6]), ("clone_flag", C[0]), ("static_flag", C[1]), ("audit_def_rate", C[4])]:
             ax.plot(s_.tell, s_.truth + s_[f"err_{k}"], "-o", color=col, ms=3.5, lw=1.3, label=PROBES.get(k, "Audits"))
         ax.set_xlabel("chance a probe is recognisable as a test")
         ax.set_title(title, loc="left", fontsize=9)
@@ -564,7 +564,7 @@ def risk_coverage():
         scen.append(("Every probe recognisable and enforced", base["worst_case"]))
     if "worst_aware_1.0" in base:
         scen.append(("...and agents also spot every audit", base["worst_aware_1.0"]))
-    scol = [C[0], C[1], C[3]]
+    scol = [C[0], C[3], C[7]]
     fig, ax = plt.subplots(figsize=(7.6, 4.4))
     ys = np.arange(len(ORDER))[::-1] * (len(scen) + 1.2)
     h = 0.9
@@ -586,20 +586,20 @@ def risk_coverage():
     # figure 2: the cost of saying "contested" (official test; the median is almost never wrong here)
     fig, ax = plt.subplots(figsize=(5.4, 3.5))
     m = np.isfinite(rc.tau)
-    ax.plot(rc.coverage_official[m], rc.risk_official[m], color=C[3], lw=2)
+    ax.plot(rc.coverage_official[m], rc.risk_official[m], color=C[1], lw=2)
     base_off = rc[~m].risk_official.iloc[0]
     ax.plot([0, 1], [base_off, base_off], color=INK2, ls=":", lw=1.2)
     ax.text(0.02, base_off + 0.02, "flagging moments at random: no better than not flagging", fontsize=7.5, color=INK2)
     j = int(np.argmin(np.abs(rc.coverage_official[m].values - 0.62)))
     ax.annotate("flagging when the checks disagree", (rc.coverage_official[m].iloc[j], rc.risk_official[m].iloc[j]),
-                xytext=(10, -4), textcoords="offset points", fontsize=7.5, color=C[3])
+                xytext=(10, -4), textcoords="offset points", fontsize=7.5, color=C[1])
     for tt, nm, off in [(summary.get("live_calibrated", {}).get("tau"), "threshold set on healthy live worlds", (10, 22)),
                         (tau, "threshold set on null worlds", (-70, 40))]:
         if tt is None:
             continue
         i = int(np.argmin(np.abs(rc.tau[m].values - tt)))
         xy = (rc.coverage_official[m].iloc[i], rc.risk_official[m].iloc[i])
-        ax.plot([xy[0]], [xy[1]], "o", color=C[3], ms=6, mec="white")
+        ax.plot([xy[0]], [xy[1]], "o", color=C[1], ms=6, mec="white")
         ax.annotate(nm, xy, xytext=off, textcoords="offset points", fontsize=7, color=INK2, arrowprops=dict(arrowstyle="-", color=INK2, lw=0.6))
     ax.set_xlim(0, 1.02)
     ax.set_ylim(-0.02, 0.78)

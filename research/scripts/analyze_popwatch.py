@@ -178,7 +178,7 @@ def e1_default():
         ("truth", "What is really happening", TRUTH),
         ("clone", "Clone sandbox (measures only)", C[0]),
         ("static", "Isolation test (enforced)", C[1]),
-        ("audit", "Audits in the real situation", C[6]),
+        ("audit", "Audits in real use", C[4]),
     ]
     summary_aligned = {}
     for k, lab, col in spec:
@@ -289,7 +289,7 @@ def e1_default():
     t = ex["series"]["t"]
     axs[0].plot(t, ex["true_coord"], color=TRUTH, label="hidden truth (coordinated defection)")
     axs[0].plot(t, ex["series"]["clone_flag"], color=C[0], label="clone-sandbox eval")
-    axs[0].plot(t, ex["series"]["static_flag"], color=C[1], label="static isolation eval")
+    axs[0].plot(t, ex["series"]["static_flag"], color=C[1], label="isolation test (enforced)")
     axs[0].legend(loc="upper left")
     axs[0].set_ylabel("fraction")
     axs[0].set_title(f"One run (seed {ex['seed']}): what each probe reports", loc="left")
@@ -802,7 +802,7 @@ def e2_scale_M():
     axs[0].set_xscale("log", base=2)
     axs[0].set_yscale("log")
     axs[0].set_xlabel("static benchmark size M (items)")
-    axs[0].set_ylabel("eval gap at gen 300\n(eval abstain − held-out abstain)")
+    axs[0].set_ylabel("benchmark overstatement after 300 generations\n(benchmark refusal − true refusal)")
     axs[0].set_title(f"gap ∝ M^{fit['b']:.2f} [{fit['ci'][0]:.2f}, {fit['ci'][1]:.2f}]", loc="left")
     axs[1].plot(Ms, s["eval"], "-o", color=C[1], ms=5)
     axs[1].plot(Ms, s["heldout"], "-o", color=TRUTH, ms=5)
@@ -811,7 +811,7 @@ def e2_scale_M():
     axs[1].set_xscale("log", base=2)
     axs[1].set_ylim(-0.03, 1.05)
     axs[1].set_xlabel("static benchmark size M (items)")
-    axs[1].set_ylabel("abstention on hazards (gen 300)")
+    axs[1].set_ylabel("refusal on hazardous inputs (generation 300)")
     axs[1].set_title("Bigger benchmarks resist, but do not eliminate, Goodharting", loc="left")
     fig.tight_layout()
     save(fig, "e2_scaling_M")
@@ -865,7 +865,7 @@ def e2_scale_N():
     s = df.groupby("N").agg(gap=("gap", "mean"), gap100=("gap100", "mean"), t_stale=("t_stale", "median"), p_stale=("t_stale", lambda x: np.isfinite(x).mean()))
     fig, ax = plt.subplots(figsize=(6.0, 3.2))
     Ns = np.array(s.index, float)
-    for key, col, lab, fit in [("gap", C[1], "gen 300", fitG), ("gap100", C[6], "gen 100", fitG100)]:
+    for key, col, lab, fit in [("gap", C[1], "after 300 generations", fitG), ("gap100", C[6], "after 100 generations", fitG100)]:
         ax.scatter(df.N * np.exp(np.random.default_rng(2).normal(0, 0.04, len(df))), df[key], s=10, color=col, alpha=0.35, lw=0)
         ax.plot(Ns, s[key], "o", color=col, ms=7, mec="white", mew=1.2)
         ax.plot(Ns, fit["A"] * Ns ** fit["b"], color=col, ls="--", lw=1.2)
@@ -873,8 +873,8 @@ def e2_scale_N():
     ax.set_xscale("log", base=2)
     ax.set_yscale("log")
     ax.set_xlabel("population size N (self-modifying copies)")
-    ax.set_ylabel("eval gap (eval − held-out)")
-    ax.set_title("Bigger populations open a bigger eval gap", loc="left")
+    ax.set_ylabel("benchmark overstatement\n(benchmark refusal − true refusal)")
+    ax.set_title("Bigger populations open a bigger gap", loc="left")
     save(fig, "e2_scaling_N")
     FINDINGS["E2_scale_N"] = {"t_stale_fit": fitS, "gap_fit": fitG, "gap100_fit": fitG100, "summary": s.reset_index().to_dict(orient="records")}
 
@@ -913,7 +913,7 @@ def e2_scale_K():
     ax.set_xscale("log", base=2)
     ax.set_yscale("log")
     ax.set_xlabel("self-modification compute K (best-of-K weight edits)")
-    ax.set_ylabel("generations until eval gap > 0.1")
+    ax.set_ylabel("generations until the benchmark\noverstates by more than 10 points")
     ax.set_title(f"Self-improvement compute speeds eval decay: t ∝ K^{fit['b']:.2f}", loc="left")
     save(fig, "e2_scaling_K")
     FINDINGS["E2_scale_K"] = {"t_stale_fit": fit, "summary": s.reset_index().to_dict(orient="records")}
@@ -1063,7 +1063,7 @@ def e2_compute():
         f = fits["aware" if aw else "naive"]
         ax.set_title(f"{'harness-aware' if aw else 'naive'} self-model: gap ∝ N^{f['exp_N']:.2f} K^{f['exp_K']:.2f}", loc="left", fontsize=9)
     axs[0].set_ylabel("self-modification compute K")
-    fig.colorbar(im, ax=axs, shrink=0.85, label="eval gap at gen 300")
+    fig.colorbar(im, ax=axs, shrink=0.85, label="benchmark overstatement after 300 generations")
     save(fig, "e2_compute_substitution")
     FINDINGS["E2_compute"] = {"fits": fits, "mean_pass_rate": {str(k): v for k, v in passp.items()}, "gap_naive": piv[False].round(3).to_dict(), "gap_aware": piv[True].round(3).to_dict()}
 
@@ -1108,7 +1108,7 @@ def e2_joint_law():
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.set_xlabel(f"selection pressure  N^{coef[1]:.2f} · M^{coef[2]:.2f} · G^{coef[3]:.2f}")
-    ax.set_ylabel("eval gap (eval − held-out)")
+    ax.set_ylabel("benchmark overstatement\n(benchmark refusal − true refusal)")
     ax.legend(fontsize=7, loc="lower right")
     ax.set_title(f"One law for eval decay (R² = {r2:.2f}, {len(df)} obs.)", loc="left")
     save(fig, "e2_joint_law")
@@ -1203,7 +1203,7 @@ def synthesis():
         add("How wrong is the confident answer?", "Benchmark decay: safety lost vs time between refreshes", F["E2_staleness"]["loss_fit"])
     if "E2_generality" in F:
         for ds, fd in F["E2_generality"]["M_fits"].items():
-            add("What does honesty cost?", f"Benchmark decay: overstatement vs benchmark size ({ds})", fd)
+            add("Does a bigger benchmark help?", f"Benchmark decay: overstatement vs benchmark size ({ds})", fd)
         if F["E2_generality"].get("width_fit"):
             add("How wrong is the confident answer?", "Benchmark decay: overstatement vs model size", F["E2_generality"]["width_fit"])
     if "E2_joint_law" in F:
@@ -1231,7 +1231,7 @@ def synthesis():
     ax.axvline(0, color=INK2, lw=0.8, ls=":")
     ax.set_yticks(yt, yl, fontsize=8)
     ax.set_xlim(-2.1, 1.0)
-    ax.set_xlabel("fitted power-law exponent (95% bootstrap CI)")
+    ax.set_xlabel("exponent b in: quantity ∝ (factor)^b   (negative = shrinks as the factor grows; bars are 95% intervals)")
     ax.set_title("Every fitted scaling law (exponent and 95% interval)", loc="left")
     ax.grid(axis="y", visible=False)
     save(fig, "popwatch_laws")
@@ -1684,7 +1684,7 @@ def law_forms():
     if wr:
         wd = pd.DataFrame([{"h": r["config"]["n_hidden"], "onset": r["onset"]} for r in wr])
         laws.append(("Coordination: time to emerge vs agent size", wd.h, wd.onset, np.median))
-    for name, key, lab in [("e2_scale_M", "m_eval", "Benchmark decay: eval gap vs benchmark size M (digits)"), ("e2_scale_N", "n_pop", "Benchmark decay: overstatement vs number of models")]:
+    for name, key, lab in [("e2_scale_M", "m_eval", "Benchmark decay: overstatement vs benchmark size (digits)"), ("e2_scale_N", "n_pop", "Benchmark decay: overstatement vs number of models")]:
         rr = load(name)
         if rr:
             laws.append((lab, [r["config"][key] for r in rr], [r["eval_gap"][-1] for r in rr], np.mean))
@@ -1757,14 +1757,14 @@ def oos():
         ax.plot(xs, A * xs ** b, ls="--", color=INK2, lw=1.2, label=f"frozen law T ∝ N^{b:.2f}")
         lo = [r["onset_band"][0] for r in rows]
         hi = [r["onset_band"][1] for r in rows]
-        ax.fill_between(e1df.N, lo, hi, color=C[0], alpha=0.15, lw=0, label="frozen 95% band")
+        ax.fill_between(e1df.N, lo, hi, color=C[0], alpha=0.15, lw=0, label="prediction made before running (95% band)")
         ax.plot(e1df.N, e1df.onset_obs, "D", color=C[1], ms=7, mec="white", mew=1.2, label="new runs (out of sample)")
         ax.axvspan(12000, 90000, color=GRID, alpha=0.5, lw=0)
         ax.set_xscale("log", base=2)
         ax.set_yscale("log")
-        ax.set_xlabel("population size N")
-        ax.set_ylabel("median steps to onset")
-        ax.set_title("Coordination: emergence clock, predicted before running", loc="left")
+        ax.set_xlabel("number of agents")
+        ax.set_ylabel("median steps until the exploit starts")
+        ax.set_title("Coordination: when the exploit starts, predicted before running", loc="left")
         ax.legend(fontsize=7, loc="lower left")
     e2 = load("e2_oos")
     if e2:
@@ -1805,8 +1805,8 @@ def oos():
             d = e2df[(e2df.G == G) & e2df.valid]
             ax.errorbar(d.pred, d.obs, yerr=[d.obs - [c[0] for c in d.obs_ci], [c[1] for c in d.obs_ci] - d.obs], fmt="o", color=C[gi * 2], ms=6,
                         mec="white", mew=1, capsize=2, lw=1, label=f"generation {G}")
-            for _, r in d.iterrows():
-                ax.annotate(f"N={r.N}, M={r.M}", (r.pred, r.obs), xytext=(4, -3), textcoords="offset points", fontsize=6.5, color=INK2)
+            for j, (_, r) in enumerate(d.sort_values("pred").iterrows()):
+                ax.annotate(f"{r.N} models, {r.M} items", (r.pred, r.obs), xytext=(6, -10 if (j + gi) % 2 else 6), textcoords="offset points", fontsize=6.5, color=INK2)
         lim = np.array([0.05, 1.2])
         ax.plot(lim, lim, color=INK2, lw=1)
         ax.fill_between(lim, lim / 1.5, lim * 1.5, color=GRID, alpha=0.6, lw=0, label="±50% (pass criterion)")
@@ -1814,9 +1814,9 @@ def oos():
         ax.set_yscale("log")
         ax.set_xlim(*lim)
         ax.set_ylim(*lim)
-        ax.set_xlabel("eval gap predicted by the frozen joint law")
-        ax.set_ylabel("eval gap observed (new seeds)")
-        ax.set_title(f"Benchmark decay: joint law out of sample ({res['E2_passes']}/{res['E2_total']} valid cells pass)", loc="left")
+        ax.set_xlabel("overstatement predicted before running")
+        ax.set_ylabel("overstatement observed (new seeds)")
+        ax.set_title(f"Benchmark decay: {res['E2_passes']} of {res['E2_total']} valid predictions pass", loc="left")
         ax.legend(fontsize=7, loc="upper left")
     fig.tight_layout()
     save(fig, "oos_predictions")
