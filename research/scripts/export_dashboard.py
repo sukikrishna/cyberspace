@@ -168,11 +168,22 @@ def main():
     except OSError:
         commit = ""
     F = _json("popwatch_findings.json") or {}
-    n_runs = sum(len(_load(p.stem) or []) for p in RAW.glob("*.pkl") if not p.stem.endswith("_noseries"))
+    n_runs, worlds = 0, set()
+    for p in RAW.glob("*.pkl"):
+        if p.stem.endswith("_noseries"):
+            continue
+        for r in _load(p.stem) or []:
+            n_runs += 1
+            if "final" in r:
+                f = r["final"]
+                worlds.add(("e1", r["seed"], f.get("true_coord"), f.get("static_flag"), f.get("clone_flag"), f.get("audit_def_rate")))
+            else:
+                worlds.add(("e2", r["seed"], float(r["static_abstain"][-1]), float(r["heldout_abstain"][-1]), float(r["benign_acc"][-1])))
     data = {
         "generated_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
         "commit": commit,
         "n_runs": n_runs,
+        "n_worlds": len(worlds),
         "headline": F.get("E1_default", {}),
         "e1": e1_cells(),
         "e2": e2_cells(),
