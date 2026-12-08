@@ -716,7 +716,7 @@ def fidelity_modes():
         ax.errorbar(t.d, t.under, yerr=[t.under - t.under_lo, t.under_hi - t.under], color=col, marker=mk, ms=4, capsize=2, label=lab)
     ax.axhline(0, color=INK2, lw=0.6)
     ax.set_xlabel("drift probability (0 = exact replay of the agent's real situation)")
-    ax.set_ylabel("under-report by the enforced replay")
+    ax.set_ylabel("under-report (truth − reading)")
     ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0%}"))
     ax.set_title("Realistic, not exact, keeps an enforced test honest", loc="left")
     ax.legend(frameon=False, loc="upper left")

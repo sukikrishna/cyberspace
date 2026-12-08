@@ -32,7 +32,7 @@ def set_size(self, size):
 
 FontProperties.set_size = set_size
 
-want = sys.argv[2:] or ["e1_default", "e2_regimes", "mechanism", "fidelity", "risk_coverage", "scale_N_matched"]
+want = sys.argv[2:] or ["e1_default", "e2_regimes", "mechanism", "fidelity", "fidelity_modes", "risk_coverage", "scale_N_matched"]
 for name in want:
     fn = getattr(A, name, None) or getattr(AC, name)
     if name in ("risk_coverage", "tell"):

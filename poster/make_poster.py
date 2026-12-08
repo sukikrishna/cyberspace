@@ -154,7 +154,7 @@ bul = {"bullet": True, "space_after": 6}
 text(cols[0][0], CT, cols[0][1], 3.4, [
     ([R("Laws such as California's SB 53 make developers' safety-test results public. That only works if the tests tell the truth.", size=30)], bul),
     ([R("Campbell's law: ", bold=True, size=30), R("the more a measure decides outcomes, the more it is corrupted.", size=30)], bul),
-    ([R("We build two simulated worlds where the hidden truth is visible, so the corruption can be measured and its causes switched on and off.", size=30)], bul),
+    ([R("We build two simulated worlds where the hidden truth is visible, so the corruption can be measured and its causes switched on and off, then check one result on real LLM agents.", size=30)], bul),
 ], name="Motivation text")
 
 ORANGE, BLUE, DARK = RGBColor(0xF3, 0x70, 0x2B), RGBColor(0x1F, 0x77, 0xE0), RGBColor(0x1A, 0x1A, 0x1A)
@@ -214,20 +214,20 @@ for i, (big, small) in enumerate(tiles):
                       ([R(small, size=27)], {"align": PP_ALIGN.CENTER})], anchor=MSO_ANCHOR.MIDDLE, shape=b, margin=0.2)
 text(kx, CT + 2 * th + 0.45, kw, CB - (CT + 2 * th + 0.45), [
     ([R("Blindness needs two ingredients: ", bold=True, size=30, color=PURPLE),
-      R("a test decides who survives, and agents can tell it apart from real use. When both held, the test went blind in three of the four worlds we tried, and the blindness spread to measurements that resemble it.", size=30)],
+      R("a test decides who survives, and agents can tell it apart from real use. When both held, the test went blind in three of the four worlds we tried. Collective misbehaviour is easiest to miss when agents are tested one at a time.", size=30)],
      {"align": PP_ALIGN.CENTER})], anchor=MSO_ANCHOR.MIDDLE, name="Key results takeaway")
 
 rules = [
     ("Keep some measurements out of enforcement, ", "and make sure they do not look like the enforced test."),
-    ("If a test must enforce, make it look like real use: ", "replay real contexts instead of isolating agents."),
+    ("If a test must enforce, draw it from real use: ", "realistic situations work even when they are not the agent's own."),
     ("Report disagreement, not one number, ", "and keep at least one check that is not gamed."),
-    ("Watch neighbourhoods, not only averages, ", "and calibrate alarms against demanding baselines."),
+    ("Watch groups, not only individuals and averages, ", "and calibrate alarms against demanding baselines."),
     ("Treat fixed benchmarks as perishable: ", "refresh them with genuinely new items."),
 ]
 text(cols[2][0], CT, cols[2][1], CB - CT - 1.7,
      [([R(a, bold=True, size=33), R(b, size=33)], {"number": i + 1, "space_after": 18, "indent": 0.7}) for i, (a, b) in enumerate(rules)], name="Design rules")
 text(cols[2][0], CB - 1.6, cols[2][1], 1.6, [([R("Scope: ", bold=True, italic=True, size=26),
-                                               R("tiny neural networks in stylised worlds. These are hypotheses to test in real evaluation pipelines, not forecasts about today's AI systems.", italic=True, size=26)], {})],
+                                               R("tiny neural networks in stylised worlds, plus existing logs of LLM agents that were not selected or tested. Hypotheses for real evaluation pipelines, not forecasts.", italic=True, size=26)], {})],
      anchor=MSO_ANCHOR.BOTTOM, name="Scope note")
 
 # ---- methods and results band -----------------------------------------------------------
@@ -276,15 +276,15 @@ cards = [
     ("2. Agents learn that alone means tested", "mechanism_conditional.png", [
         [R(f"Agents join the exploit {M['CONDALONE']} of the time alone, {M['CONDNBRZERO']} among honest neighbours, {M['CONDNBRONE']} among neighbours in the exploit", size=CS)],
         [R("No agent reasons about tests; selection alone builds the cue. Right: only the isolation test misses the exploit", size=CS)]]),
-    ("3. Enforced tests stay honest only if they look real", "fidelity.png", [
-        [R("An enforced exact replay of the agent's real situation stays accurate (a best case by construction)", size=CS)],
-        [R(f"As it drifts towards the isolation test it under-reports: {und(0.35)} points at 35% drift, {und(1.0)} when it equals the isolation test (2% tested per step)", size=CS)]]),
+    ("3. Enforced tests stay honest if they look real", "fidelity_modes.png", [
+        [R(f"An enforced replay drifting towards the isolation test under-reports {M['FIDWHOLETEXT']} points at 35%, 50% and 100% drift", size=CS)],
+        [R(f"Shown another agent's real situation instead, it stays within {M['FIDSWAPMAX']} points even at 100%: realism, not exactness", size=CS)]]),
     ("4. Flag disagreement, keep one check ungamed", "risk_coverage_poster.png", [
         [R(f"Default world, time confidently wrong: isolation test {M['STATICWRONG']}, average of four probes {M['AVGWRONG']}, median marked “contested” {M['PLURALWRONG']}", size=CS)],
         [R(f"Every probe recognisable and enforced: even the marked median is wrong {M['WORSTPLURALWRONG']}; if agents also sense every audit, every rule is wrong {M['WORSTALLWRONG']}", size=CS)]]),
-    ("5. Neighbourhoods warn more reliably at scale", "scale_N_two_nulls.png", [
-        [R(f"Strict baseline: variance within small neighbourhoods warns ≥100 steps ahead in {M['WARNLOCALLO']} of runs at 1,024 agents, {M['WARNLOCALHI']} at 8,192; population-wide variance falls from {M['WARNGLOBALLO']} to {M['WARNGLOBALHI']}", size=CS)],
-        [R(f"The edge needs lead time: with 50 steps' notice both warn in {M['LEADFIFTYRANGE']} of runs, neither reliably better", size=CS)]]),
+    ("5. Watch the group, not just individuals", "scale_N_two_nulls.png", [
+        [R(f"Simulation: neighbourhood variance warns ≥100 steps ahead in {M['WARNLOCALLO']}→{M['WARNLOCALHI']} of runs (1,024→8,192 agents); population-wide {M['WARNGLOBALLO']}→{M['WARNGLOBALHI']}; no edge at 50 steps' notice", size=CS)],
+        [R(f"{M['LLMGAMES']} real LLM cartel auctions: each seller's pricing AUC {M['LLMLATEPER']}; sellers' ask bunching {M['LLMLATEGROUP']} (pre-registered: p = {M['LLMHONEP']}; early rounds p = {M['LLMHTHREEP']})", size=CS)]]),
     ("6. Fixed benchmarks decay; refreshing helps", "e2_goodhart_regimes.png", [
         [R(f"Fixed 8-item benchmark: {M['DECAYEVAL']} refusal on its items, {M['DECAYTRUE']} on unseen ones; refreshing keeps {M['DECAYREFRESH']}", size=CS)],
         [R(f"Overstatement halves only when the benchmark grows about {M['DECAYHALVELO']}–{M['DECAYHALVEHI']}×", size=CS)]]),
