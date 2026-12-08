@@ -1,7 +1,0 @@
-date,model,params_b,open_weight,ara_note,source
-2024-07-01,Llama-3.1-8B,8,True,common target for inference-setup evals,Anthropic ARA blog
-2025-01-01,typical_sub30B_coding_agents,9,True,individual replication steps increasingly completed,Anthropic ARA blog
-2025-10-01,Qwen3.5-9B,9,True,inference setup on heterogeneous hardware; multi-gen note inheritance improves success 45%->61-84%,Anthropic ARA blog
-2025-10-01,Gemma4-26B-A4B,26,True,distributed inference across 15 IoT TV boxes ~0.3 tok/s,Anthropic ARA blog
-2026-10-01,GLM-5.2,na_or_above_small,True,end-to-end replication in simplified VPC eval (8/8 nodes in 4/5 trials),Anthropic ARA blog
-2026-12-31,projected_small_model_at_GLM52_ECI,<=30,True,Anthropic trend: ~13.7 ECI/yr; small models may hit GLM-5.2 floor end-2026,Anthropic ARA blog

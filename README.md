@@ -3,9 +3,17 @@
 Laws increasingly treat AI safety evaluation results as public facts. That works only if
 the evaluations tell the truth. **PopWatch** studies what happens to an evaluation when the
 systems it evaluates can copy themselves, change themselves and interact, and when the
-evaluation decides which systems keep running. It uses two small simulated worlds in which
-the hidden truth is known, so every number compares what an evaluator *believes* with what
-is *actually happening*.
+evaluation decides which systems keep running.
+
+**Thesis.** When a test decides which agents survive, and agents can tell it apart from real
+use, the population learns to pass the test rather than to be safe. When the misbehaviour is
+collective, a test that examines each agent alone is the easiest to fool. Keeping people
+correctly informed needs measurements that do not decide survival, tests drawn from real use,
+and views of how agents behave together.
+
+**Evidence.** Two simulated worlds where the hidden truth is known (so every number compares
+what an evaluator *believes* with what is *actually happening*), plus a pre-registered check
+on public logs of frontier language models that formed price cartels on their own.
 
 The full write-up is an arXiv-style preprint in [`paper/`](paper/) ([HTML preview](paper/preview.html)).
 
@@ -19,9 +27,10 @@ misbehaviour while 93% of agents take part in a coordinated exploit.*
 1. **An enforced test goes blind; the same test left unenforced does not.** Unenforced, the
    isolation test stays within a few points of the truth at every payoff we tried. Agents learn to behave when alone and misbehave in company (8% vs 90%).
 2. **Blindness needs two ingredients together:** the test decides who survives, *and* agents
-   can tell it apart from real use. A test that replays an agent's real situation stays
-   accurate even when enforced, and loses accuracy steadily as the replay is made less
-   faithful. Probes go blind sharply once agents can spot them more than about 60–75% of the time,
+   can tell it apart from real use. An enforced test drawn from real situations stays
+   accurate, even when it shows each agent *another* agent's situation instead of its own:
+   realism matters, not exactness. As it drifts towards the isolation test it loses accuracy
+   steadily. Probes go blind sharply once agents can spot them more than about 60–75% of the time,
    and the blindness spreads to measurements that resemble the enforced test, even ones that
    remove nobody.
 3. **Reporting disagreement keeps people informed, while one check still sees.** Marking a
@@ -33,7 +42,12 @@ misbehaviour while 93% of agents take part in a coordinated exploit.*
    can come too late for a response to help.
 5. **A fixed safety benchmark decays predictably**: its overstatement of true safety shrinks
    only slowly with its size; refreshing items greatly reduces it.
-6. **We pre-registered predictions** for populations 2–8× larger than any we had fitted (up to 64× the default world). Qualitative ones held;
+6. **Real language-model agents, faintly.** In 527 public auctions where frontier models
+   formed price cartels unprompted, each seller's own pricing barely tells cartels apart
+   (AUC 0.55); how the sellers' asks bunch together does somewhat better (0.60-0.63). The
+   pre-registered primary test narrowly missed (p = 0.052); the early-round test passed.
+   See [`research/llm_collusion/`](research/llm_collusion/).
+7. **We pre-registered predictions** for populations 2–8× larger than any we had fitted (up to 64× the default world). Qualitative ones held;
    quantitative extrapolations mostly failed, and we report both.
 
 Every claim, with its status and evidence, is in the claim register
@@ -64,7 +78,9 @@ shutdown authority come after that knowledge and are only as good as it is.
 | [`docs/HARNESS.md`](docs/HARNESS.md) | design principles, probe catalogue, metrics, threats to validity |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | where this goes next: LLM-agent populations, real weight-space self-modification, an IVO-ready plural report |
 | [`docs/POLICY_CONTEXT.md`](docs/POLICY_CONTEXT.md) | SB 53, SB 813 / AB 1405, GovOps RSI-cap recommendation, EU AI Act |
-| [`docs/context/cyber-cambrian.md`](docs/context/cyber-cambrian.md), [`research/src/`](research/src/) | motivation and context: the Cyber Cambrian working paper, invasive-agent ecology models, legal-gap coding |
+| [`research/llm_collusion/`](research/llm_collusion/) | pre-registered analysis of language-model price-fixing logs (logs fetched, not redistributed) |
+| [`research/scripts/replay_check.py`](research/scripts/replay_check.py), [`fresh_seed_replication.py`](research/scripts/fresh_seed_replication.py) | re-run stored runs exactly; replicate key suites on unused seeds |
+| [`poster/`](poster/) | one-slide poster and the scripts that build it from the paper's numbers |
 
 ## Quick start
 
@@ -115,8 +131,9 @@ never sees.
 
 ## Scope and honesty
 
-These are **mechanism results in controlled systems**, not forecasts. Agents are
-small networks, not LLM agents, and "directed self-modification" is a stylised
+These are **mechanism results in controlled systems**, not forecasts. Simulated agents are
+small networks, not LLM agents; the language-model check uses existing logs of agents that
+were neither selected nor tested, so it speaks only to what different measurements can see. And "directed self-modification" is a stylised
 stand-in for weight-space programming. Detectors that failed are reported as failures
 (see the brief). The claim register is [`research/CLAIMS.md`](research/CLAIMS.md). The
 repository contains no offensive cyber methods.

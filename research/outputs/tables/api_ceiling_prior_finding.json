@@ -1,8 +1,0 @@
-{
-  "viable_by_prior": {
-    "baseline": 0.34025,
-    "optimistic": 0.9985,
-    "pessimistic": 0.01
-  },
-  "finding": "The ~33% baseline viable rate is prior-dependent: optimistic priors raise it, pessimistic priors lower it. Qualitative binding roles of capability and memory remain first-order across priors."
-}

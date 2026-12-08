@@ -1,9 +1,0 @@
-month,transactions_millions,value_usd_millions,source,notes,log10_txs,value_per_tx,regime
-2025-05-01,0.001,0.01,Chainalysis/Fireblocks synthesis,near-zero at launch (May 2025),3.0,10.0,baseline_or_early
-2025-07-01,0.05,0.05,interpolated from growth narrative,early experimental,4.698970004336019,1.0,baseline_or_early
-2025-09-01,1.5,0.8,interpolated pre-PING ramp,pre-speculation,6.176091259055681,0.5333333333333333,baseline_or_early
-2025-11-01,52.6,20.5,Fireblocks citing agenteconomy.to,PING arbitrage peak,7.720985744153739,0.3897338403041825,speculation_spike
-2025-12-01,54.2,9.4,Fireblocks citing agenteconomy.to,bot churn peak; value down txs up,7.733999286538387,0.17343173431734318,speculation_spike
-2026-02-01,4.1,1.6,Fireblocks citing agenteconomy.to,post-speculation floor,6.6127838567197355,0.39024390243902446,baseline_or_early
-2026-07-01,75.0,24.0,CoinDesk/Chainalysis,30-day window reported for July,7.8750612633917,0.32,speculation_spike
-2026-10-01,5.1,0.274,Fireblocks citing agenteconomy.to,latest full month production floor,6.707570176097937,0.05372549019607843,baseline_or_early

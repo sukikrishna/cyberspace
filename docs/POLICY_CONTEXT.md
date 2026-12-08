@@ -44,5 +44,5 @@ against known-benign populations, and send their disagreements to human judgment
   2026): LLMs editing network weights directly without gradients. Follow-ups:
   arXiv 2611.09382, 2611.21449, 2611.26841. Our "directed best-of-K self-modification"
   is a stylised stand-in for this capability, not an implementation of it.
-- Casper (2026), the "Cyber Cambrian" thread. This motivates the population framing;
-  see [`context/cyber-cambrian.md`](context/cyber-cambrian.md).
+- Casper (2026), the "Cyber Cambrian" thread. This motivates the population framing
+  (earlier context work is kept under the git tag `archive/pre-thesis-cleanup`).

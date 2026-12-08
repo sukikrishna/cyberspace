@@ -1,6 +1,0 @@
-intervention,expected_R0_reduction,rank
-secure-by-default IoT,0.45,1
-ISP quarantine playbooks,0.3,2
-provider weight-movement detection,0.25,3
-restrict ARA-capable open weights,0.2,4
-payment-rail KYC/spend controls,0.15,5

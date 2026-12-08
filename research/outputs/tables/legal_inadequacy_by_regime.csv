@@ -1,9 +1,0 @@
-regime,n,gap_rate,mean_severity
-CFAA_civil_g,1,1.0,4.0
-Lacey_analogy,2,1.0,3.0
-Lacey_dirty_list,1,1.0,3.0
-common_law_negligence,2,1.0,3.0
-product_liability,1,1.0,3.0
-CFAA_1030_a5A,12,0.75,2.5833333333333335
-computer_misuse_fraud,1,1.0,2.0
-public_nuisance,2,1.0,2.0

@@ -1,9 +1,0 @@
-month,transactions_millions,value_usd_millions,source,notes
-2025-05,0.001,0.01,Chainalysis/Fireblocks synthesis,near-zero at launch (May 2025)
-2025-07,0.05,0.05,interpolated from growth narrative,early experimental
-2025-09,1.5,0.8,interpolated pre-PING ramp,pre-speculation
-2025-11,52.6,20.5,Fireblocks citing agenteconomy.to,PING arbitrage peak
-2025-12,54.2,9.4,Fireblocks citing agenteconomy.to,bot churn peak; value down txs up
-2026-02,4.1,1.6,Fireblocks citing agenteconomy.to,post-speculation floor
-2026-07,75.0,24.0,CoinDesk/Chainalysis,30-day window reported for July
-2026-10,5.1,0.274,Fireblocks citing agenteconomy.to,latest full month production floor

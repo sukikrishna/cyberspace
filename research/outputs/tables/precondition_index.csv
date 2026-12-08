@@ -1,7 +1,0 @@
-indicator,value
-habitat_score,1.0
-payments_raw_score,0.853
-payments_trm_adjusted,0.559
-capability_proxy,0.5
-precondition_index_raw,0.784
-precondition_index_conservative,0.686
