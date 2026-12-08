@@ -26,7 +26,12 @@ modify themselves, and interact. Its output is a *plural report*, not a score.
    m/α − 1 benign calibration runs. An evaluation standard has to budget for that.
 4. **Evals have a shelf life.** Static items are refreshed on a schedule, and the
    schedule is chosen from measured decay, the *eval half-life*.
-5. **Open and runnable by third parties.** Small, dependency-light, CPU-only, seeded.
+5. **Predict before measuring.** Scaling laws are only useful if they forecast. Before
+   new regimes are run, `scripts/preregister_oos.py` freezes the fitted laws'
+   predictions and the pass/fail rules in a timestamped file, committed before the
+   results exist, and the analysis scores the new runs against that file without
+   refitting.
+6. **Open and runnable by third parties.** Small, dependency-light, CPU-only, seeded.
    An independent verifier can re-run every number in this repo on a laptop.
 
 ## Components
