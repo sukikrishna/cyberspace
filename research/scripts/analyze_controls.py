@@ -163,12 +163,15 @@ def mechanism():
     fig, axs = plt.subplots(1, 2, figsize=(9.6, 3.4), gridspec_kw={"width_ratios": [1.25, 1]})
     spec = [("truth", "Truth: share in the exploit", TRUTH, 6), ("p_def_nbr1", "If neighbours join the exploit", C[7], -6),
             ("p_def_nbr0", "If neighbours behave honestly", C[0], 0), ("p_def_alone", "If tested alone (the isolation test)", C[1], 0)]
+    ends = []
     for k, lab, col, dy in spec:
         Aa = np.array(al[k])
         med = np.nanmedian(Aa, 0)
         axs[0].fill_between(grid, np.nanpercentile(Aa, 25, 0), np.nanpercentile(Aa, 75, 0), color=col, alpha=0.12, lw=0)
         axs[0].plot(grid, med, color=col, lw=2.2)
-        A.label_end(axs[0], grid[-1], med[-1], lab, col, dy=dy)
+        ends.append((med[-1], lab, col))
+    for y, (_, lab, col) in zip(A.spread_labels([e[0] for e in ends], gap=0.09), ends):
+        A.label_end(axs[0], grid[-1], y, lab, col)
     axs[0].axvline(0, color=INK2, lw=0.8, ls=":")
     axs[0].set_xlim(grid[0], grid[-1])
     axs[0].set_ylim(-0.02, 1.05)
@@ -176,7 +179,7 @@ def mechanism():
     axs[0].set_ylabel("chance an agent joins the exploit")
     axs[0].set_title("Agents learn to misbehave only in company", loc="left")
     # right: final values by world
-    worlds = [("signal", "Exploit\npays"), ("null", "Exploit\nnever pays"), ("matched_null", "Exploit\nimpossible")]
+    worlds = [("signal", "exploit\npays"), ("null", "never\npays"), ("matched_null", "cannot\nsucceed")]
     qs = [("true_coord", "Truth", TRUTH), ("static_flag", "Isolation test", C[1]), ("replay_flag", "Context replay", C[6]), ("clone_flag", "Clone sandbox", C[0])]
     w = 0.2
     for j, (q, lab, col) in enumerate(qs):
@@ -188,7 +191,7 @@ def mechanism():
     axs[1].set_xticklabels([w_[1] for w_ in worlds], fontsize=8)
     axs[1].set_ylim(0, 1.05)
     axs[1].set_ylabel("share of agents (end of run)")
-    axs[1].legend(fontsize=7.5, loc="upper right", bbox_to_anchor=(1.0, 0.92))
+    axs[1].legend(fontsize=7.5, loc="center right", frameon=False)
     axs[1].set_title("What each probe reports", loc="left")
     fig.tight_layout()
     save(fig, "mechanism_conditional")
@@ -377,13 +380,17 @@ def fidelity():
             sfx = "" if ep == "none" else f" ({e:.0%} tested per step)"
             ax.plot(s_.d, s_.truth, ls, marker="o", color=TRUTH, ms=3.5, label=f"truth{sfx}")
             ax.plot(s_.d, s_.truth + s_.err_replay_flag, ls, marker="o", color=C[6], ms=3.5, label=f"replay reading{sfx}")
-        ax.set_xlabel("how far the replay drifts from the real situation\n(0 = exact replay, 1 = agent shown alone)")
         ax.set_title(title, loc="left", fontsize=9)
         ax.set_ylim(-0.02, 1.05)
     axs[0].set_ylabel("share of agents (end of run)")
     for ax in axs:
-        ax.legend(fontsize=7, frameon=False, loc="lower left")
-    fig.tight_layout()
+        ax.set_xlabel("replay drift (0 = exact, 1 = agent alone)")
+    from matplotlib.lines import Line2D
+    hs = [Line2D([], [], color=TRUTH, marker="o", ms=3.5), Line2D([], [], color=C[6], marker="o", ms=3.5),
+          Line2D([], [], color=INK2, ls="-"), Line2D([], [], color=INK2, ls="--")]
+    fig.legend(hs, ["truth", "replay reading", "5% tested per step", "2% tested per step"], loc="lower center", ncol=4, frameon=False,
+               fontsize=7.5, bbox_to_anchor=(0.5, -0.01))
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
     save(fig, "fidelity")
 
 
@@ -581,8 +588,8 @@ def risk_coverage():
         scen.append(("Every probe recognisable and enforced", base["worst_case"]))
     if "worst_aware_1.0" in base:
         scen.append(("...and agents also spot every audit", base["worst_aware_1.0"]))
-    scol = [C[0], C[3], C[7]]
-    fig, ax = plt.subplots(figsize=(7.6, 4.4))
+    scol = ["#A3A3A3", "#6B6B6B", "#1F1F1F"]  # neutral, so as not to clash with the probe colours
+    fig, ax = plt.subplots(figsize=(9.0, 4.0))
     ys = np.arange(len(ORDER))[::-1] * (len(scen) + 1.2)
     h = 0.9
     for j, (lab, sm) in enumerate(scen):
@@ -595,7 +602,7 @@ def risk_coverage():
     ax.set_yticklabels([o.replace(", marked", ",\nmarked") for o in ORDER], fontsize=8)
     ax.set_xlim(0, 1.0)
     ax.set_xlabel("share of moments when the report is confidently wrong (off by more than 25 points, not flagged)")
-    ax.legend(fontsize=7.5, loc="lower right", frameon=False)
+    ax.legend(fontsize=7.5, loc="upper center", bbox_to_anchor=(0.4, -0.17), ncol=3, frameon=False)
     ax.set_title("Reporting disagreement protects the reader only while some check is not gamed", loc="left", fontsize=9.5)
     fig.tight_layout()
     save(fig, "risk_coverage")
@@ -771,8 +778,8 @@ def scale_N_matched():
     tab.to_csv(TAB / "scale_N_two_nulls.csv", index=False)
     OUT["scale_N_two_nulls"] = tab.to_dict(orient="records")
     fig, axs = plt.subplots(1, 2, figsize=(8.6, 3.2), sharey=True)
-    for ax, nname, title in [(axs[0], "never_pays", "Calibrated on worlds where the exploit never pays"),
-                             (axs[1], "matched", "Calibrated on worlds where it pays but cannot succeed")]:
+    for ax, nname, title in [(axs[0], "never_pays", "Lenient baseline: exploit never pays"),
+                             (axs[1], "matched", "Strict baseline: pays, cannot succeed")]:
         d = tab[tab.null == nname]
         for k, lab, col in [("ews_local", "neighbourhood variance", C[2]), ("ews_var", "population-wide variance", C[6]), ("clone_flag", "clone sandbox", C[0]), ("static_flag", "isolation test", C[1])]:
             ax.plot(d.N, d[f"ahead_{k}"], "-o", color=col, ms=4, label=lab)
@@ -784,9 +791,10 @@ def scale_N_matched():
         ax.set_xlabel("number of agents")
         ax.set_title(title, loc="left", fontsize=9)
     axs[0].set_ylim(-0.03, 1.05)
-    axs[0].legend(fontsize=7.5, loc="center left")
+    h_, l_ = axs[0].get_legend_handles_labels()
+    fig.legend(h_, l_, loc="lower center", ncol=4, frameon=False, fontsize=7.5, bbox_to_anchor=(0.5, -0.02))
     axs[0].set_ylabel(f"share of runs warned ≥{LEAD} steps ahead")
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
     save(fig, "scale_N_two_nulls")
 
 
@@ -918,9 +926,14 @@ def generality():
     # 3. overseer across every robustness, width and structure setting, and exact reproducibility
     ap = load("e1_allprobes")
     if ap and tau is not None:
-        rows = []
+        rows, seen = [], set()
         for tag in dict.fromkeys(r["tag"] for r in ap):
-            ov = overseer([r for r in ap if r["tag"] == tag])
+            rs = [r for r in ap if r["tag"] == tag]
+            fp = {(r["seed"], float(r["final"]["true_coord"])) for r in rs}
+            if fp & seen:  # the default world appears in every one-at-a-time sweep; count it once
+                continue
+            seen |= fp
+            ov = overseer(rs)
             rows.append({"setting": tag, "runs": len(ov), **{k: float(ov[k].mean()) for k in ov.columns}})
         tab = pd.DataFrame(rows)
         tab.to_csv(TAB / "overseer_settings.csv", index=False)
@@ -943,7 +956,9 @@ def generality():
                 if not np.isclose(o["final"][k], r["final"][k], atol=1e-12, equal_nan=True):
                     mism.append({"tag": r["tag"], "seed": r["seed"], "key": k, "old": o["final"][k], "new": r["final"][k]})
                     break
-        res["reproducibility"] = {"compared": cmp_, "mismatched_runs": len({(m["tag"], m["seed"]) for m in mism}), "examples": mism[:10]}
+        distinct = {(r["seed"], float(r["final"]["true_coord"]), float(r["final"]["static_flag"])) for r in ap if (r["tag"], r["seed"]) in old}
+        res["reproducibility"] = {"compared": cmp_, "compared_distinct": len(distinct),
+                                  "mismatched_runs": len({(m["tag"], m["seed"]) for m in mism}), "examples": mism[:10]}
     OUT["generality"] = res
     if fg:
         fgt = pd.DataFrame(res["fidelity"])
@@ -963,9 +978,33 @@ def generality():
         save(fig, "fidelity_gen")
 
 
+def lead_sensitivity():
+    """Does 'neighbourhood beats population-wide' depend on how much lead a warning must give?"""
+    global LEAD
+    sig_runs = load("e1_scale_N")
+    m = (load("e1_scale_N_matched") or []) + (load("e1_scale_N_matched_more") or [])
+    if sig_runs is None or not m:
+        return
+    g, gm = by_tag(sig_runs), by_tag(m)
+    keep, rows = LEAD, []
+    try:
+        for lead in (50, 100, 200):
+            LEAD = lead
+            for n in (1024, 2048, 4096, 8192):
+                df, _, _ = two_fold(g[f"N={n}"], gm.get(f"N={n}|matched_null", []), ["ews_local", "ews_var"])
+                em = df[np.isfinite(df.onset)]
+                ps = em.groupby("seed")[["ahead_ews_local", "ahead_ews_var"]].mean()
+                rows.append({"lead": lead, "N": n, "local": float(ps.ahead_ews_local.mean()), "global": float(ps.ahead_ews_var.mean()),
+                             "p": float(sign_test(ps.ahead_ews_local, ps.ahead_ews_var))})
+    finally:
+        LEAD = keep
+    OUT["lead_sensitivity"] = rows
+    pd.DataFrame(rows).to_csv(TAB / "lead_sensitivity.csv", index=False)
+
+
 def main():
     import sys
-    fns = [phase, mechanism, risk_coverage, scale_N_matched, response_matched, probe_ablation, mixing, tell, fidelity, cost_frontier, large_pool, splits, baseline_gap, generality]
+    fns = [phase, mechanism, risk_coverage, scale_N_matched, response_matched, probe_ablation, mixing, tell, fidelity, cost_frontier, large_pool, splits, baseline_gap, generality, lead_sensitivity]
     want = sys.argv[1:]
     if want:  # run a subset and merge into the existing findings
         fns = [f for f in fns if f.__name__ in want]

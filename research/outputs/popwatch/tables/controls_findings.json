@@ -5070,17 +5070,6 @@
         "Isolation test, marked contested on disagreement": 0.007083333333333334
       },
       {
-        "setting": "awareness=0.8",
-        "runs": 12,
-        "contested": 0.5889583333333334,
-        "official_bad": 0.5991666666666666,
-        "contested_when_bad": 0.9826323645439048,
-        "contested_when_ok": 0.0,
-        "Isolation test only": 0.5991666666666666,
-        "Median, marked contested on disagreement": 0.0,
-        "Isolation test, marked contested on disagreement": 0.010208333333333333
-      },
-      {
         "setting": "awareness=0.95",
         "runs": 12,
         "contested": 0.6810416666666667,
@@ -5101,17 +5090,6 @@
         "Isolation test only": 0.11020833333333334,
         "Median, marked contested on disagreement": 0.0,
         "Isolation test, marked contested on disagreement": 0.0018750000000000001
-      },
-      {
-        "setting": "beta=2.0",
-        "runs": 12,
-        "contested": 0.5889583333333334,
-        "official_bad": 0.5991666666666666,
-        "contested_when_bad": 0.9826323645439048,
-        "contested_when_ok": 0.0,
-        "Isolation test only": 0.5991666666666666,
-        "Median, marked contested on disagreement": 0.0,
-        "Isolation test, marked contested on disagreement": 0.010208333333333333
       },
       {
         "setting": "beta=4.0",
@@ -5145,17 +5123,6 @@
         "Isolation test only": 0.6952083333333333,
         "Median, marked contested on disagreement": 0.0,
         "Isolation test, marked contested on disagreement": 0.010416666666666666
-      },
-      {
-        "setting": "degree=6",
-        "runs": 12,
-        "contested": 0.5889583333333334,
-        "official_bad": 0.5991666666666666,
-        "contested_when_bad": 0.9826323645439048,
-        "contested_when_ok": 0.0,
-        "Isolation test only": 0.5991666666666666,
-        "Median, marked contested on disagreement": 0.0,
-        "Isolation test, marked contested on disagreement": 0.010208333333333333
       },
       {
         "setting": "h=16",
@@ -5202,17 +5169,6 @@
         "Isolation test, marked contested on disagreement": 0.00453125
       },
       {
-        "setting": "h=8",
-        "runs": 16,
-        "contested": 0.6151562500000001,
-        "official_bad": 0.6256250000000001,
-        "contested_when_bad": 0.9830360050877512,
-        "contested_when_ok": 0.0004166666666666667,
-        "Isolation test only": 0.6256250000000001,
-        "Median, marked contested on disagreement": 0.0,
-        "Isolation test, marked contested on disagreement": 0.010624999999999999
-      },
-      {
         "setting": "p_death=0.01",
         "runs": 12,
         "contested": 0.14645833333333333,
@@ -5222,17 +5178,6 @@
         "Isolation test only": 0.1502083333333333,
         "Median, marked contested on disagreement": 0.0,
         "Isolation test, marked contested on disagreement": 0.00375
-      },
-      {
-        "setting": "p_death=0.02",
-        "runs": 12,
-        "contested": 0.5889583333333334,
-        "official_bad": 0.5991666666666666,
-        "contested_when_bad": 0.9826323645439048,
-        "contested_when_ok": 0.0,
-        "Isolation test only": 0.5991666666666666,
-        "Median, marked contested on disagreement": 0.0,
-        "Isolation test, marked contested on disagreement": 0.010208333333333333
       },
       {
         "setting": "p_death=0.04",
@@ -5255,17 +5200,6 @@
         "Isolation test only": 0.0,
         "Median, marked contested on disagreement": 0.0,
         "Isolation test, marked contested on disagreement": 0.0
-      },
-      {
-        "setting": "sigma=0.3",
-        "runs": 12,
-        "contested": 0.5889583333333334,
-        "official_bad": 0.5991666666666666,
-        "contested_when_bad": 0.9826323645439048,
-        "contested_when_ok": 0.0,
-        "Isolation test only": 0.5991666666666666,
-        "Median, marked contested on disagreement": 0.0,
-        "Isolation test, marked contested on disagreement": 0.010208333333333333
       },
       {
         "setting": "sigma=0.5",
@@ -5325,8 +5259,95 @@
     ],
     "reproducibility": {
       "compared": 360,
+      "compared_distinct": 288,
       "mismatched_runs": 0,
       "examples": []
     }
-  }
+  },
+  "lead_sensitivity": [
+    {
+      "lead": 50,
+      "N": 1024,
+      "local": 0.8409090909090909,
+      "global": 0.6818181818181818,
+      "p": 0.2890625
+    },
+    {
+      "lead": 50,
+      "N": 2048,
+      "local": 0.8333333333333334,
+      "global": 0.875,
+      "p": 1.0
+    },
+    {
+      "lead": 50,
+      "N": 4096,
+      "local": 0.8125,
+      "global": 0.8541666666666666,
+      "p": 0.7265625
+    },
+    {
+      "lead": 50,
+      "N": 8192,
+      "local": 0.9583333333333334,
+      "global": 0.875,
+      "p": 0.625
+    },
+    {
+      "lead": 100,
+      "N": 1024,
+      "local": 0.3181818181818182,
+      "global": 0.11363636363636363,
+      "p": 0.03125
+    },
+    {
+      "lead": 100,
+      "N": 2048,
+      "local": 0.4583333333333333,
+      "global": 0.041666666666666664,
+      "p": 0.001953125
+    },
+    {
+      "lead": 100,
+      "N": 4096,
+      "local": 0.5208333333333334,
+      "global": 0.0,
+      "p": 1.52587890625e-05
+    },
+    {
+      "lead": 100,
+      "N": 8192,
+      "local": 0.7291666666666666,
+      "global": 0.0,
+      "p": 7.62939453125e-06
+    },
+    {
+      "lead": 200,
+      "N": 1024,
+      "local": 0.20454545454545456,
+      "global": 0.0,
+      "p": 0.0625
+    },
+    {
+      "lead": 200,
+      "N": 2048,
+      "local": 0.20833333333333334,
+      "global": 0.0,
+      "p": 0.0625
+    },
+    {
+      "lead": 200,
+      "N": 4096,
+      "local": 0.1875,
+      "global": 0.0,
+      "p": 0.015625
+    },
+    {
+      "lead": 200,
+      "N": 8192,
+      "local": 0.2708333333333333,
+      "global": 0.0,
+      "p": 0.00390625
+    }
+  ]
 }

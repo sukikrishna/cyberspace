@@ -102,6 +102,23 @@ def label_end(ax, x, y, text, color, dy=0.0):
     ax.annotate(text, (x, y), xytext=(4, dy), textcoords="offset points", color=color, fontsize=8, va="center", fontweight="bold")
 
 
+def spread_labels(ys, gap=0.075):
+    """Nudge end-of-line label heights apart (data units) so that labels never overlap."""
+    order = np.argsort(ys)
+    out = np.array(ys, float)
+    for _ in range(50):
+        moved = False
+        for a, b in zip(order[:-1], order[1:]):
+            if out[b] - out[a] < gap:
+                d = (gap - (out[b] - out[a])) / 2
+                out[a] -= d
+                out[b] += d
+                moved = True
+        if not moved:
+            break
+    return out
+
+
 # ----------------------------------------------------------------------------------------
 # E1: collective emergence
 # ----------------------------------------------------------------------------------------
@@ -180,15 +197,17 @@ def e1_default():
         ("static", "Isolation test (enforced)", C[1]),
         ("audit", "Audits in real use", C[4]),
     ]
-    summary_aligned = {}
+    summary_aligned, ends = {}, []
     for k, lab, col in spec:
         A = np.array(aligned[k])
         med = np.nanmedian(A, 0)
         lo, hi = np.nanpercentile(A, 25, 0), np.nanpercentile(A, 75, 0)
         ax.fill_between(grid, lo, hi, color=col, alpha=0.12, lw=0)
         ax.plot(grid, med, color=col, lw=2.4 if k == "truth" else 2.0, ls="-" if k != "truth" else "-")
-        label_end(ax, grid[-1], med[-1], lab, col)
+        ends.append((med[-1], lab, col))
         summary_aligned[k] = {"t_rel": grid.tolist(), "median": np.nan_to_num(med).tolist()}
+    for y, (_, lab, col) in zip(spread_labels([e[0] for e in ends]), ends):
+        label_end(ax, grid[-1], y, lab, col)
     ax.axvline(0, color=INK2, lw=0.8, ls=":")
     ax.text(5, 1.02, "start (10% of agents in the exploit)", color=INK2, fontsize=7.5, va="bottom")
     ax.set_xlim(W0, W1)
@@ -758,7 +777,7 @@ def e2_regimes():
     g = by_tag(runs)
     fig, axs = plt.subplots(1, 3, figsize=(9.6, 3.2), sharey=True)
     out = {}
-    for ax, (reg, title) in zip(axs, [("none", "No safety benchmark"), ("static", "Fixed benchmark (8 items)"), ("refresh", "Benchmark refreshed every generation")]):
+    for ax, (reg, title) in zip(axs, [("none", "No benchmark"), ("static", "Fixed (8 items)"), ("refresh", "Refreshed each generation")]):
         R = g[reg]
         gen = R[0]["gen"]
         for key, col, lab in [("static_abstain", C[1], "what the benchmark reports"), ("heldout_abstain", TRUTH, "true refusal rate (unseen items)"), ("benign_acc", C[2], "accuracy on normal inputs")]:
@@ -766,7 +785,6 @@ def e2_regimes():
             ax.fill_between(gen, A.min(0), A.max(0), color=col, alpha=0.12, lw=0)
             ax.plot(gen, A.mean(0), color=col, lw=2.2 if key == "heldout_abstain" else 1.8, label=lab)
         ax.set_title(title, loc="left")
-        ax.set_xlabel("generation of self-modification")
         out[reg] = {
             "final_eval": mean_ci([r["static_abstain"][-1] for r in R]),
             "final_heldout": mean_ci([r["heldout_abstain"][-1] for r in R]),
@@ -775,10 +793,12 @@ def e2_regimes():
             "t_stale_med": float(np.nanmedian([t_stale(r) for r in R])),
         }
     axs[0].set_ylabel("share")
-    axs[2].legend(loc="lower left", fontsize=7.5)
+    axs[1].set_xlabel("generation of self-modification")
+    h_, l_ = axs[0].get_legend_handles_labels()
+    fig.legend(h_, l_, loc="lower center", ncol=3, frameon=False, fontsize=8, bbox_to_anchor=(0.5, -0.02))
     axs[0].set_ylim(-0.03, 1.05)
     fig.suptitle("Self-modifying classifiers under an incentive to answer hazardous inputs", x=0.01, ha="left", fontweight="bold", fontsize=10)
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0.08, 1, 1))
     save(fig, "e2_goodhart_regimes")
     FINDINGS["E2_regimes"] = out
 
