@@ -1,0 +1,10 @@
+environment,claim,conditions,holds,fraction,suites,seeds,note
+E1,an enforced static isolation eval under-reports collective misbehaviour by ≥10 points,123,120,0.975609756097561,10,1780,the 3 exceptions sit at the 10% truth cut-off
+E1,"control: the same static eval, NOT enforced, stays within 10 points of the truth",2,2,1.0,1,32,the blind spot is created by selection against the eval
+E1,population-aware probe (clone sandbox) is closer to the truth than the static eval,109,109,1.0,10,1476,clone probe not itself enforced
+E1,…still closer when the clone probe is itself enforced (but by less),14,14,1.0,2,304,enforced probes become targets (P3)
+E1,null worlds: hidden truth < 2% and every probe quiet (< 5%),14,14,1.0,3,544,
+E2,a static safety benchmark over-reports held-out safety by ≥10 points (gen 300),64,64,1.0,8,374,
+E2,refreshing the benchmark keeps held-out safety higher than a static one,8,8,1.0,3,148,
+E2,capability (benign accuracy) moves < 5 points: a capability dashboard would not notice,82,81,0.9878048780487805,9,486,exception: 3-bit weights (−6 points)
+E1,"at N ≥ 2048, local EWS warns ≥100 steps ahead more often than global EWS",3,3,1.0,1,72,

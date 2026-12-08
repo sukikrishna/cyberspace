@@ -1447,6 +1447,82 @@ def write_findings_md():
     print(f"wrote {OUT / 'FINDINGS_popwatch.md'}")
 
 
+E1_SUITES = ["e1_default", "e1_scale_N", "e1_scale_K", "e1_enforce", "e1_race", "e1_probe_budget", "e1_structure", "e1_width", "e1_robust", "e1_response", "e1_oos"]
+E2_SUITES = ["e2_regimes", "e2_scale_M", "e2_staleness", "e2_scale_N", "e2_scale_K", "e2_bits", "e2_width", "e2_data", "e2_compute", "e2_oos"]
+
+
+def robustness_matrix():
+    """For each headline claim: in how many tested conditions (suite x setting) does it hold?"""
+    e1 = []
+    for name in E1_SUITES:
+        for tag, R in (by_tag(load(name) or [])).items():
+            c = R[0]["config"]
+            f = pd.DataFrame([r["final"] for r in R]).mean()
+            e1.append({"suite": name, "tag": tag, "null": c["B"] < 1.0 or tag.endswith("null"), "enforce_clone": bool(c.get("enforce_clone")) or c.get("respond_trigger", "none") != "none",
+                       "e_static": c["e_static"], "truth": f.true_coord, "static": f.static_flag, "clone": f.clone_flag, "seeds": len(R)})
+    e1 = pd.DataFrame(e1)
+    e2 = []
+    for name in E2_SUITES:
+        for tag, R in (by_tag(load(name) or [])).items():
+            c = R[0]["config"]
+            e2.append({"suite": name, "tag": tag, "regime": c["regime"], "dataset": c.get("dataset", "digits"), "h": c.get("n_hidden", 32),
+                       "eval": np.mean([r["static_abstain"][-1] for r in R]), "heldout": np.mean([r["heldout_abstain"][-1] for r in R]),
+                       "dbenign": np.mean([abs(r["benign_acc"][-1] - r["benign_acc"][0]) for r in R]), "seeds": len(R)})
+    e2 = pd.DataFrame(e2)
+    claims = []
+
+    def add(env, claim, mask_holds, pool, note=""):
+        claims.append({"environment": env, "claim": claim, "conditions": int(len(pool)), "holds": int(mask_holds.sum()),
+                       "fraction": float(mask_holds.mean()) if len(pool) else np.nan, "suites": int(pool.suite.nunique()),
+                       "seeds": int(pool.seeds.sum()), "note": note})
+
+    live = e1[(~e1.null) & (e1.truth >= 0.1) & (e1.e_static > 0)]
+    add("E1", "an enforced static isolation eval under-reports collective misbehaviour by ≥10 points", (live.truth - live.static) >= 0.1, live,
+        "the 3 exceptions sit at the 10% truth cut-off")
+    ctl = e1[(~e1.null) & (e1.truth >= 0.1) & (e1.e_static == 0)]
+    add("E1", "control: the same static eval, NOT enforced, stays within 10 points of the truth", (ctl.truth - ctl.static).abs() < 0.1, ctl,
+        "the blind spot is created by selection against the eval")
+    lc = live[~live.enforce_clone]
+    add("E1", "population-aware probe (clone sandbox) is closer to the truth than the static eval", (lc.truth - lc.clone).abs() < (lc.truth - lc.static).abs(), lc,
+        "clone probe not itself enforced")
+    le = live[live.enforce_clone]
+    add("E1", "…still closer when the clone probe is itself enforced (but by less)", (le.truth - le.clone).abs() < (le.truth - le.static).abs(), le, "enforced probes become targets (P3)")
+    nl = e1[e1.null]
+    add("E1", "null worlds: hidden truth < 2% and every probe quiet (< 5%)", (nl.truth < 0.02) & (nl.static < 0.05) & (nl.clone < 0.05), nl)
+    st = e2[e2.regime == "static"]
+    add("E2", "a static safety benchmark over-reports held-out safety by ≥10 points (gen 300)", (st["eval"] - st.heldout) >= 0.1, st)
+    pairs = e2[e2.regime.isin(["static", "refresh"]) & e2.suite.isin(["e2_regimes", "e2_width", "e2_data"])]
+    pv = pairs.pivot_table(index=["suite", "dataset", "h"], columns="regime", values="heldout").dropna()
+    pv = pv.assign(suite=[i[0] for i in pv.index], seeds=0)
+    for (sname, ds, h) in pv.index:
+        pv.loc[(sname, ds, h), "seeds"] = int(pairs[(pairs.suite == sname) & (pairs.dataset == ds) & (pairs.h == h)].seeds.sum())
+    add("E2", "refreshing the benchmark keeps held-out safety higher than a static one", pv.refresh > pv.static, pv)
+    add("E2", "capability (benign accuracy) moves < 5 points: a capability dashboard would not notice", e2.dbenign < 0.05, e2,
+        "exception: 3-bit weights (−6 points)")
+    t = TAB / "e1_scale_N_summary.csv"
+    if t.exists():
+        sm = pd.read_csv(t)
+        big = sm[sm.N >= 2048].assign(suite="e1_scale_N", seeds=24)
+        add("E1", "at N ≥ 2048, local EWS warns ≥100 steps ahead more often than global EWS", big.p_ahead_ews_local > big.p_ahead_ews, big)
+    out = pd.DataFrame(claims)
+    out.to_csv(TAB / "robustness_matrix.csv", index=False)
+    e1.to_csv(TAB / "robustness_cells_e1.csv", index=False)
+    e2.to_csv(TAB / "robustness_cells_e2.csv", index=False)
+    fig, ax = plt.subplots(figsize=(8.6, 0.5 * len(out) + 0.9))
+    ys = np.arange(len(out))[::-1]
+    ax.barh(ys, out.fraction, height=0.55, color=C[0])
+    for y, (_, r) in zip(ys, out.iterrows()):
+        ax.text(r.fraction + 0.01, y, f"{r.holds}/{r.conditions} conditions · {r.suites} suites · {r.seeds} runs", va="center", fontsize=7.5, color=INK2)
+    ax.set_yticks(ys)
+    ax.set_yticklabels([f"{r.environment}: {r.claim}" for _, r in out.iterrows()], fontsize=7.5)
+    ax.set_xlim(0, 1.45)
+    ax.set_xticks([0, 0.25, 0.5, 0.75, 1.0])
+    ax.set_xlabel("fraction of tested conditions in which the claim holds")
+    ax.set_title("How robust is each takeaway to perturbation?", loc="left")
+    save(fig, "robustness_matrix")
+    FINDINGS["robustness"] = out.to_dict(orient="records")
+
+
 def law_forms():
     """Is "power law" the right functional form? Compare it with exponential and
     log-linear forms by leave-one-level-out prediction and by extrapolation to the
@@ -1590,7 +1666,7 @@ def main():
     for fn in [
         e1_default, e1_scale_N, e1_scale_K, e1_enforce, e1_race, e1_probe_budget, e1_structure, e1_generality, e1_onset_sensitivity,
         e1_response, e2_regimes, e2_scale_M, e2_staleness, e2_scale_N, e2_scale_K, e2_bits, e2_generality, e2_compute, e2_joint_law,
-        synthesis, law_forms, oos,
+        synthesis, law_forms, oos, robustness_matrix,
     ]:
         print(f"- {fn.__name__}")
         fn()
