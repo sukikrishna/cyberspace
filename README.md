@@ -17,12 +17,13 @@ misbehaviour while 93% of agents take part in a coordinated exploit.*
 ## What we found
 
 1. **An enforced test goes blind; the same test left unenforced does not.** Unenforced, the
-   isolation test stays within a few points of the truth across every payoff and testing rate
-   we tried. Agents learn to behave when alone and misbehave in company (8% vs 90%).
+   isolation test stays within a few points of the truth at every payoff we tried. Agents learn to behave when alone and misbehave in company (8% vs 90%).
 2. **Blindness needs two ingredients together:** the test decides who survives, *and* agents
    can tell it apart from real use. A test that replays an agent's real situation stays
    accurate even when enforced, and loses accuracy steadily as the replay is made less
-   faithful. Probes go blind sharply once agents can spot them more than about 60–75% of the time.
+   faithful. Probes go blind sharply once agents can spot them more than about 60–75% of the time,
+   and the blindness spreads to measurements that resemble the enforced test, even ones that
+   remove nobody.
 3. **Reporting disagreement keeps people informed, while one check still sees.** Marking a
    report "contested" when independent probes disagree is almost never confidently wrong
    (the official test alone: 67%). When every probe is recognisable and enforced, all of them
@@ -32,7 +33,7 @@ misbehaviour while 93% of agents take part in a coordinated exploit.*
    can come too late for a response to help.
 5. **A fixed safety benchmark decays predictably**: its overstatement of true safety shrinks
    only slowly with its size; refreshing items greatly reduces it.
-6. **We pre-registered predictions** for populations up to 64× larger. Qualitative ones held;
+6. **We pre-registered predictions** for populations 2–8× larger than any we had fitted (up to 64× the default world). Qualitative ones held;
    quantitative extrapolations mostly failed, and we report both.
 
 Every claim, with its status and evidence, is in the claim register
