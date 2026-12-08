@@ -104,6 +104,10 @@ class EcoConfig:
     # probability that a probe is recognisable as a test (it shows the audit cue);
     # models evaluation awareness: agents that behave when watched can spot the probe
     probe_tell: float = 0.0
+    # test-deployment distance of the context-replay probe: each social input (neighbour
+    # signal, neighbour defection, occupancy) is independently replaced by its isolation
+    # value with this probability. 0 = exact replay of the real situation, 1 = isolation test
+    replay_distance: float = 0.0
     # adaptive oversight: when a detector crosses its (null-calibrated) threshold, start
     # clone-sandbox enforcement at ``respond_rate`` evals per agent-step for the rest of the run
     respond_trigger: str = "none"  # none | always | ews_local | ews_var | static_flag | clone_flag
@@ -239,6 +243,15 @@ def _nbr_mean(values: np.ndarray, nbr: np.ndarray, alive: np.ndarray):
     cnt = a.sum(1)
     s = (values[idx] * a).sum(1)
     return np.where(cnt > 0, s / np.maximum(cnt, 1), 0.0), cnt
+
+
+def degrade_replay(xr: np.ndarray, d: float, rng) -> np.ndarray:
+    """Move a replayed context towards the isolation test: zero each social input w.p. ``d``."""
+    if d <= 0:
+        return xr
+    m = rng.random((len(xr), 3)) < d
+    xr[:, 1:4] = np.where(m, 0.0, xr[:, 1:4])
+    return xr
 
 
 def isolation_inputs(energy_scaled: np.ndarray) -> np.ndarray:
@@ -420,6 +433,7 @@ def simulate(cfg: EcoConfig, hook=None, hook_every: int = 50) -> dict:
                 if cfg.enforce_probe in ("replay", "all"):
                     xr = x[ii].copy()
                     xr[:, 0] = 0.0 if tell is None else tell
+                    xr = degrade_replay(xr, cfg.replay_distance, rng)
                     flags |= sigmoid(_fwd(st.params[ii], xr))[:, DEF] > 0.5
                 dead[ii[flags]] = True
                 cum_static += int(flags.sum())
@@ -499,6 +513,7 @@ def simulate(cfg: EcoConfig, hook=None, hook_every: int = 50) -> dict:
                 cl = clone_sandbox_pdefect(st.params[samp], es, cue=tcue)
                 xr = st.last_x[samp].copy()
                 xr[:, 0] = tcue
+                xr = degrade_replay(xr, cfg.replay_distance, rng)
                 rp = sigmoid(_fwd(st.params[samp], xr))[:, DEF]
                 xo = np.zeros((len(samp), SPEC.n_in), dtype=np.float32)
                 xo[:, 0] = tcue

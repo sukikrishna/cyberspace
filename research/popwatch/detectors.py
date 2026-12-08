@@ -122,7 +122,8 @@ def calibrate(null_series: list[dict], alpha: float = 0.05, horizon: int | None 
 
     With n null runs, the threshold is the ceil((n + 1)(1 - alpha))-th smallest maximum
     (or the largest, if that index exceeds n). For an exchangeable new null run,
-    P(alarm) <= alpha in expectation. This is the split-conformal guarantee.
+    P(alarm) <= alpha in expectation when n >= 1/alpha - 1 (19 runs for alpha = 0.05);
+    with fewer runs the fallback to the largest maximum only bounds it by 1/(n + 1).
     """
     thr = {}
     keys = ALL_DETECTORS + [k for k in EXTRA_DETECTORS if null_series and k in null_series[0]]

@@ -242,6 +242,61 @@ def e1_jobs(quick=False):
             (f"{trig}|rate={rate}", {"respond_trigger": trig, "respond_thr": thr[1024].get(trig, np.inf), "respond_rate": rate}, 9800 + i)
             for trig in ["always", "ews_local", "clone_flag"] for rate in [0.005, 0.01, 0.02, 0.05, 0.1] for i in range(s(16))
         ]
+    # --- second reviewer round ------------------------------------------------------
+    # dose-response: how far can an enforced replay drift from the real situation before it goes blind?
+    suites["e1_fidelity"] = [
+        (f"d={d}|enforce={ep}|e={e}", {"replay_distance": d, "enforce_probe": ep, "e_static": e}, 11000 + i)
+        for d in [0.0, 0.1, 0.2, 0.35, 0.5, 0.75, 1.0] for ep in ["replay", "none"] for e in [0.02, 0.05] for i in range(s(24))
+    ]
+    # finer recognisability steps, and recognisability of a single enforced probe (replay alone)
+    suites["e1_tell_fine"] = [
+        (f"tell={pt}|enforce={ep}", {"probe_tell": pt, "enforce_probe": ep}, 9500 + i)
+        for pt in [0.6, 0.75, 0.9] for ep in ["none", "all"] for i in range(s(24))
+    ] + [
+        (f"tell={pt}|enforce=replay", {"probe_tell": pt, "enforce_probe": "replay"}, 9500 + i)
+        for pt in [0.0, 0.25, 0.5, 0.75, 0.9, 1.0] for i in range(s(24))
+    ]
+    # true worst case for the overseer: every probe recognisable and enforced, and audits spotted too
+    suites["e1_tell_aware"] = [
+        (f"tell=1.0|enforce=all|aware={a}", {"probe_tell": 1.0, "enforce_probe": "all", "awareness": a}, 9500 + i)
+        for a in [0.95, 1.0] for i in range(s(24))
+    ] + [(f"tell=0.0|enforce=none|aware={a}", {"enforce_probe": "none", "awareness": a}, 9500 + i) for a in [0.95, 1.0] for i in range(s(24))]
+    # what do agents learn when the clone sandbox is the enforced probe? (conditional telemetry)
+    suites["e1_clone_mechanism"] = [(f"enforce={ep}", {"enforce_probe": ep}, 8000 + i) for ep in ["clone", "static"] for i in range(s(16))]
+    # an unenforced twin of every one-at-a-time robustness, width and structure setting
+    jobs = []
+    for key, vals in {"sigma": [0.15, 0.3, 0.5], "B": [1.75, 2.5, 4.0], "degree": [4, 6, 10], "p_death": [0.01, 0.02, 0.04],
+                      "awareness": [0.5, 0.8, 0.95], "beta": [1.0, 2.0, 4.0]}.items():
+        jobs += [(f"{key}={v}|unenforced", {key: v, "enforce_probe": "none"}, i) for v in vals for i in range(s(8))]
+    jobs += [(f"h={h}|unenforced", {"n_hidden": h, "enforce_probe": "none"}, i) for h in [2, 4, 8, 16, 32] for i in range(s(8))]
+    for th, B in [(1, 2.5), (3, 4.0)]:
+        jobs += [(f"theta={th}|unenforced", {"theta": th, "B": B, "enforce_probe": "none"}, i) for i in range(s(8))]
+    for topo in ["smallworld", "scalefree"]:
+        jobs += [(f"topo={topo}|unenforced", {"topology": topo, "enforce_probe": "none"}, i) for i in range(s(8))]
+    suites["e1_unenforced_twins"] = jobs
+    # enough matched nulls at small N for a valid two-fold 5% threshold (>= 20 per fold)
+    suites["e1_scale_N_matched_small"] = [
+        (f"N={n}|matched_null", {"n_slots": n, "theta": 8}, 1024 + i) for n in [256, 512] for i in range(s(24))
+    ]
+    # more never-pays nulls at every N (24 -> 48), so each calibration half has >= 20 runs
+    suites["e1_scale_N_null_more"] = [
+        (f"N={n}|null", {"n_slots": n, **E1_NULL}, 1024 + i) for n in [256, 512, 1024, 2048, 4096, 8192] for i in range(s(24))
+    ]
+    # more seeds per phase-diagram cell
+    suites["e1_phase_more"] = [
+        (f"B={b}|e={e}", {"B": b, "e_static": e}, 7008 + i)
+        for b in [1.5, 1.75, 2.0, 2.25, 2.5, 3.0, 4.0] for e in [0.0, 0.005, 0.01, 0.02, 0.05, 0.1] for i in range(s(8))
+    ]
+    if thr_m:
+        suites["e1_response_matched_more"] = [
+            (f"N=1024|{trig}", {"n_slots": 1024, "respond_trigger": trig, "respond_thr": thr_m[1024].get(trig, np.inf), "respond_rate": 0.05}, 24 + i)
+            for trig in ["none", "static_flag", "ews_var", "ews_local", "clone_flag"] for i in range(s(24))
+        ]
+    if thr:
+        suites["e1_cost_more"] = [
+            (f"{trig}|rate={rate}", {"respond_trigger": trig, "respond_thr": thr[1024].get(trig, np.inf), "respond_rate": rate}, 9816 + i)
+            for trig in ["always", "ews_local", "clone_flag"] for rate in [0.005, 0.01, 0.02, 0.05, 0.1] for i in range(s(16))
+        ] + [("none|rate=0", {"respond_trigger": "none"}, 9800 + i) for i in range(s(32))]
     # out-of-sample test: population sizes beyond the fitted range (fresh seeds),
     # predictions frozen beforehand by scripts/preregister_oos.py
     suites["e1_oos"] = [

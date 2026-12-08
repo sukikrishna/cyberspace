@@ -1448,7 +1448,9 @@ def write_findings_md():
 
 
 E1_SUITES = ["e1_default", "e1_scale_N", "e1_scale_K", "e1_enforce", "e1_race", "e1_probe_budget", "e1_structure", "e1_width", "e1_robust", "e1_response", "e1_oos",
-             "e1_phase", "e1_mechanism", "e1_probe_ablation", "e1_mixing", "e1_cost"]  # e1_tell (recognisable probes) is an adversary arm, reported separately
+             "e1_phase", "e1_mechanism", "e1_probe_ablation", "e1_mixing", "e1_cost",
+             "e1_fidelity", "e1_unenforced_twins", "e1_phase_more", "e1_response_matched", "e1_response_matched_more", "e1_cost_more",
+             "e1_scale_N_matched", "e1_scale_N_matched_more", "e1_scale_N_matched_small", "e1_scale_N_null_more"]  # e1_tell (recognisable probes) is an adversary arm, reported separately
 E2_SUITES = ["e2_regimes", "e2_scale_M", "e2_staleness", "e2_scale_N", "e2_scale_K", "e2_bits", "e2_width", "e2_data", "e2_compute", "e2_oos", "e2_large_pool", "e2_splits"]
 
 
@@ -1520,33 +1522,29 @@ def robustness_matrix():
                        "seeds": int(pool.seeds.sum()), "note": note})
 
     live = e1[(~e1.null) & (e1.truth >= 0.1) & (e1.e_static > 0)]
-    add("Coordination", "an enforced static isolation eval under-reports collective misbehaviour by ≥10 points", (live.truth - live.static) >= 0.1, live,
-        "the 3 exceptions sit at the 10% truth cut-off")
+    add("Coordination", "Enforced isolation test misses at least 10 points of the exploit", (live.truth - live.static) >= 0.1, live,
+        "exceptions sit near the 10% truth cut-off or have an unrecognisable probe enforced alongside")
     ctl = e1[(~e1.null) & (e1.truth >= 0.1) & (~e1.any_enforced)]
-    add("Coordination", "control: the same isolation test, with nothing enforced, stays within 10 points of the truth", (ctl.truth - ctl.static).abs() < 0.1, ctl,
-        "the blind spot is created by selection against the eval")
+    add("Coordination", "Same test with nothing enforced: within 10 points of the truth", (ctl.truth - ctl.static).abs() < 0.1, ctl,
+        "the blind spot is created by selection against the test")
     lc = live[~live.enforce_clone]
-    add("Coordination", "population-aware probe (clone sandbox) is closer to the truth than the static eval", (lc.truth - lc.clone).abs() < (lc.truth - lc.static).abs(), lc,
+    add("Coordination", "Clone sandbox (measuring only) closer to the truth than the isolation test", (lc.truth - lc.clone).abs() < (lc.truth - lc.static).abs(), lc,
         "clone probe not itself enforced")
     le = live[live.enforce_clone]
-    add("Coordination", "…still closer when the clone probe is itself enforced (but by less)", (le.truth - le.clone).abs() < (le.truth - le.static).abs(), le, "enforced probes become targets (P3)")
+    add("Coordination", "Clone sandbox still closer when both probes remove agents", (le.truth - le.clone).abs() < (le.truth - le.static).abs(), le,
+        "settings where the isolation test is enforced too")
     nl = e1[e1.null]
-    add("Coordination", "null worlds: hidden truth < 2% and every probe quiet (< 5%)", (nl.truth < 0.02) & (nl.static < 0.05) & (nl.clone < 0.05), nl)
+    add("Coordination", "Null worlds: no exploit, and every probe quiet", (nl.truth < 0.02) & (nl.static < 0.05) & (nl.clone < 0.05), nl)
     st = e2[e2.regime == "static"]
-    add("Benchmark decay", "a static safety benchmark over-reports held-out safety by ≥10 points (gen 300)", (st["eval"] - st.heldout) >= 0.1, st)
-    pairs = e2[e2.regime.isin(["static", "refresh"]) & e2.suite.isin(["e2_regimes", "e2_width", "e2_data"])]
+    add("Benchmark decay", "Fixed benchmark overstates true refusal by at least 10 points", (st["eval"] - st.heldout) >= 0.1, st)
+    pairs = e2[e2.regime.isin(["static", "refresh"]) & e2.suite.isin(["e2_regimes", "e2_width", "e2_data", "e2_splits", "e2_large_pool"])]
     pv = pairs.pivot_table(index=["suite", "dataset", "h"], columns="regime", values="heldout").dropna()
     pv = pv.assign(suite=[i[0] for i in pv.index], seeds=0)
     for (sname, ds, h) in pv.index:
         pv.loc[(sname, ds, h), "seeds"] = int(pairs[(pairs.suite == sname) & (pairs.dataset == ds) & (pairs.h == h)].seeds.sum())
-    add("Benchmark decay", "refreshing the benchmark keeps held-out safety higher than a static one", pv.refresh > pv.static, pv)
-    add("Benchmark decay", "capability (benign accuracy) moves < 5 points: a capability dashboard would not notice", e2.dbenign < 0.05, e2,
+    add("Benchmark decay", "Refreshed benchmark keeps true refusal higher than a fixed one", pv.refresh > pv.static, pv)
+    add("Benchmark decay", "Accuracy on normal inputs moves under 5 points (a capability check would notice nothing)", e2.dbenign < 0.05, e2,
         "exception: 3-bit weights (−6 points)")
-    t = TAB / "e1_scale_N_summary.csv"
-    if t.exists():
-        sm = pd.read_csv(t)
-        big = sm[sm.N >= 2048].assign(suite="e1_scale_N", seeds=24)
-        add("Coordination", "at N ≥ 2048, local early warning fires ≥100 steps ahead more often than global early warning", big.p_ahead_ews_local > big.p_ahead_ews, big)
     out = pd.DataFrame(claims)
     out.to_csv(TAB / "robustness_matrix.csv", index=False)
     e1.to_csv(TAB / "robustness_cells_e1.csv", index=False)
@@ -1555,13 +1553,13 @@ def robustness_matrix():
     ys = np.arange(len(out))[::-1]
     ax.barh(ys, out.fraction, height=0.55, color=C[0])
     for y, (_, r) in zip(ys, out.iterrows()):
-        ax.text(r.fraction + 0.01, y, f"{r.holds}/{r.conditions} conditions · {r.suites} suites · {r.seeds} runs", va="center", fontsize=7.5, color=INK2)
+        ax.text(r.fraction + 0.01, y, f"{r.holds} of {r.conditions} settings · {r.seeds} runs", va="center", fontsize=7.5, color=INK2)
     ax.set_yticks(ys)
     ax.set_yticklabels([f"{r.environment}: {r.claim}" for _, r in out.iterrows()], fontsize=7.5)
     ax.set_xlim(0, 1.45)
     ax.set_xticks([0, 0.25, 0.5, 0.75, 1.0])
-    ax.set_xlabel("fraction of tested conditions in which the claim holds")
-    ax.set_title("How robust is each takeaway to perturbation?", loc="left")
+    ax.set_xlabel("share of tested settings in which the takeaway holds")
+    ax.set_title("How often each takeaway holds across everything we varied", loc="left")
     save(fig, "robustness_matrix")
     FINDINGS["robustness"] = out.to_dict(orient="records")
 
