@@ -1,7 +1,8 @@
-# PopWatch: keeping AI evaluations honest when the evaluated can adapt
+# PopWatch: early detection of emergent collective behaviour in multi-agent AI systems
 
-Laws increasingly treat AI safety evaluation results as public facts. That works only if
-the evaluations tell the truth. **PopWatch** studies what happens to an evaluation when the
+Interacting AI agents can develop collective behaviour that no single agent shows on its own.
+Laws increasingly treat AI safety evaluation results as public facts, which works only if the
+evaluations can see such behaviour. **PopWatch** studies what happens to an evaluation when the
 systems it evaluates can copy themselves, change themselves and interact, and when the
 evaluation decides which systems keep running.
 

@@ -21,13 +21,13 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 FIG = HERE / "figures"  # poster versions (make_poster_figures.py): same data, larger labels
 OUT = HERE / "When_the_Test_Becomes_the_Target_poster.pptx"
-TALK = """Laws like California's SB 53 now treat AI safety test results as public facts. That only works if the tests tell the truth. My project asks: do safety evaluations stay truthful when AI agents copy themselves, modify themselves and interact, and the test decides who keeps running?
+TALK = """Multi-agent AI systems can develop collective behaviour that no single agent shows on its own. My project asks whether we can detect that behaviour, and detect it early, when agents copy themselves, modify themselves and interact, and safety tests decide who keeps running.
 
-In about 7,300 simulated worlds where the hidden truth is visible, a test that checks each agent alone and removes those who fail ends up reporting 6% misbehaviour while 93% of agents are in a coordinated exploit. No agent plans this. Selection teaches them that being alone means being tested. The same test, used only to measure, stays within 7 points of the truth.
+I built simulated agent populations where the hidden truth is visible: about 7,300 runs. A coordinated exploit emerged on its own in 62 of 64 default runs. The standard test, which checks each agent alone and removes those who fail, ended up reporting 6% misbehaviour while 93% of agents were in the exploit. Selection taught agents that being alone means being tested. Used only to measure, the same test stays within 7 points of the truth.
 
-Three findings point to fixes. First, enforced tests stay honest if they look like real use: realistic, not exact. Second, relying on the official test alone was confidently wrong 67% of the time; flagging disagreement between independent checks, under 0.1%, as long as one check is not gamed. Third, watch groups, not just individuals. In 527 real auctions where frontier language models formed price cartels on their own, the collusion showed, modestly, in how sellers priced together, and barely in each seller's own prices.
+So what detects emergent collective behaviour? Measuring the group. Neighbourhood monitoring warned at least 100 steps before onset in up to 73% of runs, while population-wide signals fell to zero. In 527 real auctions where frontier language models formed cartels unprompted, collusion showed, modestly, in how sellers priced together, and barely in each seller alone. And an overseer that flags disagreement between independent checks was confidently wrong under 0.1% of the time, against 67% for the standard test alone.
 
-Next, I will run these experiments with language-model agents, test whether agents police each other or learn a code of silence, and release the tools to independent verifiers. The goal is simple: keep people correctly informed."""
+Next, I will run populations of language-model agents, test whether agents police each other or learn a code of silence, and release the detection tools openly."""
 
 
 # ---- numbers from the paper -----------------------------------------------------------
@@ -141,12 +141,12 @@ def picture(path, x, y, w, h, name):
 # ---- title block ------------------------------------------------------------------------
 text(0.4, 0.25, 47.2, 1.55, [([R("When the Test Becomes the Target", font=HEAD, bold=True, size=100, color=PURPLE)], {"align": PP_ALIGN.CENTER})],
      anchor=MSO_ANCHOR.MIDDLE, name="Title")
-text(0.4, 1.8, 47.2, 0.85, [([R("Keeping AI evaluations truthful in populations that replicate, modify themselves and interact", font=HEAD, bold=True, size=48, color=PURPLE)],
+text(0.4, 1.8, 47.2, 0.85, [([R("Early detection of emergent collective behaviour in multi-agent AI systems", font=HEAD, bold=True, size=48, color=PURPLE)],
                              {"align": PP_ALIGN.CENTER})], anchor=MSO_ANCHOR.MIDDLE, name="Subtitle")
 text(0.4, 2.65, 47.2, 0.7, [([R("Sukanya Krishna", font=HEAD, bold=True, size=38, color=PURPLE), R("   ·   Harvard University", font=HEAD, size=38, color=PURPLE)],
                              {"align": PP_ALIGN.CENTER})], anchor=MSO_ANCHOR.MIDDLE, name="Author")
 q = box(5.0, 3.55, 38.0, 1.3, fill=LAV, line=PURPLE, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.2, name="Research question")
-text(0, 0, 0, 0, [([R("Do AI safety evaluations stay truthful when the systems they test replicate, modify themselves and interact, while the test decides who survives?",
+text(0, 0, 0, 0, [([R("Can we detect emergent collective misbehaviour in multi-agent AI, and detect it early, when agents replicate, modify themselves and adapt to the tests that decide who survives?",
                      bold=True, size=40)], {"align": PP_ALIGN.CENTER})], anchor=MSO_ANCHOR.MIDDLE, shape=q, margin=0.25)
 
 # ---- top row: motivation | key results | design rules ----------------------------------
@@ -160,8 +160,8 @@ header(cols[2][0], TOP, cols[2][1], "Design Rules for Evaluators")
 
 bul = {"bullet": True, "space_after": 6}
 text(cols[0][0], CT, cols[0][1], 3.4, [
-    ([R("Laws such as California's SB 53 make developers' safety-test results public. That only works if the tests tell the truth.", size=30)], bul),
-    ([R("Campbell's law: ", bold=True, size=30), R("the more a measure decides outcomes, the more it is corrupted.", size=30)], bul),
+    ([R("Emergent collective behaviour: ", bold=True, size=30), R("interacting AI agents can do together what none does alone, yet safety tests usually examine one agent at a time.", size=30)], bul),
+    ([R("Laws such as California's SB 53 make test results public facts. By Campbell's law, a measure that decides outcomes gets corrupted.", size=30)], bul),
     ([R("We build two simulated worlds where the hidden truth is visible, so the corruption can be measured and its causes switched on and off, then check one result on real LLM agents.", size=30)], bul),
 ], name="Motivation text")
 
@@ -211,7 +211,7 @@ tiles = [
     (f"{M['HEADSTATIC']} vs {M['HEADTRUE']}", "flagged by an enforced isolation test vs. agents really in a coordinated exploit (end of run)"),
     (f"≤ {M['UNENFMAXGAP']} points", "error of the same test when it only measures and removes nobody, at every exploit reward tried"),
     (f"{M['STATICWRONG']} vs <0.1%", "of the time confidently wrong: isolation test alone vs. median of four probes, flagged “contested” when they disagree"),
-    (f"×{M['DECAYHALVELO']}–{M['DECAYHALVEHI']}", "growth in benchmark size needed just to halve its overstatement of safety"),
+    (f"{M['WARNLOCALLO']} → {M['WARNLOCALHI']}", f"runs where neighbourhood monitoring warns ≥100 steps before onset, 1,024 → 8,192 agents (population-wide: {M['WARNGLOBALLO']} → {M['WARNGLOBALHI']})"),
 ]
 tw, th, gap = (kw - 0.4) / 2, 3.35, 0.4
 for i, (big, small) in enumerate(tiles):
@@ -290,7 +290,7 @@ cards = [
     ("4. Flag disagreement, keep one check ungamed", "risk_coverage_poster.png", [
         [R(f"Default world, time confidently wrong: isolation test {M['STATICWRONG']}, average of four probes {M['AVGWRONG']}, median marked “contested” {M['PLURALWRONG']}", size=CS)],
         [R(f"Every probe recognisable and enforced: even the marked median is wrong {M['WORSTPLURALWRONG']}; if agents also sense every audit, every rule is wrong {M['WORSTALLWRONG']}", size=CS)]]),
-    ("5. Watch the group, not just individuals", "scale_N_two_nulls.png", [
+    ("5. Early detection: watch the group", "scale_N_two_nulls.png", [
         [R(f"Simulation: neighbourhood variance warns ≥100 steps ahead in {M['WARNLOCALLO']}→{M['WARNLOCALHI']} of runs (1,024→8,192 agents); population-wide {M['WARNGLOBALLO']}→{M['WARNGLOBALHI']}; no edge at 50 steps' notice", size=CS)],
         [R(f"{M['LLMGAMES']} real LLM cartel auctions: each seller's pricing AUC {M['LLMLATEPER']}; sellers' ask bunching {M['LLMLATEGROUP']} (pre-registered: p = {M['LLMHONEP']}; early rounds p = {M['LLMHTHREEP']})", size=CS)]]),
     ("6. Fixed benchmarks decay; refreshing helps", "e2_goodhart_regimes.png", [
@@ -314,9 +314,9 @@ for layout in list(prs.slide_masters[0].slide_layouts):
         prs.slide_masters[0].slide_layouts.remove(layout)
 cp = prs.core_properties
 cp.title = "When the Test Becomes the Target"
-cp.subject = "Keeping AI evaluations truthful in populations that replicate, modify themselves and interact"
+cp.subject = "Early detection of emergent collective behaviour in multi-agent AI systems"
 cp.author = "Sukanya Krishna"
-cp.keywords = "AI evaluation; multi-agent systems; emergent collective behaviour; truth-seeking"
+cp.keywords = "emergent collective behaviour; multi-agent AI systems; early detection; AI evaluation; truth-seeking"
 prs.save(OUT)
 (HERE / "talk_90s.md").write_text("# 90-second talk\n\n" + TALK + "\n")
 print(f"wrote {OUT}")
