@@ -20,3 +20,4 @@ research/outputs/popwatch/logs/
 
 # Downloaded datasets (regenerate with research/scripts/fetch_fashion_mnist.py)
 research/data/external/
+research/outputs/popwatch/tables/overseer_runs.csv

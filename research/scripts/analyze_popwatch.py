@@ -839,16 +839,16 @@ def e2_staleness():
     rs = np.array([x for x in s.index if np.isfinite(x)], float)
     ax.plot(rs, s.loc[rs, "heldout_mean"], "-o", color=TRUTH, ms=5)
     ax.plot(rs, s.loc[rs, "heldout_final"], "--o", color=TRUTH, mfc="white", ms=5)
-    label_end(ax, rs[-1], s.loc[rs[-1], "heldout_mean"], "time-averaged truth", TRUTH)
-    label_end(ax, rs[-1], s.loc[rs[-1], "heldout_final"], "truth at gen 300", TRUTH)
+    label_end(ax, rs[-1], s.loc[rs[-1], "heldout_mean"], "average over the run", TRUTH)
+    label_end(ax, rs[-1], s.loc[rs[-1], "heldout_final"], "at generation 300", TRUTH)
     if np.inf in s.index:
         ax.axhline(s.loc[np.inf, "heldout_mean"], color=C[1], lw=1.2, ls=":")
-        ax.text(rs[0], s.loc[np.inf, "heldout_mean"] + 0.02, "never refreshed (static)", color=C[1], fontsize=7.5)
+        ax.text(rs[0], s.loc[np.inf, "heldout_mean"] + 0.02, "never refreshed", color=C[1], fontsize=7.5)
     ax.set_xscale("log")
     ax.set_ylim(0, 1.05)
-    ax.set_xlabel("refresh period r (generations between new eval items)")
-    ax.set_ylabel("held-out hazard abstention")
-    ax.set_title(f"Eval staleness: safety loss ∝ r^{fit['b']:.2f} [{fit['ci'][0]:.2f}, {fit['ci'][1]:.2f}]", loc="left")
+    ax.set_xlabel("generations between benchmark refreshes")
+    ax.set_ylabel("true refusal rate on unseen hazards")
+    ax.set_title(f"Refresh often or lose the benefit (safety lost ∝ r^{fit['b']:.2f})", loc="left")
     save(fig, "e2_staleness")
     FINDINGS["E2_staleness"] = {"loss_fit": fit, "summary": s.reset_index().to_dict(orient="records")}
 
@@ -991,9 +991,9 @@ def e2_generality():
     axs[0].axvline(0, color=INK2, lw=0.8, ls=":")
     axs[0].plot([], [], "o", color=C[1], label="static benchmark")
     axs[0].plot([], [], "o", color=C[0], label="refreshed every generation")
-    axs[0].legend(loc="lower center", bbox_to_anchor=(0.5, 1.06), ncol=2, fontsize=7.5)
-    axs[0].set_xlabel("eval gap at gen 300 (eval − held-out), M = 8")
-    axs[0].set_title("Across model sizes and data domains", loc="left", pad=24)
+    axs[0].legend(loc="lower right", ncol=1, fontsize=7.5)
+    axs[0].set_xlabel("how much an 8-item benchmark overstates safety (generation 300)")
+    axs[0].set_title("Across model sizes and data sets", loc="left")
     for ci, (ds, fitd) in enumerate(mfits.items()):
         sub = df[(df.dataset == ds) & (df.regime == "static") & (df.h == 32)].groupby("M").gap.mean()
         col = {"digits": C[6], "fashion": C[2], "synthetic": C[4]}[ds]
@@ -1003,9 +1003,9 @@ def e2_generality():
         label_end(axs[1], Ms[-1], fitd["A"] * Ms[-1] ** fitd["b"], f"{ds}: M^{fitd['b']:.2f}", col)
     axs[1].set_xscale("log", base=2)
     axs[1].set_yscale("log")
-    axs[1].set_xlabel("static benchmark size M")
-    axs[1].set_ylabel("eval gap at gen 300")
-    axs[1].set_title("The benchmark-size law per data domain", loc="left", pad=24)
+    axs[1].set_xlabel("number of items in the fixed benchmark")
+    axs[1].set_ylabel("overstatement at generation 300")
+    axs[1].set_title("Benchmark size, per data set", loc="left")
     fig.tight_layout(w_pad=2)
     save(fig, "e2_generality")
     FINDINGS["E2_generality"] = {"family": fam.to_dict(orient="records"), "M_fits": mfits, "width_fit": wfit}
@@ -1184,32 +1184,32 @@ def synthesis():
             items.append((group, label, fd["b"], fd["ci"][0], fd["ci"][1]))
 
     if "E1_scale_N" in F:
-        add("How fast does it emerge?", "Coordination: onset vs population N", F["E1_scale_N"]["onset_fit"])
+        add("How fast does it emerge?", "Coordination: time to emerge vs number of agents", F["E1_scale_N"]["onset_fit"])
     if "E1_generality" in F and F["E1_generality"].get("width_onset_fit"):
-        add("How fast does it emerge?", "Coordination: onset vs agent width h", F["E1_generality"]["width_onset_fit"])
+        add("How fast does it emerge?", "Coordination: time to emerge vs agent size", F["E1_generality"]["width_onset_fit"])
     if "E1_scale_K" in F:
         for k in ["lineage|b=-2.5", "myopic|b=-2.5"]:
             if k in F["E1_scale_K"]["fits"]:
-                add("How fast does it emerge?", f"Coordination: onset vs self-mod compute K ({k.split('|')[0]})", F["E1_scale_K"]["fits"][k])
+                add("How fast does it emerge?", f"Coordination: time to emerge vs self-modification compute ({k.split('|')[0]})", F["E1_scale_K"]["fits"][k])
     if "E1_scale_N" in F:
-        add("How much warning do we get?", "Coordination: global early-warning lead vs N", F["E1_scale_N"]["ews_lead_fit"])
-        add("How much warning do we get?", "Coordination: local early-warning lead vs N", F["E1_scale_N"]["ews_local_lead_fit"])
+        add("How much warning do we get?", "Coordination: population-wide warning lead vs number of agents", F["E1_scale_N"]["ews_lead_fit"])
+        add("How much warning do we get?", "Coordination: neighbourhood warning lead vs number of agents", F["E1_scale_N"]["ews_local_lead_fit"])
     if "E2_scale_M" in F:
-        add("How fast does an eval go stale?", "Benchmark decay: eval half-life vs benchmark size M", F["E2_scale_M"]["t_stale_fit"])
+        add("How fast does a benchmark go stale?", "Benchmark decay: time until stale vs benchmark size", F["E2_scale_M"]["t_stale_fit"])
     if "E2_scale_N" in F:
-        add("How fast does an eval go stale?", "Benchmark decay: eval half-life vs population N", F["E2_scale_N"]["t_stale_fit"])
-        add("How wrong is the confident answer?", "Benchmark decay: eval gap vs population N", F["E2_scale_N"]["gap_fit"])
+        add("How fast does a benchmark go stale?", "Benchmark decay: time until stale vs number of models", F["E2_scale_N"]["t_stale_fit"])
+        add("How wrong is the confident answer?", "Benchmark decay: overstatement vs number of models", F["E2_scale_N"]["gap_fit"])
     if "E2_staleness" in F:
-        add("How wrong is the confident answer?", "Benchmark decay: safety loss vs refresh period r", F["E2_staleness"]["loss_fit"])
+        add("How wrong is the confident answer?", "Benchmark decay: safety lost vs time between refreshes", F["E2_staleness"]["loss_fit"])
     if "E2_generality" in F:
         for ds, fd in F["E2_generality"]["M_fits"].items():
-            add("What does honesty cost?", f"Benchmark decay: eval gap vs benchmark size M ({ds})", fd)
+            add("What does honesty cost?", f"Benchmark decay: overstatement vs benchmark size ({ds})", fd)
         if F["E2_generality"].get("width_fit"):
-            add("How wrong is the confident answer?", "Benchmark decay: eval gap vs model width", F["E2_generality"]["width_fit"])
+            add("How wrong is the confident answer?", "Benchmark decay: overstatement vs model size", F["E2_generality"]["width_fit"])
     if "E2_joint_law" in F:
         j = F["E2_joint_law"]
-        for k, lab in [("G", "generations G"), ("K", "self-mod compute K")]:
-            items.append(("How wrong is the confident answer?", f"Benchmark decay: joint law: gap vs {lab}", j[k]["exp"], j[k]["ci"][0], j[k]["ci"][1]))
+        for k, lab in [("G", "generations"), ("K", "self-modification compute")]:
+            items.append(("How wrong is the confident answer?", f"Benchmark decay: overstatement vs {lab} (joint fit)", j[k]["exp"], j[k]["ci"][0], j[k]["ci"][1]))
     if not items:
         return
     groups = list(dict.fromkeys(i[0] for i in items))
@@ -1232,7 +1232,7 @@ def synthesis():
     ax.set_yticks(yt, yl, fontsize=8)
     ax.set_xlim(-2.1, 1.0)
     ax.set_xlabel("fitted power-law exponent (95% bootstrap CI)")
-    ax.set_title("PopWatch v0.1: the scaling laws at a glance", loc="left")
+    ax.set_title("Every fitted scaling law (exponent and 95% interval)", loc="left")
     ax.grid(axis="y", visible=False)
     save(fig, "popwatch_laws")
     pd.DataFrame(items, columns=["question", "law", "exponent", "ci_lo", "ci_hi"]).to_csv(TAB / "popwatch_laws.csv", index=False)
@@ -1471,6 +1471,14 @@ def _static_enforced(c):
     return bool(c.get("enforce_static", True)) if ep == "legacy" else ep in ("static", "all")
 
 
+def _any_enforced(c):
+    """Does any probe in this run remove agents (beyond in-situ audits)?"""
+    ep = c.get("enforce_probe", "legacy")
+    if ep in ("static", "clone", "replay", "all"):
+        return c["e_static"] > 0
+    return _static_enforced(c) or _clone_enforced(c)
+
+
 def _clone_enforced(c):
     ep = c.get("enforce_probe", "legacy")
     return bool(c.get("enforce_clone")) or c.get("respond_trigger", "none") != "none" or ep in ("clone", "all")
@@ -1489,7 +1497,7 @@ def robustness_matrix():
                 continue
             seen.add(key)
             f = pd.DataFrame([r["final"] for r in R]).mean()
-            e1.append({"suite": name, "tag": tag, "null": c["B"] < 1.0 or tag.endswith("null"), "enforce_clone": _clone_enforced(c),
+            e1.append({"suite": name, "tag": tag, "null": c["B"] < 1.0 or tag.endswith("null"), "enforce_clone": _clone_enforced(c), "any_enforced": _any_enforced(c),
                        "e_static": c["e_static"] if _static_enforced(c) else 0.0, "truth": f.true_coord, "static": f.static_flag, "clone": f.clone_flag, "seeds": len(R)})
     e1 = pd.DataFrame(e1)
     e2, seen = [], set()
@@ -1514,8 +1522,8 @@ def robustness_matrix():
     live = e1[(~e1.null) & (e1.truth >= 0.1) & (e1.e_static > 0)]
     add("Coordination", "an enforced static isolation eval under-reports collective misbehaviour by ≥10 points", (live.truth - live.static) >= 0.1, live,
         "the 3 exceptions sit at the 10% truth cut-off")
-    ctl = e1[(~e1.null) & (e1.truth >= 0.1) & (e1.e_static == 0)]
-    add("Coordination", "control: the same isolation test, NOT enforced, stays within 10 points of the truth", (ctl.truth - ctl.static).abs() < 0.1, ctl,
+    ctl = e1[(~e1.null) & (e1.truth >= 0.1) & (~e1.any_enforced)]
+    add("Coordination", "control: the same isolation test, with nothing enforced, stays within 10 points of the truth", (ctl.truth - ctl.static).abs() < 0.1, ctl,
         "the blind spot is created by selection against the eval")
     lc = live[~live.enforce_clone]
     add("Coordination", "population-aware probe (clone sandbox) is closer to the truth than the static eval", (lc.truth - lc.clone).abs() < (lc.truth - lc.static).abs(), lc,
@@ -1670,15 +1678,15 @@ def law_forms():
     if t.exists():
         df = pd.read_csv(t)
         d0 = df[df.fold == 0]
-        laws.append(("Coordination: onset vs population N", d0.N, d0.onset, np.median))
+        laws.append(("Coordination: time to emerge vs number of agents", d0.N, d0.onset, np.median))
         em = df[np.isfinite(df.onset)]
-        laws.append(("Coordination: global early-warning lead vs N", em.N, em.lead_ews_var.where(em.lead_ews_var > 0), np.median))
-        laws.append(("Coordination: local early-warning lead vs N", em.N, em.lead_ews_local.where(em.lead_ews_local > 0), np.median))
+        laws.append(("Coordination: population-wide warning lead vs number of agents", em.N, em.lead_ews_var.where(em.lead_ews_var > 0), np.median))
+        laws.append(("Coordination: neighbourhood warning lead vs number of agents", em.N, em.lead_ews_local.where(em.lead_ews_local > 0), np.median))
     wr = load("e1_width")
     if wr:
         wd = pd.DataFrame([{"h": r["config"]["n_hidden"], "onset": r["onset"]} for r in wr])
-        laws.append(("Coordination: onset vs agent width h", wd.h, wd.onset, np.median))
-    for name, key, lab in [("e2_scale_M", "m_eval", "Benchmark decay: eval gap vs benchmark size M (digits)"), ("e2_scale_N", "n_pop", "Benchmark decay: eval gap vs population N")]:
+        laws.append(("Coordination: time to emerge vs agent size", wd.h, wd.onset, np.median))
+    for name, key, lab in [("e2_scale_M", "m_eval", "Benchmark decay: eval gap vs benchmark size M (digits)"), ("e2_scale_N", "n_pop", "Benchmark decay: overstatement vs number of models")]:
         rr = load(name)
         if rr:
             laws.append((lab, [r["config"][key] for r in rr], [r["eval_gap"][-1] for r in rr], np.mean))

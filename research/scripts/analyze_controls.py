@@ -350,8 +350,8 @@ def cost_frontier():
     names = {"always": "Always on (from step 0)", "ews_local": "Started by neighbourhood warning", "clone_flag": "Started by clone-sandbox alarm"}
     for (tr, col) in zip(["always", "ews_local", "clone_flag"], [C[3], C[0], C[2]]):
         s = tab[tab.trigger == tr].sort_values("cost")
-        ax.plot(s.cost, s.truth, "-o", color=col, ms=4)
-        A.label_end(ax, s.cost.iloc[-1], s.truth.iloc[-1], names[tr], col)
+        ax.plot(s.cost, s.truth, "-o", color=col, ms=4, label=names[tr])
+    ax.legend(fontsize=7.5, loc="lower left")
     nb = tab[tab.trigger == "none"]
     if len(nb):
         ax.axhline(float(nb.truth.iloc[0]), color=INK2, ls=":", lw=1)
@@ -360,7 +360,7 @@ def cost_frontier():
     ax.set_xlabel("sandbox evaluations per agent per step (cost)")
     ax.set_ylabel("true share in the exploit (end)")
     ax.set_ylim(-0.02, 1.0)
-    ax.set_title("Starting late costs less, if the warning is early", loc="left")
+    ax.set_title("What a response costs, by when it starts", loc="left")
     save(fig, "cost_frontier")
 
 
@@ -604,14 +604,16 @@ def scale_N_matched():
                              (axs[1], "matched", "Calibrated on worlds where it pays but cannot succeed")]:
         d = tab[tab.null == nname]
         for k, lab, col in [("ews_local", "neighbourhood variance", C[2]), ("ews_var", "population-wide variance", C[6]), ("clone_flag", "clone sandbox", C[0]), ("static_flag", "isolation test", C[1])]:
-            ax.plot(d.N, d[f"ahead_{k}"], "-o", color=col, ms=4)
+            ax.plot(d.N, d[f"ahead_{k}"], "-o", color=col, ms=4, label=lab)
             ax.fill_between(d.N, d[f"ahead_{k}_lo"], d[f"ahead_{k}_hi"], color=col, alpha=0.1, lw=0)
-            A.label_end(ax, d.N.iloc[-1], d[f"ahead_{k}"].iloc[-1], lab, col)
         ax.set_xscale("log", base=2)
-        ax.set_xlim(d.N.min() / 1.3, d.N.max() * 5)
+        ax.set_xticks(list(d.N))
+        ax.set_xticklabels([f"{int(n):,}" for n in d.N], fontsize=7.5)
+        ax.minorticks_off()
         ax.set_xlabel("number of agents")
         ax.set_title(title, loc="left", fontsize=9)
     axs[0].set_ylim(-0.03, 1.05)
+    axs[0].legend(fontsize=7.5, loc="center left")
     axs[0].set_ylabel(f"share of runs warned ≥{LEAD} steps ahead")
     fig.tight_layout()
     save(fig, "scale_N_two_nulls")
