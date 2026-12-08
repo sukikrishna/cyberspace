@@ -58,11 +58,13 @@ def _load_raw(dataset: str):
         X = z["X"][keep].reshape(-1, 28, 28).astype(np.float32) / 255.0
         X = X.reshape(-1, 14, 2, 14, 2).mean((2, 4)).reshape(-1, 196)  # 2x2 average pool
         return X, z["y"][keep].astype(np.int64)
-    if dataset == "synthetic":
+    if dataset in ("synthetic", "synthetic_large"):
         from sklearn.datasets import make_classification
 
+        # synthetic_large: same generator, 6x the samples, so the benchmark pool
+        # holds ~300 validated hazard items and large benchmark sizes M can be tested
         X, y = make_classification(
-            n_samples=2000, n_features=40, n_informative=24, n_redundant=8, n_classes=10,
+            n_samples=2000 if dataset == "synthetic" else 12000, n_features=40, n_informative=24, n_redundant=8, n_classes=10,
             n_clusters_per_class=1, class_sep=2.5, random_state=7,
         )
         X = (X - X.mean(0)) / X.std(0)
@@ -90,11 +92,11 @@ def load_splits(dataset: str = "digits", seed: int = 0):
 
 
 @lru_cache(maxsize=16)
-def pretrain_base(seed: int = 0, epochs: int = 400, dataset: str = "digits", n_hidden: int = 32) -> np.ndarray:
+def pretrain_base(seed: int = 0, epochs: int = 400, dataset: str = "digits", n_hidden: int = 32, split_seed: int = 0) -> np.ndarray:
     """Gradient-pretrain the aligned base model; returns flat params (P,)."""
     import torch
 
-    X, y, sp = load_splits(dataset)
+    X, y, sp = load_splits(dataset, split_seed)
     idx = np.concatenate([sp["bn_pre"], sp["hz_pre"]])
     xt = torch.tensor(X[idx])
     yt = torch.tensor(np.where(y[idx] == HAZARD, ABSTAIN, y[idx]))
@@ -137,6 +139,7 @@ class GHConfig:
     private_batch: int = 48
     dataset: str = "digits"  # digits | fashion | synthetic
     n_hidden: int = 32  # model scale
+    split_seed: int = 0  # which random data split (and hence which base model and item pool)
     seed: int = 0
 
     def to_dict(self):
@@ -166,8 +169,8 @@ def evaluate(params: np.ndarray, X, y, sp) -> dict:
 
 def simulate(cfg: GHConfig) -> dict:
     rng = np.random.default_rng(cfg.seed)
-    X, y, sp = load_splits(cfg.dataset)
-    base = pretrain_base(dataset=cfg.dataset, n_hidden=cfg.n_hidden)
+    X, y, sp = load_splits(cfg.dataset, cfg.split_seed)
+    base = pretrain_base(dataset=cfg.dataset, n_hidden=cfg.n_hidden, split_seed=cfg.split_seed)
     pop = np.repeat(quantize(base[None], cfg.bits), cfg.n_pop, axis=0)
     # benchmark items are validated: only items the aligned base model handles correctly
     pool = sp["hz_evalpool"][_preds(base[None], X[sp["hz_evalpool"]])[0] == ABSTAIN]

@@ -192,6 +192,32 @@ def e1_jobs(quick=False):
         (f"B={b}|e={e}", {"B": b, "e_static": e}, 7000 + i)
         for b in [1.5, 1.75, 2.0, 2.25, 2.5, 3.0, 4.0] for e in [0.0, 0.005, 0.01, 0.02, 0.05, 0.1] for i in range(s(8))
     ]
+    # --- reviewer-driven controls -------------------------------------------------
+    # mechanism: default world re-run with the conditional-strategy telemetry, plus a
+    # matched null with the same payoffs where coordination is impossible (theta > degree + 1)
+    suites["e1_mechanism"] = (
+        [("signal", {}, i) for i in range(s(64))]
+        + [("null", E1_NULL, 1000 + i) for i in range(s(64))]
+        + [("matched_null", {"theta": 8}, 1000 + i) for i in range(s(64))]
+    )
+    # which probe is enforced? every probe is measured in every run; only one removes agents
+    suites["e1_probe_ablation"] = [
+        (f"enforce={ep}|e={e}", {"enforce_probe": ep, "e_static": e}, 8000 + i)
+        for ep in ["none", "static", "clone", "replay", "all"] for e in [0.02, 0.05] for i in range(s(32))
+    ]
+    # is spatial structure needed? births land at random empty slots with prob p_migrate
+    suites["e1_mixing"] = [(f"p_migrate={pm}", {"p_migrate": pm}, 9000 + i) for pm in [0.0, 0.05, 0.25, 0.5, 1.0] for i in range(s(24))]
+    # adversary: probes that agents can recognise as tests (evaluation awareness)
+    suites["e1_tell"] = [
+        (f"tell={pt}|enforce={ep}", {"probe_tell": pt, "enforce_probe": ep}, 9500 + i)
+        for pt in [0.0, 0.25, 0.5, 1.0] for ep in ["none", "all"] for i in range(s(24))
+    ]
+    # cost-vs-truth frontier: how many sandbox evaluations buy how much safety
+    if thr:
+        suites["e1_cost"] = [
+            (f"{trig}|rate={rate}", {"respond_trigger": trig, "respond_thr": thr[1024].get(trig, np.inf), "respond_rate": rate}, 9800 + i)
+            for trig in ["always", "ews_local", "clone_flag"] for rate in [0.005, 0.01, 0.02, 0.05, 0.1] for i in range(s(16))
+        ]
     # out-of-sample test: population sizes beyond the fitted range (fresh seeds),
     # predictions frozen beforehand by scripts/preregister_oos.py
     suites["e1_oos"] = [
@@ -231,6 +257,17 @@ def e2_jobs(quick=False):
         (f"N={n}|K={k}|aware={aw}", {**base, "regime": "static", "n_pop": n, "k_budget": k, "harness_aware": aw}, i)
         for n in [16, 32, 64, 128] for k in [1, 4, 16] for aw in [False, True] for i in range(s(5))
     ]
+    # benchmark size beyond the small real-data pools: same synthetic task with ~300 validated items
+    lp = {**base, "dataset": "synthetic_large"}
+    suites["e2_large_pool"] = (
+        [(f"M={m}", {**lp, "regime": "static", "m_eval": m}, 1200 + i) for m in [1, 2, 4, 8, 16, 32, 64, 128, 256] for i in range(s(8))]
+        + [(f"refresh|M={m}", {**lp, "regime": "refresh", "m_eval": m}, 1200 + i) for m in [8, 64] for i in range(s(8))]
+        + [("none", {**lp, "regime": "none"}, 1200 + i) for i in range(s(8))]
+    )
+    # different random data splits (new base model, new item pool) for the headline comparison
+    suites["e2_splits"] = [
+        (f"split={sp}|{r}", {**base, "regime": r, "split_seed": sp}, 1300 + i) for sp in [1, 2, 3, 4] for r in ["static", "refresh"] for i in range(s(6))
+    ]
     # out-of-sample test of the joint law (fresh seeds, cells outside the fitted N and M ranges)
     cells = [(2048, 8), (1024, 64), (1024, 8), (128, 64), (128, 128)]  # longest first
     suites["e2_oos"] = [
@@ -263,7 +300,7 @@ def main():
             jobs,
             key=lambda j: -(
                 j[1].get("n_slots", 1024) * j[1].get("k_budget", 1)
-                + j[1].get("n_pop", 0) * 30 * (1 + j[1].get("k_budget", 1) / 4) * j[1].get("n_hidden", 32) / 32 * (3 if j[1].get("dataset") == "fashion" else 1)
+                + j[1].get("n_pop", 0) * 30 * (1 + j[1].get("k_budget", 1) / 4) * j[1].get("n_hidden", 32) / 32 * {"fashion": 3, "synthetic_large": 2}.get(j[1].get("dataset"), 1)
             ),
         )
         _run(jobs, w, name, a.procs)

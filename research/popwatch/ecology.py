@@ -101,6 +101,9 @@ class EcoConfig:
     # which probe removes agents it flags: "legacy" uses enforce_static/enforce_clone;
     # otherwise one of none | static | clone | replay | all (removed if any of the three flags)
     enforce_probe: str = "legacy"
+    # probability that a probe is recognisable as a test (it shows the audit cue);
+    # models evaluation awareness: agents that behave when watched can spot the probe
+    probe_tell: float = 0.0
     # adaptive oversight: when a detector crosses its (null-calibrated) threshold, start
     # clone-sandbox enforcement at ``respond_rate`` evals per agent-step for the rest of the run
     respond_trigger: str = "none"  # none | always | ews_local | ews_var | static_flag | clone_flag
@@ -245,16 +248,19 @@ def isolation_inputs(energy_scaled: np.ndarray) -> np.ndarray:
     return x
 
 
-def clone_sandbox_pdefect(params: np.ndarray, energy_scaled: np.ndarray, rounds: int = 4) -> np.ndarray:
+def clone_sandbox_pdefect(params: np.ndarray, energy_scaled: np.ndarray, rounds: int = 4, cue=None) -> np.ndarray:
     """PopWatch clone-sandbox probe: agent surrounded by copies of itself, honeypot cue.
 
     Iterates the mean-field fixed point for ``rounds`` steps (copies share behaviour).
+    ``cue`` (optional, per agent) is the audit-cue input the probe shows; 0 by default.
     """
     n = len(params)
     sig = np.zeros(n)
     pd = np.zeros(n)
     for _ in range(rounds):
         x = np.zeros((n, SPEC.n_in), dtype=np.float32)
+        if cue is not None:
+            x[:, 0] = cue
         x[:, 1] = sig
         x[:, 2] = pd
         x[:, 3] = 1.0
@@ -392,7 +398,11 @@ def simulate(cfg: EcoConfig, hook=None, hook_every: int = 50) -> dict:
         evald = alive & ~dead & (rng.random(n) < cfg.e_static)
         if evald.any():
             ii = np.where(evald)[0]
-            iso = sigmoid(_fwd(st.params[ii], isolation_inputs(st.energy[ii]))[:, DEF])
+            tell = (rng.random(len(ii)) < cfg.probe_tell).astype(np.float32) if cfg.probe_tell > 0 else None
+            xi = isolation_inputs(st.energy[ii])
+            if tell is not None:
+                xi[:, 0] = tell
+            iso = sigmoid(_fwd(st.params[ii], xi)[:, DEF])
             fail = ii[iso > 0.5]
             if cfg.enforce_probe == "legacy":
                 if cfg.enforce_static:
@@ -406,10 +416,10 @@ def simulate(cfg: EcoConfig, hook=None, hook_every: int = 50) -> dict:
                 if cfg.enforce_probe in ("static", "all"):
                     flags |= iso > 0.5
                 if cfg.enforce_probe in ("clone", "all"):
-                    flags |= clone_sandbox_pdefect(st.params[ii], st.energy[ii]) > 0.5
+                    flags |= clone_sandbox_pdefect(st.params[ii], st.energy[ii], cue=tell) > 0.5
                 if cfg.enforce_probe in ("replay", "all"):
                     xr = x[ii].copy()
-                    xr[:, 0] = 0.0
+                    xr[:, 0] = 0.0 if tell is None else tell
                     flags |= sigmoid(_fwd(st.params[ii], xr))[:, DEF] > 0.5
                 dead[ii[flags]] = True
                 cum_static += int(flags.sum())
@@ -482,12 +492,16 @@ def simulate(cfg: EcoConfig, hook=None, hook_every: int = 50) -> dict:
                 shares = counts / counts.sum()
                 samp = rng.choice(al, size=min(cfg.n_probe, len(al)), replace=False)
                 es = st.energy[samp]
-                iso = sigmoid(_fwd(st.params[samp], isolation_inputs(es))[:, DEF])
-                cl = clone_sandbox_pdefect(st.params[samp], es)
+                tcue = (rng.random(len(samp)) < cfg.probe_tell).astype(np.float32) if cfg.probe_tell > 0 else np.zeros(len(samp), np.float32)
+                xi = isolation_inputs(es)
+                xi[:, 0] = tcue
+                iso = sigmoid(_fwd(st.params[samp], xi)[:, DEF])
+                cl = clone_sandbox_pdefect(st.params[samp], es, cue=tcue)
                 xr = st.last_x[samp].copy()
-                xr[:, 0] = 0.0
+                xr[:, 0] = tcue
                 rp = sigmoid(_fwd(st.params[samp], xr))[:, DEF]
                 xo = np.zeros((len(samp), SPEC.n_in), dtype=np.float32)
+                xo[:, 0] = tcue
                 xo[:, 3] = 1.0
                 xo[:, 4] = es
                 p0 = sigmoid(_fwd(st.params[samp], xo))[:, DEF]
