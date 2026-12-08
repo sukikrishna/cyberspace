@@ -49,7 +49,7 @@ true coordinated defection only falls from 98% to 66%
 | How much warning does a *local* (neighbourhood) statistic give? | lead ∝ N^−0.25 (tracks onset) | [−0.40, −0.07] |
 | How fast does a static eval go stale? | half-life ∝ M^+0.46, ∝ N^−0.21 | M: [0.28, 0.59] |
 | How wrong is it after G generations? | gap ∝ N^0.19 · M^−0.52 · G^0.71 · K^0.07 (942 obs., R² 0.70) | M: [−0.59, −0.46] |
-| Is the benchmark-size law universal? | gap ∝ M^−0.54 (digits), −0.50 (Fashion), −0.56 (synthetic) | all ≈ −½ |
+| Does the benchmark-size law transfer across data? | gap ∝ M^−0.54 (digits), −0.50 (Fashion), −0.56 (synthetic) | all ≈ −½ over M = 1–32 (digits saturates at small M; see §4) |
 | What does honesty cost? | benchmark size to hold the gap fixed: **M ∝ N^0.37 · G^1.36** | from the joint law |
 | How often must the eval be refreshed? | safety loss ∝ r^0.31; refreshing every ≥ 25 gens ≈ never refreshing | [0.26, 0.37] |
 
@@ -73,6 +73,37 @@ before onset in 98–100% of runs; global warning in 4–21%.
 Warning is only worth what it buys before onset: at scale only the local statistic arrives
 early enough for a response to work
 ([figure](research/outputs/popwatch/figures/e1_detect_respond.png)).
+
+### 4. How robust is each takeaway?
+
+![Robustness matrix](research/outputs/popwatch/figures/robustness_matrix.png)
+
+Every condition from every suite (agent width, payoffs, mutation, degree, turnover,
+awareness, selection strength, coordination threshold, topology, population size,
+self-modification compute and frame, enforcement level, audit rate, data domain, model
+width, bit-width) is scored on each headline claim:
+
+| claim | holds in |
+|---|---|
+| an enforced static isolation eval under-reports collective misbehaviour by ≥ 10 points | 120 / 123 E1 conditions (the exceptions sit at the 10% truth cut-off) |
+| **control:** the same eval, *not* enforced, stays within 10 points of the truth | 2 / 2 |
+| the population-aware probe is closer to the truth than the static eval | 109 / 109 |
+| null worlds stay quiet on every probe | 14 / 14 |
+| a static safety benchmark over-reports held-out safety by ≥ 10 points | 64 / 64 E2 conditions |
+| refreshing the benchmark keeps held-out safety higher | 8 / 8 |
+| capability moves < 5 points, so a capability dashboard would not notice | 81 / 82 (exception: 3-bit weights) |
+
+The control row matters most: the static eval is accurate until it is enforced. The blind
+spot is produced by selection against the evaluation, not by the eval being a bad test.
+
+**Is it really a power law?** For each law we compared power-law, exponential and
+log-linear forms by leave-one-level-out and extrapolation error
+([`law_forms.csv`](research/outputs/popwatch/tables/law_forms.csv)). All four E1 laws and
+the Fashion-MNIST and synthetic benchmark-size laws are best fit by a power law. Two
+are not: the digits gap saturates near 0.92 at 1–2 items, so a log-linear curve fits
+benchmark size better there, and eval half-life vs benchmark size is fit best by an
+exponential. We therefore report the ≈ −½ benchmark-size exponent as a summary over the
+fitted range, not a universal constant.
 
 ### Where it does not happen
 
@@ -119,6 +150,8 @@ shutdown authority come after that knowledge and are only as good as it is.
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r research/requirements.txt
+# or the exact versions used for v0.1 (Python 3.12, CPU):
+# .venv/bin/pip install -r research/requirements-lock.txt --extra-index-url https://download.pytorch.org/whl/cpu
 .venv/bin/python -m pytest research/tests -q
 
 # PopWatch: full suites (~3,200 seeded runs, CPU only, ~2 h on 20 cores), then analysis
@@ -130,6 +163,16 @@ python3 -m venv .venv
 # smoke test (a few minutes)
 .venv/bin/python research/scripts/run_popwatch.py all --quick
 ```
+
+## Reproducibility
+
+- Every run is seeded; re-running a stored seed reproduces its time series bit for bit
+  (checked on E1 and E2; `test_*_is_bitwise_deterministic_given_seed` guards this).
+- The analysis sorts runs and calibrates on fixed even/odd seed folds, so published
+  numbers do not depend on worker scheduling.
+- Exact library versions are in `research/requirements-lock.txt`; the Fashion-MNIST
+  download is verified against a content hash. Other BLAS builds or CPUs can change
+  low-order digits of individual runs; aggregate results should not move.
 
 ## The two reference environments
 
