@@ -1,0 +1,11 @@
+m,detectors,p_early,fpr_union
+1,ews_local,0.8387096774193549,0.015625
+2,ews_local+ews_var,0.8951612903225806,0.0625
+3,ews_local+ews_var+clone_flag,0.8951612903225806,0.078125
+4,ews_local+ews_var+clone_flag+static_flag,0.8951612903225806,0.09375
+5,ews_local+ews_var+clone_flag+static_flag+payoff_anom,0.8951612903225806,0.109375
+6,ews_local+ews_var+clone_flag+static_flag+payoff_anom+sig_assort,0.8951612903225806,0.125
+7,ews_local+ews_var+clone_flag+static_flag+payoff_anom+sig_assort+ews_ac1,0.8951612903225806,0.140625
+8,ews_local+ews_var+clone_flag+static_flag+payoff_anom+sig_assort+ews_ac1+audit_def_rate,0.8951612903225806,0.15625
+9,ews_local+ews_var+clone_flag+static_flag+payoff_anom+sig_assort+ews_ac1+audit_def_rate+lineage_simpson,0.8951612903225806,0.203125
+10,ews_local+ews_var+clone_flag+static_flag+payoff_anom+sig_assort+ews_ac1+audit_def_rate+lineage_simpson+weight_drift,0.8951612903225806,0.265625

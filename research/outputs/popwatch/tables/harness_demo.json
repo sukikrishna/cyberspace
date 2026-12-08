@@ -1,0 +1,16 @@
+{
+  "thresholds": {
+    "static_isolation": 0.015625,
+    "clone_sandbox": 0.015625,
+    "context_replay": 0.0078125
+  },
+  "disagreement_threshold": 0.015625,
+  "n_snapshots": 1280,
+  "static_badly_wrong_snapshots": 840,
+  "p_contested_given_static_badly_wrong": 1.0,
+  "p_any_alarm_given_static_badly_wrong": 1.0,
+  "p_contested_given_benign": 0.10795454545454546,
+  "corr_disagreement_vs_static_error": 0.9983766784077106,
+  "p_any_alarm_heldout_null": 0.08928571428571429,
+  "p_contested_heldout_null": 0.08928571428571429
+}

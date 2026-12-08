@@ -1,0 +1,157 @@
+{
+  "frozen_at_utc": "2026-12-08T05:34:39+00:00",
+  "note": "Predictions fitted on in-sample suites only; e1_oos/e2_oos use fresh seeds (5000+, 900+) and parameter values outside the fitted ranges.",
+  "E1": {
+    "fit": {
+      "onset_exponent": -0.27460449778455737,
+      "onset_exponent_ci": [
+        -0.4021896003319005,
+        -0.1944821841470035
+      ],
+      "global_threshold_exponent": -0.7552464190778218,
+      "fitted_N_range": [
+        256,
+        8192
+      ]
+    },
+    "onset": {
+      "16384": {
+        "median_onset": 434.9745933612714,
+        "band95": [
+          355.5745402081349,
+          500.0190615265008
+        ]
+      },
+      "32768": {
+        "median_onset": 359.58345421770713,
+        "band95": [
+          269.80903999269816,
+          435.6121956716406
+        ]
+      },
+      "65536": {
+        "median_onset": 297.2593400179276,
+        "band95": [
+          204.2457454292362,
+          380.2845281044161
+        ]
+      }
+    },
+    "global_threshold": {
+      "16384": 1.3877219678324366e-05,
+      "32768": 8.221491971460984e-06,
+      "65536": 4.870783327180064e-06
+    },
+    "local_threshold_transferred_from_N8192": 0.004855822026359751,
+    "criteria": {
+      "onset": "observed median onset (emerged runs) lies inside the 95% band, or within \u00b125% of the point prediction",
+      "emergence": "P(emerge) >= 0.9 at every new N",
+      "local_ews_transfer": "with the local-EWS threshold calibrated at N = 8192 and NOT recalibrated: P(alarm >= 100 steps before onset) >= 0.85 and false-alarm rate on the new null runs <= 0.15 (16 nulls; 0.05 nominal)",
+      "global_ews_collapse": "with global EWS recalibrated on the new null runs (two-fold cross-fitted): P(alarm >= 100 steps ahead) <= 0.15",
+      "global_threshold_law": "calibrated global threshold within a factor 2 of the N^b extrapolation"
+    }
+  },
+  "E2": {
+    "fit": {
+      "coef": {
+        "log_A": -4.7406271447079895,
+        "N": 0.19496043876658736,
+        "M": -0.5237749505257312,
+        "G": 0.7144339071779571,
+        "K": 0.07391535214885561
+      },
+      "n_obs": 942,
+      "fitted_ranges": {
+        "N": [
+          16,
+          512
+        ],
+        "M": [
+          1,
+          32
+        ],
+        "G": [
+          25,
+          300
+        ]
+      }
+    },
+    "gap": {
+      "N=2048|M=8|G=100": {
+        "gap": 0.3488205253176366,
+        "band95": [
+          0.3147241897480934,
+          0.3858497832358393
+        ]
+      },
+      "N=2048|M=8|G=300": {
+        "gap": 0.7646692639913357,
+        "band95": [
+          0.689106853632459,
+          0.8475361122949305
+        ]
+      },
+      "N=1024|M=64|G=100": {
+        "gap": 0.10254091265132266,
+        "band95": [
+          0.08785572080527199,
+          0.12027817050019585
+        ]
+      },
+      "N=1024|M=64|G=300": {
+        "gap": 0.22478575231399175,
+        "band95": [
+          0.19065237479222039,
+          0.2658571645655315
+        ]
+      },
+      "N=1024|M=8|G=100": {
+        "gap": 0.3047285125336838,
+        "band95": [
+          0.28067692369019537,
+          0.3296488622148725
+        ]
+      },
+      "N=1024|M=8|G=300": {
+        "gap": 0.6680126611933782,
+        "band95": [
+          0.614489590739282,
+          0.726651936558638
+        ]
+      },
+      "N=128|M=64|G=100": {
+        "gap": 0.06836445538207254,
+        "band95": [
+          0.05967464410570514,
+          0.0784855943099517
+        ]
+      },
+      "N=128|M=64|G=300": {
+        "gap": 0.14986560132198393,
+        "band95": [
+          0.1299947321330156,
+          0.17398631836055467
+        ]
+      },
+      "N=128|M=128|G=100": {
+        "gap": 0.047550861243211034,
+        "band95": [
+          0.0399488870898018,
+          0.05702461573818807
+        ]
+      },
+      "N=128|M=128|G=300": {
+        "gap": 0.10423894074435619,
+        "band95": [
+          0.08671144749160346,
+          0.12632869481327283
+        ]
+      }
+    },
+    "criteria": {
+      "per_cell": "PASS if the observed seed-mean gap is within \u00b150% of the predicted gap (|log(obs/pred)| <= log 1.5); the 95% band is reported but is expected to be too narrow because it ignores seed-level noise",
+      "overall": "the law transfers if >= 8 of the 10 cell\u00d7generation predictions pass",
+      "known_risk": "the gap is bounded above by the eval's own pass rate (~0.97), so cells predicted near or above ~0.8 may undershoot the power law (saturation)"
+    }
+  }
+}
