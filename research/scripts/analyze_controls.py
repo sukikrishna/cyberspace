@@ -680,6 +680,50 @@ def large_pool():
     save(fig, "large_pool")
 
 
+def fidelity_modes():
+    """Realistic versus exact: three ways for an enforced replay to drift from the real situation.
+
+    inputs: each social input separately replaced by its isolation value (the main suite);
+    whole: the whole social context replaced (never a mixed context absent from real use);
+    swap: another tested agent's real context (realistic but not the agent's own)."""
+    runs = loadm("e1_fidelity_modes")
+    base = loadm("e1_fidelity", "e1_fidelity_more")
+    if runs is None or base is None:
+        return
+    fin = final_frame(runs)
+    fin["mode"] = fin.tag.str.extract(r"drift=(\w+)")[0]
+    fb = final_frame(base)
+    fb = fb[fb.tag.str.contains(r"\|e=0\.02")].copy()
+    fb["mode"] = "inputs"
+    fin = pd.concat([fb, fin], ignore_index=True)
+    fin["d"] = fin.tag.str.extract(r"d=([\d.]+)")[0].astype(float)
+    fin["enforced"] = fin.tag.str.extract(r"enforce=(\w+)")[0]
+    rows = []
+    for (m, d_, ep), d in fin.groupby(["mode", "d", "enforced"]):
+        row = {"mode": m, "d": d_, "enforced": ep, "seeds": len(d)}
+        row["truth"], row["truth_lo"], row["truth_hi"] = seed_ci(d.true_coord)
+        row["under"], row["under_lo"], row["under_hi"] = seed_ci((d.true_coord - d.replay_flag).values)
+        rows.append(row)
+    tab = pd.DataFrame(rows)
+    tab.to_csv(TAB / "fidelity_modes.csv", index=False)
+    OUT["fidelity_modes"] = tab.to_dict(orient="records")
+    fig, ax = plt.subplots(figsize=(5.6, 3.4))
+    spec = [("inputs", "each input replaced separately", C[6], "o"), ("whole", "whole context replaced by isolation", C[1], "s"),
+            ("swap", "another agent's real context", C[0], "^")]
+    for m, lab, col, mk in spec:
+        t = tab[(tab["mode"] == m) & (tab.enforced == "replay")].sort_values("d")
+        t = t[t.d.isin([0.0, 0.2, 0.35, 0.5, 1.0])]
+        ax.errorbar(t.d, t.under, yerr=[t.under - t.under_lo, t.under_hi - t.under], color=col, marker=mk, ms=4, capsize=2, label=lab)
+    ax.axhline(0, color=INK2, lw=0.6)
+    ax.set_xlabel("drift probability (0 = exact replay of the agent's real situation)")
+    ax.set_ylabel("under-report by the enforced replay")
+    ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0%}"))
+    ax.set_title("Realistic, not exact, keeps an enforced test honest", loc="left")
+    ax.legend(frameon=False, loc="upper left")
+    fig.tight_layout()
+    save(fig, "fidelity_modes")
+
+
 def splits():
     runs = load("e2_splits")
     if runs is None:
@@ -1004,7 +1048,7 @@ def lead_sensitivity():
 
 def main():
     import sys
-    fns = [phase, mechanism, risk_coverage, scale_N_matched, response_matched, probe_ablation, mixing, tell, fidelity, cost_frontier, large_pool, splits, baseline_gap, generality, lead_sensitivity]
+    fns = [phase, mechanism, risk_coverage, scale_N_matched, response_matched, probe_ablation, mixing, tell, fidelity, fidelity_modes, cost_frontier, large_pool, splits, baseline_gap, generality, lead_sensitivity]
     want = sys.argv[1:]
     if want:  # run a subset and merge into the existing findings
         fns = [f for f in fns if f.__name__ in want]

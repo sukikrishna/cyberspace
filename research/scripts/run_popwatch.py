@@ -329,6 +329,12 @@ def e1_jobs(quick=False):
         (f"d={d}|enforce=replay|e=0.02", {"replay_distance": d, "enforce_probe": "replay", "e_static": 0.02}, 11024 + i)
         for d in [0.0, 0.1, 0.2, 0.35, 0.5, 0.75, 1.0] for i in range(s(24))
     ]
+    # reviewer check: drift that never builds contexts absent from real use (whole-context
+    # isolation, or another agent's real context), enforced replay at 2% tested per step
+    suites["e1_fidelity_modes"] = [
+        (f"d={d}|drift={m}|enforce={ep}", {"replay_distance": d, "replay_drift": m, "enforce_probe": ep, "e_static": 0.02}, 13000 + i)
+        for m in ["whole", "swap"] for d in [0.0, 0.2, 0.35, 0.5, 1.0] for ep in ["replay", "none"] for i in range(s(24))
+    ]
     # out-of-sample test: population sizes beyond the fitted range (fresh seeds),
     # predictions frozen beforehand by scripts/preregister_oos.py
     suites["e1_oos"] = [

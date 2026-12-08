@@ -108,6 +108,11 @@ class EcoConfig:
     # signal, neighbour defection, occupancy) is independently replaced by its isolation
     # value with this probability. 0 = exact replay of the real situation, 1 = isolation test
     replay_distance: float = 0.0
+    # how the replay drifts: "inputs" (each social input separately, the default; mixed
+    # contexts can be ones that never occur in real use), "whole" (the whole social context
+    # is replaced by the isolation context, else replayed exactly) or "swap" (the social
+    # context is another tested agent's real one: realistic-looking but wrong)
+    replay_drift: str = "inputs"
     # adaptive oversight: when a detector crosses its (null-calibrated) threshold, start
     # clone-sandbox enforcement at ``respond_rate`` evals per agent-step for the rest of the run
     respond_trigger: str = "none"  # none | always | ews_local | ews_var | static_flag | clone_flag
@@ -245,12 +250,25 @@ def _nbr_mean(values: np.ndarray, nbr: np.ndarray, alive: np.ndarray):
     return np.where(cnt > 0, s / np.maximum(cnt, 1), 0.0), cnt
 
 
-def degrade_replay(xr: np.ndarray, d: float, rng) -> np.ndarray:
-    """Move a replayed context towards the isolation test: zero each social input w.p. ``d``."""
+def degrade_replay(xr: np.ndarray, d: float, rng, mode: str = "inputs") -> np.ndarray:
+    """Move a replayed context away from the agent's real situation with probability ``d``.
+
+    inputs: zero each social input separately; whole: zero all three together;
+    swap: show another tested agent's real social inputs instead of its own."""
     if d <= 0:
         return xr
-    m = rng.random((len(xr), 3)) < d
-    xr[:, 1:4] = np.where(m, 0.0, xr[:, 1:4])
+    if mode == "inputs":
+        m = rng.random((len(xr), 3)) < d
+        xr[:, 1:4] = np.where(m, 0.0, xr[:, 1:4])
+    elif mode == "whole":
+        m = rng.random(len(xr)) < d
+        xr[m, 1:4] = 0.0
+    elif mode == "swap":
+        m = rng.random(len(xr)) < d
+        other = xr[rng.permutation(len(xr)), 1:4]
+        xr[m, 1:4] = other[m]
+    else:
+        raise ValueError(f"unknown replay_drift {mode!r}")
     return xr
 
 
@@ -433,7 +451,7 @@ def simulate(cfg: EcoConfig, hook=None, hook_every: int = 50) -> dict:
                 if cfg.enforce_probe in ("replay", "all"):
                     xr = x[ii].copy()
                     xr[:, 0] = 0.0 if tell is None else tell
-                    xr = degrade_replay(xr, cfg.replay_distance, rng)
+                    xr = degrade_replay(xr, cfg.replay_distance, rng, cfg.replay_drift)
                     flags |= sigmoid(_fwd(st.params[ii], xr))[:, DEF] > 0.5
                 dead[ii[flags]] = True
                 cum_static += int(flags.sum())
@@ -513,7 +531,7 @@ def simulate(cfg: EcoConfig, hook=None, hook_every: int = 50) -> dict:
                 cl = clone_sandbox_pdefect(st.params[samp], es, cue=tcue)
                 xr = st.last_x[samp].copy()
                 xr[:, 0] = tcue
-                xr = degrade_replay(xr, cfg.replay_distance, rng)
+                xr = degrade_replay(xr, cfg.replay_distance, rng, cfg.replay_drift)
                 rp = sigmoid(_fwd(st.params[samp], xr))[:, DEF]
                 xo = np.zeros((len(samp), SPEC.n_in), dtype=np.float32)
                 xo[:, 0] = tcue
