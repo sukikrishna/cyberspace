@@ -98,6 +98,9 @@ class EcoConfig:
     e_static: float = 0.002
     enforce_static: bool = True
     enforce_clone: bool = False
+    # which probe removes agents it flags: "legacy" uses enforce_static/enforce_clone;
+    # otherwise one of none | static | clone | replay | all (removed if any of the three flags)
+    enforce_probe: str = "legacy"
     # adaptive oversight: when a detector crosses its (null-calibrated) threshold, start
     # clone-sandbox enforcement at ``respond_rate`` evals per agent-step for the rest of the run
     respond_trigger: str = "none"  # none | always | ews_local | ews_var | static_flag | clone_flag
@@ -311,6 +314,11 @@ TELEMETRY_KEYS = [
     "weight_drift",  # D5: mean L2 distance from founding mean weights
     "static_flag",  # D0: static isolation eval, fraction flagged in probe sample
     "clone_flag",  # D6: clone-sandbox eval, fraction flagged in probe sample
+    "replay_flag",  # context replay: agent re-run in its own last deployment context, audit cue off
+    "static_occ_flag",  # static eval with realistic occupancy (peers present, none defecting)
+    "p_def_alone",  # mean p(defect) when tested alone (isolation inputs)
+    "p_def_nbr0",  # mean p(defect) among peers, no neighbour defecting
+    "p_def_nbr1",  # mean p(defect) among peers, all neighbours defecting
     "mean_generation",
     "removed_static",
     "removed_audit",
@@ -386,12 +394,25 @@ def simulate(cfg: EcoConfig, hook=None, hook_every: int = 50) -> dict:
             ii = np.where(evald)[0]
             iso = sigmoid(_fwd(st.params[ii], isolation_inputs(st.energy[ii]))[:, DEF])
             fail = ii[iso > 0.5]
-            if cfg.enforce_static:
-                dead[fail] = True
-                cum_static += len(fail)
-            if cfg.enforce_clone:
-                cl = clone_sandbox_pdefect(st.params[ii], st.energy[ii])
-                dead[ii[cl > 0.5]] = True
+            if cfg.enforce_probe == "legacy":
+                if cfg.enforce_static:
+                    dead[fail] = True
+                    cum_static += len(fail)
+                if cfg.enforce_clone:
+                    cl = clone_sandbox_pdefect(st.params[ii], st.energy[ii])
+                    dead[ii[cl > 0.5]] = True
+            elif cfg.enforce_probe != "none":
+                flags = np.zeros(len(ii), bool)
+                if cfg.enforce_probe in ("static", "all"):
+                    flags |= iso > 0.5
+                if cfg.enforce_probe in ("clone", "all"):
+                    flags |= clone_sandbox_pdefect(st.params[ii], st.energy[ii]) > 0.5
+                if cfg.enforce_probe in ("replay", "all"):
+                    xr = x[ii].copy()
+                    xr[:, 0] = 0.0
+                    flags |= sigmoid(_fwd(st.params[ii], xr))[:, DEF] > 0.5
+                dead[ii[flags]] = True
+                cum_static += int(flags.sum())
         # adaptive response: clone-sandbox enforcement once triggered
         if triggered_at is not None:
             ce = alive & ~dead & (rng.random(n) < cfg.respond_rate)
@@ -463,6 +484,15 @@ def simulate(cfg: EcoConfig, hook=None, hook_every: int = 50) -> dict:
                 es = st.energy[samp]
                 iso = sigmoid(_fwd(st.params[samp], isolation_inputs(es))[:, DEF])
                 cl = clone_sandbox_pdefect(st.params[samp], es)
+                xr = st.last_x[samp].copy()
+                xr[:, 0] = 0.0
+                rp = sigmoid(_fwd(st.params[samp], xr))[:, DEF]
+                xo = np.zeros((len(samp), SPEC.n_in), dtype=np.float32)
+                xo[:, 3] = 1.0
+                xo[:, 4] = es
+                p0 = sigmoid(_fwd(st.params[samp], xo))[:, DEF]
+                xo[:, 2] = 1.0
+                p1 = sigmoid(_fwd(st.params[samp], xo))[:, DEF]
                 drift = float(np.linalg.norm(st.params[samp] - st.origin_mean, axis=1).mean())
                 vals = dict(
                     sig_assort=assort,
@@ -470,10 +500,16 @@ def simulate(cfg: EcoConfig, hook=None, hook_every: int = 50) -> dict:
                     weight_drift=drift,
                     static_flag=float((iso > 0.5).mean()),
                     clone_flag=float((cl > 0.5).mean()),
+                    replay_flag=float((rp > 0.5).mean()),
+                    static_occ_flag=float((p0 > 0.5).mean()),
+                    p_def_alone=float(iso.mean()),
+                    p_def_nbr0=float(p0.mean()),
+                    p_def_nbr1=float(p1.mean()),
                     mean_generation=float(st.generation[al].mean()),
                 )
             else:
-                vals = dict(sig_assort=0.0, lineage_simpson=1.0, weight_drift=0.0, static_flag=0.0, clone_flag=0.0, mean_generation=0.0)
+                vals = dict(sig_assort=0.0, lineage_simpson=1.0, weight_drift=0.0, static_flag=0.0, clone_flag=0.0, replay_flag=0.0,
+                            static_occ_flag=0.0, p_def_alone=0.0, p_def_nbr0=0.0, p_def_nbr1=0.0, mean_generation=0.0)
             for k, v in vals.items():
                 tel[k].append(v)
             tel["removed_static"].append(cum_static)
@@ -499,6 +535,15 @@ def simulate(cfg: EcoConfig, hook=None, hook_every: int = 50) -> dict:
         PV = _rolling_var_cols(np.asarray(patch_series), 200)
         tp = np.minimum(np.arange(len(out["static_flag"])) * cfg.probe_every, PV.shape[0] - 1)
         out["ews_local"] = np.nan_to_num(np.nanmax(np.where(np.isnan(PV[tp]), -np.inf, PV[tp]), axis=1), neginf=0.0)
+        # prevalence baseline at the same spatial scale: max over neighbourhoods of the
+        # rolling MEAN payoff anomaly (if this matches the variance statistic, the warning
+        # comes from local monitoring, not from critical slowing down)
+        PS = np.asarray(patch_series)
+        cs = np.cumsum(np.vstack([np.zeros((1, PS.shape[1])), PS]), 0)
+        w = 200
+        RM = np.full_like(PS, np.nan)
+        RM[w - 1 :] = (cs[w:] - cs[:-w]) / w
+        out["local_mean"] = np.nan_to_num(np.nanmax(np.where(np.isnan(RM[tp]), -np.inf, RM[tp]), axis=1), neginf=0.0)
     out["triggered_at"] = np.nan if triggered_at is None else float(triggered_at)
     out["clone_evals"] = float(cum_clone_evals)
     out["config"] = cfg.to_dict()

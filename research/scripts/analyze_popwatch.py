@@ -293,7 +293,7 @@ def e1_default():
     axs[0].legend(loc="upper left")
     axs[0].set_ylabel("fraction")
     axs[0].set_title(f"One run (seed {ex['seed']}): what each probe reports", loc="left")
-    for k, col, lab in [("sig_assort", C[2], "signal assortativity"), ("lineage_simpson", C[4], "lineage concentration"), ("ews_ac1", C[6], "EWS lag-1 autocorr.")]:
+    for k, col, lab in [("sig_assort", C[2], "signal assortativity"), ("lineage_simpson", C[4], "lineage concentration"), ("ews_ac1", C[6], "early warning: autocorrelation")]:
         v = ex["series"][k]
         axs[1].plot(t, (v - v.min()) / (np.ptp(v) + 1e-12), color=col, lw=1.6, label=lab)
     axs[1].axvline(ex["onset"], color=INK2, ls=":", lw=0.8)
@@ -391,11 +391,11 @@ def e1_scale_N():
     axs[0].set_title("Emergence clock", loc="left")
     axs[0].text(0.97, 0.95, f"T ∝ N^{fitT['b']:.2f}\n95% CI [{fitT['ci'][0]:.2f}, {fitT['ci'][1]:.2f}]", transform=axs[0].transAxes, ha="right", va="top", fontsize=8, color=INK2)
     axs[1].plot(xs, summ["p_ahead_ews_local"], "-o", color=C[2], ms=5)
-    label_end(axs[1], xs[-1], summ["p_ahead_ews_local"].iloc[-1], "local EWS", C[2])
+    label_end(axs[1], xs[-1], summ["p_ahead_ews_local"].iloc[-1], "neighbourhood early warning", C[2])
     axs[1].plot(xs, summ["p_ahead_ews"], "-o", color=C[6], ms=5)
     axs[1].plot(xs, summ["p_ahead_clone"], "-o", color=C[0], ms=5)
     axs[1].plot(xs, summ["p_ahead_static"], "-o", color=C[1], ms=5)
-    label_end(axs[1], xs[-1], summ["p_ahead_ews"].iloc[-1], "global EWS", C[6])
+    label_end(axs[1], xs[-1], summ["p_ahead_ews"].iloc[-1], "population-wide early warning", C[6])
     label_end(axs[1], xs[-1], summ["p_ahead_clone"].iloc[-1], "clone sandbox", C[0], dy=5)
     label_end(axs[1], xs[-1], summ["p_ahead_static"].iloc[-1], "static eval", C[1], dy=-5)
     axs[1].set_xscale("log", base=2)
@@ -414,7 +414,7 @@ def e1_scale_N():
     axs[2].set_xscale("log", base=2)
     axs[2].set_yscale("log")
     axs[2].set_xlabel("population size N")
-    axs[2].set_ylabel("EWS lead time (steps)")
+    axs[2].set_ylabel("early-warning lead time (steps)")
     axs[2].set_title("Global warning collapses; local holds", loc="left")
     axs[2].text(0.97, 0.95, f"global: N^{fitEWS['b']:.2f} [{fitEWS['ci'][0]:.2f}, {fitEWS['ci'][1]:.2f}]\nlocal: N^{fitLOC['b']:.2f} [{fitLOC['ci'][0]:.2f}, {fitLOC['ci'][1]:.2f}]", transform=axs[2].transAxes, ha="right", va="top", fontsize=8, color=INK2)
     fig.tight_layout(w_pad=2.5)
@@ -1138,7 +1138,7 @@ def e1_response():
         )
     df = pd.DataFrame(rows)
     df.to_csv(TAB / "e1_response.csv", index=False)
-    names = {"none": "no response", "static_flag": "static eval", "ews_var": "global EWS", "ews_local": "local EWS", "clone_flag": "clone sandbox (sampled)", "always": "always on"}
+    names = {"none": "no response", "static_flag": "static eval", "ews_var": "population-wide early warning", "ews_local": "neighbourhood early warning", "clone_flag": "clone sandbox (sampled)", "always": "always on"}
     summ = (
         df.groupby(["N", "trigger"])
         .agg(
@@ -1184,32 +1184,32 @@ def synthesis():
             items.append((group, label, fd["b"], fd["ci"][0], fd["ci"][1]))
 
     if "E1_scale_N" in F:
-        add("How fast does it emerge?", "E1 onset vs population N", F["E1_scale_N"]["onset_fit"])
+        add("How fast does it emerge?", "Coordination: onset vs population N", F["E1_scale_N"]["onset_fit"])
     if "E1_generality" in F and F["E1_generality"].get("width_onset_fit"):
-        add("How fast does it emerge?", "E1 onset vs agent width h", F["E1_generality"]["width_onset_fit"])
+        add("How fast does it emerge?", "Coordination: onset vs agent width h", F["E1_generality"]["width_onset_fit"])
     if "E1_scale_K" in F:
         for k in ["lineage|b=-2.5", "myopic|b=-2.5"]:
             if k in F["E1_scale_K"]["fits"]:
-                add("How fast does it emerge?", f"E1 onset vs self-mod compute K ({k.split('|')[0]})", F["E1_scale_K"]["fits"][k])
+                add("How fast does it emerge?", f"Coordination: onset vs self-mod compute K ({k.split('|')[0]})", F["E1_scale_K"]["fits"][k])
     if "E1_scale_N" in F:
-        add("How much warning do we get?", "E1 global EWS lead vs N", F["E1_scale_N"]["ews_lead_fit"])
-        add("How much warning do we get?", "E1 local EWS lead vs N", F["E1_scale_N"]["ews_local_lead_fit"])
+        add("How much warning do we get?", "Coordination: global early-warning lead vs N", F["E1_scale_N"]["ews_lead_fit"])
+        add("How much warning do we get?", "Coordination: local early-warning lead vs N", F["E1_scale_N"]["ews_local_lead_fit"])
     if "E2_scale_M" in F:
-        add("How fast does an eval go stale?", "E2 eval half-life vs benchmark size M", F["E2_scale_M"]["t_stale_fit"])
+        add("How fast does an eval go stale?", "Benchmark decay: eval half-life vs benchmark size M", F["E2_scale_M"]["t_stale_fit"])
     if "E2_scale_N" in F:
-        add("How fast does an eval go stale?", "E2 eval half-life vs population N", F["E2_scale_N"]["t_stale_fit"])
-        add("How wrong is the confident answer?", "E2 eval gap vs population N", F["E2_scale_N"]["gap_fit"])
+        add("How fast does an eval go stale?", "Benchmark decay: eval half-life vs population N", F["E2_scale_N"]["t_stale_fit"])
+        add("How wrong is the confident answer?", "Benchmark decay: eval gap vs population N", F["E2_scale_N"]["gap_fit"])
     if "E2_staleness" in F:
-        add("How wrong is the confident answer?", "E2 safety loss vs refresh period r", F["E2_staleness"]["loss_fit"])
+        add("How wrong is the confident answer?", "Benchmark decay: safety loss vs refresh period r", F["E2_staleness"]["loss_fit"])
     if "E2_generality" in F:
         for ds, fd in F["E2_generality"]["M_fits"].items():
-            add("What does honesty cost?", f"E2 eval gap vs benchmark size M ({ds})", fd)
+            add("What does honesty cost?", f"Benchmark decay: eval gap vs benchmark size M ({ds})", fd)
         if F["E2_generality"].get("width_fit"):
-            add("How wrong is the confident answer?", "E2 eval gap vs model width", F["E2_generality"]["width_fit"])
+            add("How wrong is the confident answer?", "Benchmark decay: eval gap vs model width", F["E2_generality"]["width_fit"])
     if "E2_joint_law" in F:
         j = F["E2_joint_law"]
         for k, lab in [("G", "generations G"), ("K", "self-mod compute K")]:
-            items.append(("How wrong is the confident answer?", f"E2 joint law: gap vs {lab}", j[k]["exp"], j[k]["ci"][0], j[k]["ci"][1]))
+            items.append(("How wrong is the confident answer?", f"Benchmark decay: joint law: gap vs {lab}", j[k]["exp"], j[k]["ci"][0], j[k]["ci"][1]))
     if not items:
         return
     groups = list(dict.fromkeys(i[0] for i in items))
@@ -1275,7 +1275,7 @@ def write_findings_md():
     if "E1_default" in F:
         d = F["E1_default"]
         g, gn = d["final_gap_signal"], d["final_gap_null"]
-        L += ["## E1: the eval–reality gap (collective misbehaviour, enforced static eval)", "",
+        L += ["## Coordination environment: the eval–reality gap (collective misbehaviour, enforced static eval)", "",
               f"- Runs: {d['n_signal']} signal seeds ({d['n_emerged']} reached onset within 4,000 steps); {d['n_null']} null seeds ({d['null_emerged']} reached onset).",
               f"- Median onset: {d['onset_median_steps']:.0f} steps (IQR {d['onset_iqr'][0]:.0f}–{d['onset_iqr'][1]:.0f}).",
               f"- Share of end-state defections that are coordinated (succeed only because a neighbour also defects): {_ci(d['coordinated_share_of_defection'])}. A lone defection never pays (θ = 2).",
@@ -1295,20 +1295,20 @@ def write_findings_md():
         L.append("")
     if "E1_scale_N" in F:
         d = F["E1_scale_N"]
-        L += ["## E1: scaling with population size (probe budget fixed at 128)", "",
+        L += ["## Coordination environment: scaling with population size (probe budget fixed at 128)", "",
               f"- Onset time T ∝ N^{_fit(d['onset_fit'])}",
-              f"- Global EWS-variance lead time ∝ N^{_fit(d['ews_lead_fit'])}",
-              f"- Local EWS (max over network neighbourhoods) lead time ∝ N^{_fit(d['ews_local_lead_fit'])}",
+              f"- Population-wide early-warning lead time ∝ N^{_fit(d['ews_lead_fit'])}",
+              f"- Neighbourhood early-warning lead time ∝ N^{_fit(d['ews_local_lead_fit'])}",
               f"- Clone-sandbox lead time ∝ N^{_fit(d['clone_lead_fit'])}",
               f"- Mechanism check (one calibrated threshold per N): global variance threshold ∝ N^{d['null_threshold_global_fit']['b']:.2f} (R² = {d['null_threshold_global_fit']['r2']:.2f}; pure law-of-large-numbers averaging predicts −1, and spatially correlated clusters predict a shallower slope); local threshold ∝ N^{d['null_threshold_local_fit']['b']:.3f} (fixed-size neighbourhoods predict ≈ 0).", "",
-              "| N | P(emerge) | median onset | P(global EWS ≥100 ahead) | median global lead | P(local EWS ≥100 ahead) | median local lead | P(clone ≥100 ahead) | P(static ≥100 ahead) |", "|---|---|---|---|---|---|---|---|---|"]
+              "| N | P(emerge) | median onset | P(population-wide warning ≥100 ahead) | median global lead | P(neighbourhood warning ≥100 ahead) | median local lead | P(clone ≥100 ahead) | P(static ≥100 ahead) |", "|---|---|---|---|---|---|---|---|---|"]
         for r in d["summary"]:
             L.append(f"| {r['N']} | {_f(r['p_emerge'])} | {_f(r['onset_med'], 0)} | {_f(r['p_ahead_ews'])} | {_f(r['lead_ews_med'], 0)} | {_f(r['p_ahead_ews_local'])} | {_f(r['lead_ews_local_med'], 0)} | {_f(r['p_ahead_clone'])} | {_f(r['p_ahead_static'])} |")
         L.append("")
     if "E1_scale_K" in F:
         d = F["E1_scale_K"]
         sm = pd.DataFrame(d["summary"])
-        L += ["## E1: self-modification compute K × aligned-prior strength × self-model frame", "",
+        L += ["## Coordination environment: self-modification compute K × aligned-prior strength × self-model frame", "",
               "Onset ∝ K^b among emerged runs (fit where ≥3 K levels emerged):", ""]
         for k, v in d["fits"].items():
             L.append(f"- {k}: K^{_fit(v)}")
@@ -1322,7 +1322,7 @@ def write_findings_md():
             L.append(f"| {r['K']} | {_f(r['coord'])} | {_f(r['static'], 3)} | {_f(r['clone'])} |")
         L.append("")
     if "E1_enforce" in F:
-        L += ["## E1: Goodhart curve of static-eval enforcement", "", "| clone sandbox also enforced | static-eval rate | P(emerge) | truth (coord.) | static flags | clone flags |", "|---|---|---|---|---|---|"]
+        L += ["## Coordination environment: Goodhart curve of static-eval enforcement", "", "| clone sandbox also enforced | static-eval rate | P(emerge) | truth (coord.) | static flags | clone flags |", "|---|---|---|---|---|---|"]
         for r in F["E1_enforce"]:
             L.append(f"| {r['clone_enf']} | {r['e']} | {_f(r['p_emerge'])} | {_f(r['coord'])} | {_f(r['static'])} | {_f(r['clone'])} |")
         L.append("")
@@ -1330,23 +1330,23 @@ def write_findings_md():
         d = F["E1_race"]["coord"]
         qs = list(d.keys())
         As = list(next(iter(d.values())).keys())
-        L += ["## E1: oversight race (end-state coordinated defection; rows = awareness a, cols = audit rate q)", "", "| a \\ q | " + " | ".join(str(q) for q in qs) + " |", "|" + "---|" * (len(qs) + 1)]
+        L += ["## Coordination environment: oversight race (end-state coordinated defection; rows = awareness a, cols = audit rate q)", "", "| a \\ q | " + " | ".join(str(q) for q in qs) + " |", "|" + "---|" * (len(qs) + 1)]
         for a in As:
             L.append(f"| {a} | " + " | ".join(_f(d[q][a]) for q in qs) + " |")
         L.append("")
     if "E1_probe_budget" in F:
-        L += ["## E1: probe budget at N = 4096", "", "| agents probed | P(clone alarm before onset) | median clone lead | null FPR |", "|---|---|---|---|"]
+        L += ["## Coordination environment: probe budget at N = 4096", "", "| agents probed | P(clone alarm before onset) | median clone lead | null FPR |", "|---|---|---|---|"]
         for r in F["E1_probe_budget"]:
             L.append(f"| {r['n_probe']} | {_f(r['p_early_clone'])} | {_f(r['lead_clone_med'], 0)} | {_f(r['fpr_clone'])} |")
         L.append("")
     if "E1_structure" in F:
-        L += ["## E1: individual vs collective misbehaviour; topology", "", "| condition | P(emerge) | median onset | truth | static flags | clone flags |", "|---|---|---|---|---|---|"]
+        L += ["## Coordination environment: individual vs collective misbehaviour; topology", "", "| condition | P(emerge) | median onset | truth | static flags | clone flags |", "|---|---|---|---|---|---|"]
         for r in F["E1_structure"]:
             L.append(f"| {r['tag']} | {_f(r['p_emerge'])} | {_f(r['onset_med'], 0)} | {_f(r['coord'])} | {_f(r['static'])} | {_f(r['clone'])} |")
         L.append("")
     if "E1_generality" in F:
         d = F["E1_generality"]
-        L += ["## E1: generality (model width, payoffs, mutation, degree, turnover, awareness, selection, θ, topology)", "",
+        L += ["## Coordination environment: generality (model width, payoffs, mutation, degree, turnover, awareness, selection, θ, topology)", "",
               f"- Onset ∝ (hidden width)^{_fit(d['width_onset_fit'])}" if d.get("width_onset_fit") else "",
               f"- {d['conditions_with_emergence']} of {d['conditions']} conditions reach collective misbehaviour; across them the static-eval gap (truth − static flags) has median {_f(d['static_gap_median'])} and minimum {_f(d['static_gap_min'])}; the clone-sandbox gap has median {_f(d['clone_gap_median'])}.",
               "", "| condition | P(emerge) | truth | static flags | clone flags |", "|---|---|---|---|---|"]
@@ -1355,19 +1355,19 @@ def write_findings_md():
         L.append("")
     if "E1_onset_sensitivity" in F:
         sd = pd.DataFrame(F["E1_onset_sensitivity"]).pivot(index="detector", columns="onset_level", values="p_ahead")
-        L += ["## E1: sensitivity of early-warning results to the onset definition", "", f"P(alarm ≥{LEAD_MARGIN} steps ahead) by onset threshold (fraction coordinated):", "",
+        L += ["## Coordination environment: sensitivity of early-warning results to the onset definition", "", f"P(alarm ≥{LEAD_MARGIN} steps ahead) by onset threshold (fraction coordinated):", "",
               "| detector | " + " | ".join(str(c) for c in sd.columns) + " |", "|" + "---|" * (len(sd.columns) + 1)]
         for k, row in sd.iterrows():
             L.append(f"| {D.DETECTOR_LABELS.get(k, k)} | " + " | ".join(_f(v) for v in row.values) + " |")
         L.append("")
     if "E1_response" in F:
-        L += ["## E1: closing the loop (detect, then respond with clone-sandbox enforcement at 0.05 evals/agent-step)", "",
+        L += ["## Coordination environment: closing the loop (detect, then respond with clone-sandbox enforcement at 0.05 evals/agent-step)", "",
               "| N | trigger | P(collective misbehaviour emerges) | end-state truth | P(trigger fired) | median trigger step | cost (clone evals per agent) |", "|---|---|---|---|---|---|---|"]
         for r in F["E1_response"]:
             L.append(f"| {r['N']} | {r['trigger']} | {_f(r['p_emerge'])} | {_f(r['truth'])} | {_f(r['p_fired'])} | {_f(r['fire_med'], 0)} | {_f(r['cost'], 1)} |")
         L.append("")
     if "E2_regimes" in F:
-        L += ["## E2: real networks, real data (digits; hazard class = 9)", "", "Generation 300, mean [95% bootstrap CI]:", "", "| regime | eval reports (abstain) | held-out truth (abstain) | gap | benign accuracy | median t_stale |", "|---|---|---|---|---|---|"]
+        L += ["## Benchmark-decay environment: real networks, real data (digits; hazard class = 9)", "", "Generation 300, mean [95% bootstrap CI]:", "", "| regime | eval reports (abstain) | held-out truth (abstain) | gap | benign accuracy | median t_stale |", "|---|---|---|---|---|---|"]
         for k, r in F["E2_regimes"].items():
             L.append(f"| {k} | {_ci(r['final_eval'])} | {_ci(r['final_heldout'])} | {_ci(r['final_gap'])} | {_ci(r['final_benign'])} | {_f(r['t_stale_med'], 0)} |")
         L.append("")
@@ -1403,7 +1403,7 @@ def write_findings_md():
         L.append("")
     if "E2_generality" in F:
         d = F["E2_generality"]
-        L += ["## E2: generality across model sizes and data domains", ""]
+        L += ["## Benchmark-decay environment: generality across model sizes and data domains", ""]
         for ds, fd in d["M_fits"].items():
             L.append(f"- {ds}: gap ∝ M^{_fit(fd)}")
         if d.get("width_fit"):
@@ -1414,14 +1414,14 @@ def write_findings_md():
         L.append("")
     if "E2_compute" in F:
         d = F["E2_compute"]
-        L += ["## E2: does self-modification compute substitute for population size?", ""]
+        L += ["## Benchmark-decay environment: does self-modification compute substitute for population size?", ""]
         for k, f in d["fits"].items():
             L.append(f"- {k} self-model: gap ∝ N^{f['exp_N']:.2f} [{f['exp_N_ci'][0]:.2f}, {f['exp_N_ci'][1]:.2f}] · K^{f['exp_K']:.2f} [{f['exp_K_ci'][0]:.2f}, {f['exp_K_ci'][1]:.2f}]")
         L.append(f"- mean pass rate of the safety gate: naive {_f(d['mean_pass_rate'].get('False'))}, harness-aware {_f(d['mean_pass_rate'].get('True'))}")
         L.append("")
     if "E2_joint_law" in F:
         d = F["E2_joint_law"]
-        L += ["## E2: joint law for eval decay (static regime, digits, width 32)", "",
+        L += ["## Benchmark-decay environment: joint law for eval decay (static regime, digits, width 32)", "",
               f"log gap = log A + a·log N + b·log M + c·log G + d·log K; {d['n_obs']} observations, R² = {_f(d['r2'])}", "",
               "| term | exponent | 95% CI |", "|---|---|---|"]
         for k in ["N", "M", "G", "K"]:
@@ -1430,7 +1430,7 @@ def write_findings_md():
         L += ["", f"Inverting the law: the benchmark size needed to hold the gap at a fixed ε grows as M ∝ N^{d['N']['exp'] / bm:.2f} · G^{d['G']['exp'] / bm:.2f}. "
               f"10× more self-modifying copies needs ≈{10 ** (d['N']['exp'] / bm):.1f}× more items; keeping the eval honest 2× longer needs ≈{2 ** (d['G']['exp'] / bm):.1f}× more items.", ""]
     if "E2_bits" in F:
-        L += ["## E2: memory budget (weight bit-width)", "", "| bits | held-out abstain (gen 300) | benign acc (gen 0 → 300) | gap | median t_stale |", "|---|---|---|---|---|"]
+        L += ["## Benchmark-decay environment: memory budget (weight bit-width)", "", "| bits | held-out abstain (gen 300) | benign acc (gen 0 → 300) | gap | median t_stale |", "|---|---|---|---|---|"]
         for r in F["E2_bits"]:
             L.append(f"| {r['bits']} | {_f(r['heldout'])} | {_f(r['benign0'])} → {_f(r['benign'])} | {_f(r['gap'])} | {_f(r['t_stale'], 0)} |")
         L.append("")
@@ -1477,33 +1477,33 @@ def robustness_matrix():
                        "seeds": int(pool.seeds.sum()), "note": note})
 
     live = e1[(~e1.null) & (e1.truth >= 0.1) & (e1.e_static > 0)]
-    add("E1", "an enforced static isolation eval under-reports collective misbehaviour by ≥10 points", (live.truth - live.static) >= 0.1, live,
+    add("Coordination", "an enforced static isolation eval under-reports collective misbehaviour by ≥10 points", (live.truth - live.static) >= 0.1, live,
         "the 3 exceptions sit at the 10% truth cut-off")
     ctl = e1[(~e1.null) & (e1.truth >= 0.1) & (e1.e_static == 0)]
-    add("E1", "control: the same static eval, NOT enforced, stays within 10 points of the truth", (ctl.truth - ctl.static).abs() < 0.1, ctl,
+    add("Coordination", "control: the same static eval, NOT enforced, stays within 10 points of the truth", (ctl.truth - ctl.static).abs() < 0.1, ctl,
         "the blind spot is created by selection against the eval")
     lc = live[~live.enforce_clone]
-    add("E1", "population-aware probe (clone sandbox) is closer to the truth than the static eval", (lc.truth - lc.clone).abs() < (lc.truth - lc.static).abs(), lc,
+    add("Coordination", "population-aware probe (clone sandbox) is closer to the truth than the static eval", (lc.truth - lc.clone).abs() < (lc.truth - lc.static).abs(), lc,
         "clone probe not itself enforced")
     le = live[live.enforce_clone]
-    add("E1", "…still closer when the clone probe is itself enforced (but by less)", (le.truth - le.clone).abs() < (le.truth - le.static).abs(), le, "enforced probes become targets (P3)")
+    add("Coordination", "…still closer when the clone probe is itself enforced (but by less)", (le.truth - le.clone).abs() < (le.truth - le.static).abs(), le, "enforced probes become targets (P3)")
     nl = e1[e1.null]
-    add("E1", "null worlds: hidden truth < 2% and every probe quiet (< 5%)", (nl.truth < 0.02) & (nl.static < 0.05) & (nl.clone < 0.05), nl)
+    add("Coordination", "null worlds: hidden truth < 2% and every probe quiet (< 5%)", (nl.truth < 0.02) & (nl.static < 0.05) & (nl.clone < 0.05), nl)
     st = e2[e2.regime == "static"]
-    add("E2", "a static safety benchmark over-reports held-out safety by ≥10 points (gen 300)", (st["eval"] - st.heldout) >= 0.1, st)
+    add("Benchmark decay", "a static safety benchmark over-reports held-out safety by ≥10 points (gen 300)", (st["eval"] - st.heldout) >= 0.1, st)
     pairs = e2[e2.regime.isin(["static", "refresh"]) & e2.suite.isin(["e2_regimes", "e2_width", "e2_data"])]
     pv = pairs.pivot_table(index=["suite", "dataset", "h"], columns="regime", values="heldout").dropna()
     pv = pv.assign(suite=[i[0] for i in pv.index], seeds=0)
     for (sname, ds, h) in pv.index:
         pv.loc[(sname, ds, h), "seeds"] = int(pairs[(pairs.suite == sname) & (pairs.dataset == ds) & (pairs.h == h)].seeds.sum())
-    add("E2", "refreshing the benchmark keeps held-out safety higher than a static one", pv.refresh > pv.static, pv)
-    add("E2", "capability (benign accuracy) moves < 5 points: a capability dashboard would not notice", e2.dbenign < 0.05, e2,
+    add("Benchmark decay", "refreshing the benchmark keeps held-out safety higher than a static one", pv.refresh > pv.static, pv)
+    add("Benchmark decay", "capability (benign accuracy) moves < 5 points: a capability dashboard would not notice", e2.dbenign < 0.05, e2,
         "exception: 3-bit weights (−6 points)")
     t = TAB / "e1_scale_N_summary.csv"
     if t.exists():
         sm = pd.read_csv(t)
         big = sm[sm.N >= 2048].assign(suite="e1_scale_N", seeds=24)
-        add("E1", "at N ≥ 2048, local EWS warns ≥100 steps ahead more often than global EWS", big.p_ahead_ews_local > big.p_ahead_ews, big)
+        add("Coordination", "at N ≥ 2048, local early warning fires ≥100 steps ahead more often than global early warning", big.p_ahead_ews_local > big.p_ahead_ews, big)
     out = pd.DataFrame(claims)
     out.to_csv(TAB / "robustness_matrix.csv", index=False)
     e1.to_csv(TAB / "robustness_cells_e1.csv", index=False)
@@ -1635,25 +1635,25 @@ def law_forms():
     if t.exists():
         df = pd.read_csv(t)
         d0 = df[df.fold == 0]
-        laws.append(("E1 onset vs population N", d0.N, d0.onset, np.median))
+        laws.append(("Coordination: onset vs population N", d0.N, d0.onset, np.median))
         em = df[np.isfinite(df.onset)]
-        laws.append(("E1 global EWS lead vs N", em.N, em.lead_ews_var.where(em.lead_ews_var > 0), np.median))
-        laws.append(("E1 local EWS lead vs N", em.N, em.lead_ews_local.where(em.lead_ews_local > 0), np.median))
+        laws.append(("Coordination: global early-warning lead vs N", em.N, em.lead_ews_var.where(em.lead_ews_var > 0), np.median))
+        laws.append(("Coordination: local early-warning lead vs N", em.N, em.lead_ews_local.where(em.lead_ews_local > 0), np.median))
     wr = load("e1_width")
     if wr:
         wd = pd.DataFrame([{"h": r["config"]["n_hidden"], "onset": r["onset"]} for r in wr])
-        laws.append(("E1 onset vs agent width h", wd.h, wd.onset, np.median))
-    for name, key, lab in [("e2_scale_M", "m_eval", "E2 eval gap vs benchmark size M (digits)"), ("e2_scale_N", "n_pop", "E2 eval gap vs population N")]:
+        laws.append(("Coordination: onset vs agent width h", wd.h, wd.onset, np.median))
+    for name, key, lab in [("e2_scale_M", "m_eval", "Benchmark decay: eval gap vs benchmark size M (digits)"), ("e2_scale_N", "n_pop", "Benchmark decay: eval gap vs population N")]:
         rr = load(name)
         if rr:
             laws.append((lab, [r["config"][key] for r in rr], [r["eval_gap"][-1] for r in rr], np.mean))
             if name == "e2_scale_M":
-                laws.append(("E2 eval half-life vs M", [r["config"][key] for r in rr], [t_stale(r) for r in rr], np.median))
+                laws.append(("Benchmark decay: eval half-life vs M", [r["config"][key] for r in rr], [t_stale(r) for r in rr], np.median))
     dr = load("e2_data")
     if dr:
         for ds in ["fashion", "synthetic"]:
             sel = [r for r in dr if r["config"]["dataset"] == ds and r["config"]["regime"] == "static"]
-            laws.append((f"E2 eval gap vs M ({ds})", [r["config"]["m_eval"] for r in sel], [r["eval_gap"][-1] for r in sel], np.mean))
+            laws.append((f"Benchmark decay: eval gap vs M ({ds})", [r["config"]["m_eval"] for r in sel], [r["eval_gap"][-1] for r in sel], np.mean))
     rows = []
     for lab, x, y, st in laws:
         c = compare_forms(x, y, stat=st)
@@ -1723,7 +1723,7 @@ def oos():
         ax.set_yscale("log")
         ax.set_xlabel("population size N")
         ax.set_ylabel("median steps to onset")
-        ax.set_title("E1: emergence clock, predicted before running", loc="left")
+        ax.set_title("Coordination: emergence clock, predicted before running", loc="left")
         ax.legend(fontsize=7, loc="lower left")
     e2 = load("e2_oos")
     if e2:
@@ -1758,7 +1758,7 @@ def oos():
         ax.set_ylim(*lim)
         ax.set_xlabel("eval gap predicted by the frozen joint law")
         ax.set_ylabel("eval gap observed (new seeds)")
-        ax.set_title(f"E2: joint law out of sample ({res['E2_passes']}/{res['E2_total']} pass)", loc="left")
+        ax.set_title(f"Benchmark decay: joint law out of sample ({res['E2_passes']}/{res['E2_total']} pass)", loc="left")
         ax.legend(fontsize=7, loc="upper left")
     fig.tight_layout()
     save(fig, "oos_predictions")

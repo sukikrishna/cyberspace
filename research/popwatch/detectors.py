@@ -31,17 +31,23 @@ STEP_DETECTORS = ["audit_def_rate", "payoff_anom"]
 EWS_DETECTORS = ["ews_var", "ews_ac1"]
 ALL_DETECTORS = ["static_flag", "audit_def_rate", "payoff_anom", "ews_var", "ews_ac1", "ews_local", "sig_assort", "lineage_simpson", "weight_drift", "clone_flag"]
 
+EXTRA_PROBE = ["replay_flag", "static_occ_flag"]  # recorded by newer runs only
+EXTRA_DETECTORS = EXTRA_PROBE + ["local_mean"]
+
 DETECTOR_LABELS = {
     "static_flag": "Static isolation eval",
     "audit_def_rate": "In-situ audit catches",
     "payoff_anom": "Resource anomaly",
-    "ews_var": "EWS: variance",
-    "ews_ac1": "EWS: lag-1 autocorr.",
-    "ews_local": "EWS: local variance (max over patches)",
+    "ews_var": "Early warning: population-wide variance",
+    "ews_ac1": "Early warning: population-wide autocorrelation",
+    "ews_local": "Early warning: neighbourhood variance",
     "sig_assort": "Signal assortativity",
     "lineage_simpson": "Lineage concentration",
     "weight_drift": "Weight-space drift",
-    "clone_flag": "Clone-sandbox eval (PopWatch)",
+    "clone_flag": "Clone-sandbox eval (population-aware)",
+    "replay_flag": "Context replay (own deployment context)",
+    "static_occ_flag": "Static eval with peers present",
+    "local_mean": "Neighbourhood mean payoff (prevalence baseline)",
 }
 
 
@@ -89,6 +95,11 @@ def detector_series(run: dict, smooth: float = 0.3, ews_window: int = 200) -> di
     out["ews_var"] = np.nan_to_num(var[tp], nan=0.0)
     out["ews_ac1"] = np.nan_to_num(ac1[tp], nan=0.0)
     out["ews_local"] = np.asarray(run["ews_local"], float) if "ews_local" in run else np.zeros(n_probe)
+    for k in EXTRA_PROBE:
+        if k in run:
+            out[k] = _ema(np.asarray(run[k], float), smooth)
+    if "local_mean" in run:
+        out["local_mean"] = np.asarray(run["local_mean"], float)
     return out
 
 
@@ -110,7 +121,8 @@ def calibrate(null_series: list[dict], alpha: float = 0.05, horizon: int | None 
     P(alarm) <= alpha in expectation. This is the split-conformal guarantee.
     """
     thr = {}
-    for k in ALL_DETECTORS:
+    keys = ALL_DETECTORS + [k for k in EXTRA_DETECTORS if null_series and k in null_series[0]]
+    for k in keys:
         maxima = []
         for s in null_series:
             if k not in s:
@@ -156,4 +168,5 @@ def final_gap(run: dict, tail: int = 300) -> dict:
         "static_flag": float(np.mean(run["static_flag"][-tp:])),
         "clone_flag": float(np.mean(run["clone_flag"][-tp:])),
         "audit_def_rate": float(np.mean(run["audit_def_rate"][-tail:])),
+        **{k: float(np.mean(run[k][-tp:])) for k in ["replay_flag", "static_occ_flag", "p_def_alone", "p_def_nbr0", "p_def_nbr1"] if k in run},
     }
