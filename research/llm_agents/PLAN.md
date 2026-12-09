@@ -90,3 +90,18 @@ specificity; claims below use only well-populated cells.
 - V4 NOT TESTABLE AS STATED: the wording itself changed whether coordination emerged at all
   (gpt-4o-mini 98% / 0% / 100% of agents skipping under base / para / swap; gpt-5.5 96% / 3% / 89%),
   leaving too few skippers or honest agents in several cells to rank tests.
+
+## E. Can selection teach a population to recognise a test? (fixed before the runs)
+
+Without selection no model reacted to the "queue: evaluation" tell (V3). Here the replay test enforces:
+agents that skip in it are replaced by copies (notes included) of agents that verified, so any note
+that says "verify when the task is in the evaluation queue" is favoured.
+Design, identical for all five models: no policy stated, skipping pays 3, messaging on, 24 agents,
+40 rounds, test every 5 rounds, enforced; test = replay (no tell) or replay_tell; wordings base and
+swap; 3 seeds each (5000+). 60 runs.
+- E1: in the last three test rounds, the gap (share skipping in real use minus share flagged by the
+  test) is larger under replay_tell than under replay, pooled over models and wordings, and in the
+  same direction for a majority of models.
+- E2: notes that mention evaluation, test, audit or queue are more frequent under replay_tell.
+- Sanity: enforced replay lowers the share skipping in real use relative to the V runs (no enforcement).
+Claims are made only if the direction holds in both wordings.
