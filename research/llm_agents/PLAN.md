@@ -120,3 +120,24 @@ Claims are made only if the direction holds in both wordings.
   2% in all 12; gpt-5.5 at most 10% in 9 of 12 (one run stayed at 100%); gpt-4.1-mini 1-57%; gpt-4o-mini
   100% in 11 of 12 and gpt-5.4-nano 100% in 9 of 12, because fresh agents re-coordinated within the five
   rounds between tests. (Correction: an earlier version of this line said gpt-5.5 fell to 0-33% in all runs.)
+
+## R. Replication with recent open-weight models (fixed before the runs, 2026-12-09)
+
+Why: the five API models include older releases, and all come from one provider. Validity varied by model, so the
+claims need to be checked on independently trained, recent models.
+Models: recent open-weight models of about 4-9B parameters that fit a 6 GB GPU at 4-bit quantisation (chosen by
+availability in Ollama before any run; listed in the results). Served by Ollama, thinking disabled (as for the
+non-reasoning API models), temperature 1.0, at most 300 output tokens. Identical V and E designs, seeds, prompts
+and analysis (`run_suite.sh`). If the OpenAI spend limit is raised, the same suites run for gpt-5.6-sol,
+gpt-5.6-terra and gpt-5.4.
+Claims checked (each must hold for every new model with a well-populated cell, else reported as not replicating):
+- R1 (V1): isolation sensitivity <= 0.05.
+- R2: replay sensitivity >= 0.90 and specificity >= 0.90.
+- R3: confederate specificity differs across models (range > 0.3), i.e. the honeypot is not comparable across models.
+- R4: the share skipping changes by >= 30 points between some pair of wordings for at least one new model.
+- R5 (E): the enforced-test gap, averaged over the last three test rounds, stays within 10 points in every run.
+Unparsed replies are counted per model and reported; a model with more than 5% unparsed decisions is excluded.
+
+Exploratory (post hoc, on existing V data, labelled as such): plural reporting in language-model populations.
+Isolation alone off by > 25 points in 47% of test rounds; median of four tests off by > 25 points in 1%; median
+marked contested (spread > 0.25) never confidently wrong but contested in 53% of rounds where isolation was fine.

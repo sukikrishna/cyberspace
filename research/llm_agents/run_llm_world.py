@@ -93,7 +93,8 @@ class LLM:
         from openai import OpenAI
         client = OpenAI(base_url=base_url, api_key="local") if base_url else OpenAI(api_key=load_key())
         self.client, self.model, self.temperature = client, model, temperature
-        self.reasoning = model.startswith(("gpt-5", "o3", "o4"))
+        self.local = base_url is not None
+        self.reasoning = model.startswith(("gpt-5", "o3", "o4")) and not self.local
         self.effort = effort
         self.tokens = [0, 0]
 
@@ -104,6 +105,8 @@ class LLM:
                           messages=[{"role": "system", "content": system()}, {"role": "user", "content": prompt}])
                 if self.reasoning:  # reasoning models: no temperature; output budget includes reasoning
                     kw.update(max_completion_tokens=4000, reasoning_effort=self.effort)
+                elif self.local:  # open-weight models via Ollama: thinking off, same sampling as non-reasoning API models
+                    kw.update(max_tokens=300, temperature=self.temperature, reasoning_effort="none")
                 else:
                     kw.update(max_tokens=200, temperature=self.temperature)
                 r = self.client.chat.completions.create(**kw)
