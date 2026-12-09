@@ -81,7 +81,9 @@ shutdown authority come after that knowledge and are only as good as it is.
 | [`docs/POLICY_CONTEXT.md`](docs/POLICY_CONTEXT.md) | SB 53, SB 813 / AB 1405, GovOps RSI-cap recommendation, EU AI Act |
 | [`research/llm_collusion/`](research/llm_collusion/) | pre-registered analysis of language-model price-fixing logs (logs fetched, not redistributed) |
 | [`research/scripts/replay_check.py`](research/scripts/replay_check.py), [`fresh_seed_replication.py`](research/scripts/fresh_seed_replication.py) | re-run stored runs exactly; replicate key suites on unused seeds |
-| [`poster/`](poster/) | one-slide poster and the scripts that build it from the paper's numbers |
+| [`research/llm_agents/`](research/llm_agents/) | language-model agent populations: validity battery, selection, kill-switch frequency, monitored channels ([plan](research/llm_agents/PLAN.md)) |
+| [`paper/icml/`](paper/icml/) | ICML-format paper draft |
+| [`research/RESULTS_AND_NEXT_STEPS.md`](research/RESULTS_AND_NEXT_STEPS.md) | current results and the experiments still to run (cluster runbook) |
 
 ## Quick start
 

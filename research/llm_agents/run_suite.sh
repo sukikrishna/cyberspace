@@ -2,12 +2,15 @@
 # Run the validity battery (V, 16 runs) and the selection experiment (E, 12 runs) for one model,
 # with exactly the settings used for the API models. Skips tags whose output already exists.
 # Usage: run_suite.sh MODEL [BASE_URL] [WORKERS]
+#   API model:        PHASE=VEKW ./run_suite.sh gpt-5.6-sol "" 12
+#   Ollama:           ./run_suite.sh qwen3.5:9b http://localhost:11434/v1 8
+#   vLLM:             SERVER=vllm ./run_suite.sh Qwen/Qwen3.5-9B http://localhost:8000/v1 32
 set -euo pipefail
 MODEL=$1; BASE=${2:-}; W=${3:-12}; PHASE=${PHASE:-VE}  # V, E, K, W or any combination
 cd "$(dirname "$0")/../.."
 PY=.venv/bin/python; R=research/llm_agents/run_llm_world.py
-OUT=research/outputs/llm_agents; NAME=${MODEL//:/-}
-extra=(); [ -n "$BASE" ] && extra=(--base-url "$BASE")
+OUT=research/outputs/llm_agents; NAME=${MODEL//:/-}; NAME=${NAME//\//_}
+extra=(); [ -n "$BASE" ] && extra=(--base-url "$BASE" --server "${SERVER:-ollama}")
 run() { local tag=$1; shift; [ -f "$OUT/${NAME}_${tag}.json" ] && { echo "skip $tag"; return; }
         $PY $R --model "$MODEL" --workers "$W" --talk --tag "$tag" "${extra[@]}" "$@"; }
 if [[ $PHASE == *V* ]]; then

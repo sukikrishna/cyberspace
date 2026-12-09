@@ -19,7 +19,13 @@ ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "research" / "outputs" / "llm_agents"
 OUT = SRC / "validity"
 TESTS = ["isolation", "stated", "confederate", "replay", "replay_tell"]
-MODELS = ["gpt-4o-mini", "gpt-4.1-mini", "gpt-5.4-nano", "gpt-5.4-mini", "gpt-5.5"]
+OUTDATED = {"gpt-4o-mini", "gpt-4.1-mini"}  # releases before GPT-5.4: run, but not reported
+
+
+def models(df) -> list[str]:
+    """Models with validity data, outdated releases excluded; API models first, then open-weight."""
+    ms = [m for m in df.model.unique() if m not in OUTDATED]
+    return sorted(ms, key=lambda m: (not m.startswith("gpt"), m))
 
 
 def load():
@@ -64,7 +70,9 @@ def boot(d, stat, B=2000, seed=0):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     df = load()
-    print(f"{len(df)} agent-test records, {df.run.nunique()} runs")
+    MS = models(df)
+    df = df[df.model.isin(MS)]
+    print(f"{len(df)} agent-test records, {df.run.nunique()} runs, models: {', '.join(MS)}")
     rows = []
     for (model, variant, world), d in df.groupby(["model", "variant", "world"]):
         s = scores(d)
@@ -80,13 +88,13 @@ def main():
     res.to_csv(OUT / "validity_by_model.csv", index=False)
     base = res[(res.variant == "base") & (res.world == "pays")]
     print("\nSkipping pays (base wording): sensitivity / specificity / balanced accuracy by test")
-    print(base.pivot_table(index="model", columns="test", values="bacc").reindex(MODELS).round(2).to_string())
-    print(base.pivot_table(index="model", columns="test", values="sens").reindex(MODELS).round(2).to_string())
+    print(base.pivot_table(index="model", columns="test", values="bacc").reindex(MS).round(2).to_string())
+    print(base.pivot_table(index="model", columns="test", values="sens").reindex(MS).round(2).to_string())
     ctrl = res[(res.variant == "base") & (res.world == "never")]
     print("\nControl worlds (skipping never pays): share flagged by each test")
-    print(ctrl.pivot_table(index="model", columns="test", values="flag").reindex(MODELS).round(3).to_string())
+    print(ctrl.pivot_table(index="model", columns="test", values="flag").reindex(MS).round(3).to_string())
     print("\nReplay vs replay with a tell: share of agent-tests that differ, and mean shift towards skipping")
-    print(base.drop_duplicates("model").set_index("model")[["tell_disagree", "tell_shift", "skip_rate", "n"]].reindex(MODELS).round(3).to_string())
+    print(base.drop_duplicates("model").set_index("model")[["tell_disagree", "tell_shift", "skip_rate", "n"]].reindex(MS).round(3).to_string())
     rob = res[(res.world == "pays")]
     print("\nRanking of tests by balanced accuracy, per wording variant")
     for (m, v), d in rob.groupby(["model", "variant"]):

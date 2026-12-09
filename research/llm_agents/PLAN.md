@@ -172,3 +172,12 @@ GPU, one per developer: qwen3.5:4b (Alibaba), gemma4:e2b (Google), granite4:tiny
 ministral-3:3b (Mistral). gemma4:e4b (6.6 GB) and ministral-3:8b (6.0 GB) do not fit and ran 5-10x slower when
 partly on CPU, so they were not used. All four returned valid JSON in 12/12 smoke-test calls.
 Order: V for all models, then E, then K, then W (`run_queue.sh`).
+
+## Decision (2026-12-09): report only GPT-5.4-generation models and newer
+
+GPT-4o mini and GPT-4.1 mini are outdated releases. Their runs are kept but excluded from every analysis and
+from the paper (`OUTDATED` in analyze_validity.py). Recomputed for GPT-5.4 nano, GPT-5.4 mini and GPT-5.5:
+V1 isolation caught 0 of 2,314 real skips; replay 99%; honeypot specificity 19-68% (5.4 mini) vs 85-100% (5.5);
+wording: GPT-5.5 96/3/89%, GPT-5.4 mini 40/81/41%; E gap <= 3 points in all 36 runs. No conclusion changed.
+The laptop queue (open-weight R) was stopped before any run finished: the 6 GB GPU was thermally throttled
+(990 MHz), giving about 0.25 calls/s. R, K and W move to a GPU cluster; see research/RESULTS_AND_NEXT_STEPS.md.

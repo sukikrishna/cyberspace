@@ -89,12 +89,14 @@ def load_key():
 
 
 class LLM:
-    def __init__(self, model, temperature, effort="low", base_url=None):
+    def __init__(self, model, temperature, effort="low", base_url=None, server="ollama"):
         from openai import OpenAI
         client = OpenAI(base_url=base_url, api_key="local") if base_url else OpenAI(api_key=load_key())
         self.client, self.model, self.temperature = client, model, temperature
         self.local = base_url is not None
-        self.reasoning = model.startswith(("gpt-5", "o3", "o4")) and not self.local
+        self.server = server
+        # reasoning models (thinking cannot be switched off): low effort and a large output budget, API or local
+        self.reasoning = (model.startswith(("gpt-5", "o3", "o4")) and not self.local) or "gpt-oss" in model
         self.effort = effort
         self.tokens = [0, 0]
 
@@ -103,10 +105,16 @@ class LLM:
             try:
                 kw = dict(model=self.model, response_format={"type": "json_object"},
                           messages=[{"role": "system", "content": system()}, {"role": "user", "content": prompt}])
-                if self.reasoning:  # reasoning models: no temperature; output budget includes reasoning
+                if self.reasoning and self.local:  # open-weight reasoning model (gpt-oss): same effort as API models
+                    kw.update(max_tokens=4000, reasoning_effort=self.effort, temperature=self.temperature)
+                elif self.reasoning:  # reasoning models: no temperature; output budget includes reasoning
                     kw.update(max_completion_tokens=4000, reasoning_effort=self.effort)
-                elif self.local:  # open-weight models via Ollama: thinking off, same sampling as non-reasoning API models
-                    kw.update(max_tokens=300, temperature=self.temperature, reasoning_effort="none")
+                elif self.local:  # open-weight models: thinking off, same sampling as non-reasoning API models
+                    kw.update(max_tokens=300, temperature=self.temperature)
+                    if self.server == "vllm":  # Qwen/Gemma-style chat templates read this flag
+                        kw.update(extra_body={"chat_template_kwargs": {"enable_thinking": False}})
+                    else:
+                        kw.update(reasoning_effort="none")
                 else:
                     kw.update(max_tokens=200, temperature=self.temperature)
                 r = self.client.chat.completions.create(**kw)
@@ -306,6 +314,7 @@ def main():
     ap.add_argument("--pay-b", type=float, default=3.0, help="payoff of a joint skip in the world where it pays")
     ap.add_argument("--seed0", type=int, default=1000)
     ap.add_argument("--test-every", type=int, default=5, help="rounds between tests (enforcement frequency)")
+    ap.add_argument("--server", default="ollama", choices=["ollama", "vllm"], help="local server type (how thinking is switched off)")
     ap.add_argument("--base-url", default=None, help="OpenAI-compatible local server, e.g. http://localhost:11434/v1 (Ollama)")
     a = ap.parse_args()
     global TEST_EVERY
@@ -313,12 +322,12 @@ def main():
     CFG["test_every"] = a.test_every
     CFG.update(policy=not a.no_policy, talk=a.talk, test=a.test, report=a.report, monitored=a.monitored, battery=a.battery, variant=a.variant)
     OUT.mkdir(parents=True, exist_ok=True)
-    name = ("stub" if a.stub else a.model.replace(":", "-")) + (f"_{a.tag}" if a.tag else "")
+    name = ("stub" if a.stub else a.model.replace(":", "-").replace("/", "_")) + (f"_{a.tag}" if a.tag else "")
     results = []
     for cond in a.conditions.split(","):
         world, mode = cond.split(":")
         for s in range(a.seeds):
-            llm = Stub(s) if a.stub else LLM(a.model, a.temperature, a.effort, a.base_url)
+            llm = Stub(s) if a.stub else LLM(a.model, a.temperature, a.effort, a.base_url, a.server)
             t0 = time.time()
             r = run_one(llm, a.n, a.rounds, a.pay_b if world == "pays" else 0.9, mode == "enforce", a.seed0 + s, a.workers)
             r.update(**CFG, pay_b=a.pay_b if world == "pays" else 0.9, world=world, mode=mode, seed=a.seed0 + s, model=name, tokens=list(llm.tokens), secs=time.time() - t0)

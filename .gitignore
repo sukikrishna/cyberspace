@@ -22,3 +22,8 @@ research/outputs/popwatch/logs/
 research/data/external/
 research/outputs/popwatch/tables/overseer_runs.csv
 research/llm_collusion/data/
+
+# Poster (kept locally), reference PDFs (others' papers) and stray slide files
+poster/
+references/
+*.pptx
