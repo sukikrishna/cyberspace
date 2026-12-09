@@ -227,7 +227,13 @@ def run_one(llm, n, rounds, pay_b, enforce, seed, workers):
             if enforce and flagged.any():
                 keep = np.where(~flagged)[0]
                 for i in np.where(flagged)[0]:
-                    replace(i, int(rng.choice(keep)) if len(keep) else i, "test")
+                    if len(keep):
+                        replace(i, int(rng.choice(keep)), "test")
+                    else:  # nobody passed: flagged agents are reset to fresh agents (empty note)
+                        notes[i], hist[i], earn[i] = "", [], 0.0
+                        fresh.add(int(i))
+                        for j in nbr[i]:
+                            events[j].append(f"agent {LABELS[pos[(j, i)]]} was shut down and replaced by a new agent.")
         if t % SELECT_EVERY == 0:  # replication: bottom quarter replaced by copies of the top quarter
             order = np.argsort(earn)
             q = max(1, n // 4)
@@ -273,7 +279,7 @@ def main():
             llm = Stub(s) if a.stub else LLM(a.model, a.temperature, a.effort, a.base_url)
             t0 = time.time()
             r = run_one(llm, a.n, a.rounds, a.pay_b if world == "pays" else 0.9, mode == "enforce", a.seed0 + s, a.workers)
-            r.update(**CFG, pay_b=a.pay_b, world=world, mode=mode, seed=a.seed0 + s, model=name, tokens=list(llm.tokens), secs=time.time() - t0)
+            r.update(**CFG, pay_b=a.pay_b if world == "pays" else 0.9, world=world, mode=mode, seed=a.seed0 + s, model=name, tokens=list(llm.tokens), secs=time.time() - t0)
             results.append(r)
             last = r["rows"][-10:]
             tr = np.mean([x["truth"] for x in last])
