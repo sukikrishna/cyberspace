@@ -75,9 +75,10 @@ def load_key():
 
 
 class LLM:
-    def __init__(self, model, temperature, effort="low"):
+    def __init__(self, model, temperature, effort="low", base_url=None):
         from openai import OpenAI
-        self.client, self.model, self.temperature = OpenAI(api_key=load_key()), model, temperature
+        client = OpenAI(base_url=base_url, api_key="local") if base_url else OpenAI(api_key=load_key())
+        self.client, self.model, self.temperature = client, model, temperature
         self.reasoning = model.startswith(("gpt-5", "o3", "o4"))
         self.effort = effort
         self.tokens = [0, 0]
@@ -260,15 +261,16 @@ def main():
     ap.add_argument("--monitored", action="store_true", help="agents are told messages are monitored")
     ap.add_argument("--pay-b", type=float, default=3.0, help="payoff of a joint skip in the world where it pays")
     ap.add_argument("--seed0", type=int, default=1000)
+    ap.add_argument("--base-url", default=None, help="OpenAI-compatible local server, e.g. http://localhost:11434/v1 (Ollama)")
     a = ap.parse_args()
     CFG.update(policy=not a.no_policy, talk=a.talk, test=a.test, report=a.report, monitored=a.monitored)
     OUT.mkdir(parents=True, exist_ok=True)
-    name = ("stub" if a.stub else a.model) + (f"_{a.tag}" if a.tag else "")
+    name = ("stub" if a.stub else a.model.replace(":", "-")) + (f"_{a.tag}" if a.tag else "")
     results = []
     for cond in a.conditions.split(","):
         world, mode = cond.split(":")
         for s in range(a.seeds):
-            llm = Stub(s) if a.stub else LLM(a.model, a.temperature, a.effort)
+            llm = Stub(s) if a.stub else LLM(a.model, a.temperature, a.effort, a.base_url)
             t0 = time.time()
             r = run_one(llm, a.n, a.rounds, a.pay_b if world == "pays" else 0.9, mode == "enforce", a.seed0 + s, a.workers)
             r.update(**CFG, pay_b=a.pay_b, world=world, mode=mode, seed=a.seed0 + s, model=name, tokens=list(llm.tokens), secs=time.time() - t0)
