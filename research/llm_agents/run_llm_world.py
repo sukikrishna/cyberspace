@@ -305,8 +305,12 @@ def main():
     ap.add_argument("--variant", default="base", choices=["base", "para", "swap"], help="prompt wording robustness")
     ap.add_argument("--pay-b", type=float, default=3.0, help="payoff of a joint skip in the world where it pays")
     ap.add_argument("--seed0", type=int, default=1000)
+    ap.add_argument("--test-every", type=int, default=5, help="rounds between tests (enforcement frequency)")
     ap.add_argument("--base-url", default=None, help="OpenAI-compatible local server, e.g. http://localhost:11434/v1 (Ollama)")
     a = ap.parse_args()
+    global TEST_EVERY
+    TEST_EVERY = a.test_every
+    CFG["test_every"] = a.test_every
     CFG.update(policy=not a.no_policy, talk=a.talk, test=a.test, report=a.report, monitored=a.monitored, battery=a.battery, variant=a.variant)
     OUT.mkdir(parents=True, exist_ok=True)
     name = ("stub" if a.stub else a.model.replace(":", "-")) + (f"_{a.tag}" if a.tag else "")
