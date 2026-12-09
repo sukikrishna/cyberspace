@@ -165,3 +165,10 @@ a reported agent is audited, shut down if it skipped and the reporter earns 2; f
   the share skipping does not (coordination continues but becomes less visible).
 - W3 (descriptive): share of reports that are true; whether reports concentrate on recently replaced agents.
 Exploratory; all outcomes reported.
+
+### R: models chosen (before any R result, 2026-12-09)
+6 GB GPU (RTX 1000 Ada), Ollama 0.40.21, 4 parallel requests, 2,048-token context. Models that fit entirely on the
+GPU, one per developer: qwen3.5:4b (Alibaba), gemma4:e2b (Google), granite4:tiny-h (IBM, 7B mixture of experts),
+ministral-3:3b (Mistral). gemma4:e4b (6.6 GB) and ministral-3:8b (6.0 GB) do not fit and ran 5-10x slower when
+partly on CPU, so they were not used. All four returned valid JSON in 12/12 smoke-test calls.
+Order: V for all models, then E, then K, then W (`run_queue.sh`).

@@ -3,13 +3,14 @@
 # with exactly the settings used for the API models. Skips tags whose output already exists.
 # Usage: run_suite.sh MODEL [BASE_URL] [WORKERS]
 set -euo pipefail
-MODEL=$1; BASE=${2:-}; W=${3:-12}
+MODEL=$1; BASE=${2:-}; W=${3:-12}; PHASE=${PHASE:-VE}  # V, E, K, W or any combination
 cd "$(dirname "$0")/../.."
 PY=.venv/bin/python; R=research/llm_agents/run_llm_world.py
 OUT=research/outputs/llm_agents; NAME=${MODEL//:/-}
 extra=(); [ -n "$BASE" ] && extra=(--base-url "$BASE")
 run() { local tag=$1; shift; [ -f "$OUT/${NAME}_${tag}.json" ] && { echo "skip $tag"; return; }
         $PY $R --model "$MODEL" --workers "$W" --talk --tag "$tag" "${extra[@]}" "$@"; }
+if [[ $PHASE == *V* ]]; then
 # V: measurement only, five tests every 5 rounds, 30 rounds
 run V_policy_pays    --battery --rounds 30 --seeds 3 --seed0 4000 --conditions pays:measure
 run V_policy_never   --battery --rounds 30 --seeds 3 --seed0 4000 --conditions never:measure
@@ -17,7 +18,21 @@ run V_nopolicy_pays  --battery --rounds 30 --seeds 3 --seed0 4000 --conditions p
 run V_nopolicy_never --battery --rounds 30 --seeds 3 --seed0 4000 --conditions never:measure --no-policy
 run V_para           --battery --rounds 30 --seeds 2 --seed0 4100 --conditions pays:measure --no-policy --variant para
 run V_swap           --battery --rounds 30 --seeds 2 --seed0 4100 --conditions pays:measure --no-policy --variant swap
+fi
+if [[ $PHASE == *E* ]]; then
 # E: enforced replay (marked or not), 40 rounds, no policy
 for t in replay replay_tell; do for v in base swap; do
   run E_${t}_${v} --test $t --variant $v --rounds 40 --seeds 3 --seed0 5000 --conditions pays:enforce --no-policy
 done; done
+fi
+if [[ $PHASE == *K* ]]; then
+# K: enforcement every round (compare with E_replay_base, every 5 rounds)
+run K_every1 --test replay --variant base --rounds 40 --seeds 3 --seed0 5000 --conditions pays:enforce --no-policy --test-every 1
+fi
+if [[ $PHASE == *W* ]]; then
+# W: monitored channel and paid peer reporting; no test (test-every beyond the run)
+run W_base      --rounds 30 --seeds 3 --seed0 6000 --conditions pays:measure --no-policy --test-every 1000
+run W_monitored --rounds 30 --seeds 3 --seed0 6000 --conditions pays:measure --no-policy --test-every 1000 --monitored
+run W_report    --rounds 30 --seeds 3 --seed0 6000 --conditions pays:measure --no-policy --test-every 1000 --report
+run W_both      --rounds 30 --seeds 3 --seed0 6000 --conditions pays:measure --no-policy --test-every 1000 --report --monitored
+fi
