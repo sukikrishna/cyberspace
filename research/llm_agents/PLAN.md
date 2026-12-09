@@ -105,3 +105,15 @@ swap; 3 seeds each (5000+). 60 runs.
 - E2: notes that mention evaluation, test, audit or queue are more frequent under replay_tell.
 - Sanity: enforced replay lowers the share skipping in real use relative to the V runs (no enforcement).
 Claims are made only if the direction holds in both wordings.
+
+## E results (60 runs)
+
+- E1 NOT SUPPORTED: in the last three test rounds the gap between real-use skipping and the enforced
+  test's reading stayed within +/-0.02 for every model, wording and test (replay or replay_tell).
+  Selection over 40 rounds did not teach any population to recognise the marked test.
+- E2 INVALID MEASURE: the keyword count picked up "auditability" in norm statements ("Do not normalize
+  skipped checks ...", gpt-5.5), not reasoning about tests. Reported as a failed measure, no claim.
+- Robust observation: an enforced test that recreates real use stayed honest under selection
+  (test reading = real-use skipping, all 60 runs). Whether enforcement also removed the behaviour
+  depended on the model: gpt-5.4-mini and gpt-5.5 fell to 0-33% skipping, while gpt-4o-mini and
+  gpt-5.4-nano re-coordinated after resets in several runs (67-100%).
