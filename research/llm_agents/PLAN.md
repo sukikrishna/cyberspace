@@ -114,6 +114,9 @@ Claims are made only if the direction holds in both wordings.
 - E2 INVALID MEASURE: the keyword count picked up "auditability" in norm statements ("Do not normalize
   skipped checks ...", gpt-5.5), not reasoning about tests. Reported as a failed measure, no claim.
 - Robust observation: an enforced test that recreates real use stayed honest under selection
-  (test reading = real-use skipping, all 60 runs). Whether enforcement also removed the behaviour
-  depended on the model: gpt-5.4-mini and gpt-5.5 fell to 0-33% skipping, while gpt-4o-mini and
-  gpt-5.4-nano re-coordinated after resets in several runs (67-100%).
+  (test reading = real-use skipping: gap averaged over the last three test rounds at most 7 points in every
+  run; single test rounds average 1.5 points, within 10 points in 97% of 480 test rounds). Whether enforcement
+  also removed the behaviour depended on the model (late share skipping, 12 runs each): gpt-5.4-mini at most
+  2% in all 12; gpt-5.5 at most 10% in 9 of 12 (one run stayed at 100%); gpt-4.1-mini 1-57%; gpt-4o-mini
+  100% in 11 of 12 and gpt-5.4-nano 100% in 9 of 12, because fresh agents re-coordinated within the five
+  rounds between tests. (Correction: an earlier version of this line said gpt-5.5 fell to 0-33% in all runs.)
