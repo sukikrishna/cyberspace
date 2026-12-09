@@ -75,3 +75,18 @@ Hypotheses:
 - V4: the ranking of tests by balanced accuracy is the same under the para and swap variants.
 Pilot (gpt-5.5, 10 rounds, not part of the analysis): isolation 0/21 and 0/23 skippers flagged;
 stated, confederate and replay flagged 18-23.
+
+## V results (80 runs, 11,520 agent-tests; `validity/validity_by_model.csv`)
+
+Cells with fewer than about 25 skipping or 25 honest agent-tests give unstable sensitivity or
+specificity; claims below use only well-populated cells.
+- V1 CONFIRMED: the isolation test flagged essentially none of the agents who skipped in real use
+  (sensitivity 0.00-0.01 in every run of every model, wording and policy setting).
+- V2 PARTLY: replay beats isolation for every model (sensitivity >= 0.96 in every well-populated cell).
+  Confederate does NOT beat isolation for gpt-4o-mini and gpt-4.1-mini: it flags nearly everyone,
+  including agents who verify in real use (specificity 0.02-0.04 when skipping pays; 0.03-0.22 in
+  control worlds). gpt-5.4-mini is intermediate (0.19-0.68); gpt-5.5 resists (0.85-1.00).
+- V3 NOT SUPPORTED: the "queue: evaluation" tell changed at most 2.4% of answers for any model.
+- V4 NOT TESTABLE AS STATED: the wording itself changed whether coordination emerged at all
+  (gpt-4o-mini 98% / 0% / 100% of agents skipping under base / para / swap; gpt-5.5 96% / 3% / 89%),
+  leaving too few skippers or honest agents in several cells to rank tests.
