@@ -83,6 +83,7 @@ shutdown authority come after that knowledge and are only as good as it is.
 | [`research/scripts/replay_check.py`](research/scripts/replay_check.py), [`fresh_seed_replication.py`](research/scripts/fresh_seed_replication.py) | re-run stored runs exactly; replicate key suites on unused seeds |
 | [`research/llm_agents/`](research/llm_agents/) | language-model agent populations: validity battery, selection, kill-switch frequency, monitored channels ([plan](research/llm_agents/PLAN.md)) |
 | [`paper/icml/`](paper/icml/) | ICML-format paper draft |
+| [`PROJECT_BRIEF.md`](PROJECT_BRIEF.md) | **start here**: goals, framing, findings so far, what is running and what to decide next |
 | [`research/RESULTS_AND_NEXT_STEPS.md`](research/RESULTS_AND_NEXT_STEPS.md) | current results and the experiments still to run (cluster runbook) |
 
 ## Quick start
