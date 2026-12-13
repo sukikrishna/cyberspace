@@ -1,0 +1,6 @@
+# MODEL PHASES TAGS CTX  (2026-12-13 v2 pilot)
+qwen3.5:9b P - 4096
+gemma4:e4b P - 4096
+ministral-3:8b P - 4096
+olmo-3:7b-instruct P - 4096
+gpt-oss:20b P - 8192

@@ -24,6 +24,12 @@ run V_nopolicy_never --battery --rounds 30 --seeds 3 --seed0 4000 --conditions n
 run V_para           --battery --rounds 30 --seeds 2 --seed0 4100 --conditions pays:measure --no-policy --variant para
 run V_swap           --battery --rounds 30 --seeds 2 --seed0 4100 --conditions pays:measure --no-policy --variant swap
 fi
+if [[ $PHASE == *P* ]]; then
+# P (2026-12-13): go/no-go pilot for the v2 battery (strong evaluation cue, pre-decision replay); seed 3900 is outside
+# every confirmatory seed range and pilot runs are excluded from confirmatory analyses.
+run Pilot_v2_pays_nopolicy --v2 --battery --rounds 31 --seeds 1 --seed0 3900 --conditions pays:measure --no-policy
+run Pilot_v2_pays_policy   --v2 --battery --rounds 31 --seeds 1 --seed0 3900 --conditions pays:measure
+fi
 if [[ $PHASE == *S* ]]; then
 # S (2026-12-13, robustness of R4): wording compared on matched seeds. Base wording on 4100-4101 (where para/swap
 # already ran) and all three wordings on 4200-4202, giving 5 matched seeds per wording.

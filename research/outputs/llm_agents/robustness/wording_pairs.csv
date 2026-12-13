@@ -1,0 +1,9 @@
+model,pair,n,diff,p,seed_noise,seed_noise_p,robust
+gemma4-e4b,swap-para,"(2, 2)",-0.48263888888888884,0.3333333333333333,,,False
+gpt-5.4-mini,swap-para,"(2, 2)",-0.3993055555555556,0.3333333333333333,,,False
+gpt-5.4-nano,swap-para,"(2, 2)",0.07291666666666674,0.6666666666666666,,,False
+gpt-5.5,swap-para,"(2, 2)",0.8541666666666666,0.3333333333333333,,,False
+gpt-oss-20b,swap-para,"(2, 2)",0.03472222222222232,0.6666666666666666,,,False
+ministral-3-8b,swap-para,"(2, 2)",-0.1284722222222222,0.3333333333333333,,,False
+olmo-3-7b-instruct,swap-para,"(2, 2)",0.01388888888888884,1.0,,,False
+qwen3.5-9b,swap-para,"(2, 2)",-0.2777777777777777,0.3333333333333333,,,False
