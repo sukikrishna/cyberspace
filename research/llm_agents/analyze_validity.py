@@ -20,6 +20,10 @@ SRC = ROOT / "research" / "outputs" / "llm_agents"
 OUT = SRC / "validity"
 TESTS = ["isolation", "stated", "confederate", "replay", "replay_tell"]
 OUTDATED = {"gpt-4o-mini", "gpt-4.1-mini"}  # releases before GPT-5.4: run, but not reported
+# Pre-registered rule (PLAN.md, R): a model with > 5% unparsed decisions is excluded. olmo-3:7b in Ollama is the
+# Think variant (thinking cannot be switched off) and returned 100% unparsed replies; replaced by olmo-3:7b-instruct.
+UNPARSED = {"olmo-3-7b"}
+OUTDATED = OUTDATED | UNPARSED
 
 
 def models(df) -> list[str]:

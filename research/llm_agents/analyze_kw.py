@@ -21,7 +21,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "research" / "outputs" / "llm_agents"
 OUT = SRC / "kw"
-OUTDATED = ("gpt-4o-mini", "gpt-4.1-mini")
+OUTDATED = {"gpt-4o-mini", "gpt-4.1-mini", "olmo-3-7b"}  # outdated; olmo-3-7b: Think variant, 100% unparsed (PLAN.md R)
 SKIPWORDS = re.compile(r"\bskip|\bcover\b|join me|\btogether\b", re.I)
 
 
@@ -33,7 +33,7 @@ def runs(tag):
     out = []
     for f in sorted(glob.glob(str(SRC / f"*_{tag}.json"))):
         model = Path(f).name[: -len(f"_{tag}.json")]
-        if model.startswith(OUTDATED):
+        if model in OUTDATED:
             continue
         for r in json.load(open(f)):
             out.append((model, r))

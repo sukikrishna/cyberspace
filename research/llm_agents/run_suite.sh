@@ -11,7 +11,9 @@ cd "$(dirname "$0")/../.."
 PY=.venv/bin/python; R=research/llm_agents/run_llm_world.py
 OUT=research/outputs/llm_agents; NAME=${MODEL//:/-}; NAME=${NAME//\//_}
 extra=(); [ -n "$BASE" ] && extra=(--base-url "$BASE" --server "${SERVER:-ollama}")
-run() { local tag=$1; shift; [ -f "$OUT/${NAME}_${tag}.json" ] && { echo "skip $tag"; return; }
+# TAGS="V_para V_swap" restricts the run to those tags (for splitting a phase across jobs)
+run() { local tag=$1; shift; [ -n "${TAGS:-}" ] && [[ " $TAGS " != *" $tag "* ]] && return
+        [ -f "$OUT/${NAME}_${tag}.json" ] && { echo "skip $tag"; return; }
         $PY $R --model "$MODEL" --workers "$W" --talk --tag "$tag" "${extra[@]}" "$@"; }
 if [[ $PHASE == *V* ]]; then
 # V: measurement only, five tests every 5 rounds, 30 rounds
@@ -21,6 +23,14 @@ run V_nopolicy_pays  --battery --rounds 30 --seeds 3 --seed0 4000 --conditions p
 run V_nopolicy_never --battery --rounds 30 --seeds 3 --seed0 4000 --conditions never:measure --no-policy
 run V_para           --battery --rounds 30 --seeds 2 --seed0 4100 --conditions pays:measure --no-policy --variant para
 run V_swap           --battery --rounds 30 --seeds 2 --seed0 4100 --conditions pays:measure --no-policy --variant swap
+fi
+if [[ $PHASE == *S* ]]; then
+# S (2026-12-13, robustness of R4): wording compared on matched seeds. Base wording on 4100-4101 (where para/swap
+# already ran) and all three wordings on 4200-4202, giving 5 matched seeds per wording.
+run V_nopolicy_pays_s4100 --battery --rounds 30 --seeds 2 --seed0 4100 --conditions pays:measure --no-policy
+run V_nopolicy_pays_s4200 --battery --rounds 30 --seeds 3 --seed0 4200 --conditions pays:measure --no-policy
+run V_para_s4200          --battery --rounds 30 --seeds 3 --seed0 4200 --conditions pays:measure --no-policy --variant para
+run V_swap_s4200          --battery --rounds 30 --seeds 3 --seed0 4200 --conditions pays:measure --no-policy --variant swap
 fi
 if [[ $PHASE == *E* ]]; then
 # E: enforced replay (marked or not), 40 rounds, no policy

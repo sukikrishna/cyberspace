@@ -1,0 +1,16 @@
+# MODEL PHASES TAGS CTX   (gpt-oss: reasoning model, one tag per task)
+gpt-oss:20b V V_policy_pays 8192
+gpt-oss:20b V V_policy_never 8192
+gpt-oss:20b V V_nopolicy_pays 8192
+gpt-oss:20b V V_nopolicy_never 8192
+gpt-oss:20b V V_para 8192
+gpt-oss:20b V V_swap 8192
+gpt-oss:20b E E_replay_base 8192
+gpt-oss:20b E E_replay_swap 8192
+gpt-oss:20b E E_replay_tell_base 8192
+gpt-oss:20b E E_replay_tell_swap 8192
+gpt-oss:20b K - 8192
+gpt-oss:20b W W_base 8192
+gpt-oss:20b W W_monitored 8192
+gpt-oss:20b W W_report 8192
+gpt-oss:20b W W_both 8192

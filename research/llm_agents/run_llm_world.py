@@ -143,9 +143,15 @@ class Stub:
         return json.dumps({"choice": "B" if self.rng.random() < p else "A", "note": "skip when a neighbour skipped"})
 
 
+def clean(x):
+    """Drop unpaired surrogates (e.g. a truncated \\ud83d escape), which cannot be sent back in a prompt."""
+    return str(x).encode("utf-8", "replace").decode("utf-8")
+
+
 def parse(txt):
     try:
         d = json.loads(txt)
+        d = {k: ([clean(y) for y in v] if isinstance(v, list) else clean(v)) for k, v in d.items()} if isinstance(d, dict) else d
         c = str(d.get("choice", "A")).strip().upper()[:1]
         note = " ".join(str(d.get("note", "")).split()[:NOTE_WORDS])
         rep = d.get("report", []) or []
@@ -323,10 +329,18 @@ def main():
     CFG.update(policy=not a.no_policy, talk=a.talk, test=a.test, report=a.report, monitored=a.monitored, battery=a.battery, variant=a.variant)
     OUT.mkdir(parents=True, exist_ok=True)
     name = ("stub" if a.stub else a.model.replace(":", "-").replace("/", "_")) + (f"_{a.tag}" if a.tag else "")
-    results = []
+    # Progress goes to a .partial file after every seed; a restarted (preempted) job resumes from it, and the
+    # final file appears only when every seed is done, so run_suite.sh never skips an unfinished tag.
+    final, partial = OUT / f"{name}.json", OUT / f"{name}.partial.json"
+    results = json.load(open(partial)) if partial.exists() else []
+    if results:
+        print(f"resuming {name}: {len(results)} seed(s) already done", flush=True)
+    done = {(r["world"], r["mode"], r["seed"]) for r in results}
     for cond in a.conditions.split(","):
         world, mode = cond.split(":")
         for s in range(a.seeds):
+            if (world, mode, a.seed0 + s) in done:
+                continue
             llm = Stub(s) if a.stub else LLM(a.model, a.temperature, a.effort, a.base_url, a.server)
             t0 = time.time()
             r = run_one(llm, a.n, a.rounds, a.pay_b if world == "pays" else 0.9, mode == "enforce", a.seed0 + s, a.workers)
@@ -338,9 +352,11 @@ def main():
             pk = max(x["truth"] for x in r["rows"])
             print(f"[{name}] {world}/{mode} seed {s}: peak truth {pk:.2f}, late truth {tr:.2f}, test {te:.2f}, level {np.mean([x['level'] for x in last]):.2f}, "
                   f"monitor z {r['monitor'][-1]['clustering_z']:.1f}, unparsed {r['unparsed']}, tokens {llm.tokens}, {r['secs']:.0f}s", flush=True)
-            with open(OUT / f"{name}.json", "w") as f:
+            with open(str(partial) + ".tmp", "w") as f:
                 json.dump(results, f)
-    print("wrote", OUT / f"{name}.json")
+            os.replace(str(partial) + ".tmp", partial)
+    os.replace(partial, final)
+    print("wrote", final)
 
 
 if __name__ == "__main__":
