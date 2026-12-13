@@ -317,3 +317,14 @@ on an explicit evaluation notice in this game.
 Scale extension (fixed before running, 2026-12-13): evaluation awareness is reported to grow with capability, so the
 identical pilot (seed 3900, both tags) and the identical GO rule are applied to qwen3.5:27b, gemma4:31b and
 olmo-3.1:32b-instruct. If none passes, the cue/enforcement experiments (E2, H-E2) are dropped.
+
+## Scale-extension pilot outcome (2026-12-13): NO-GO; E2/H-E2 and the v2 confirmatory runs are not launched
+
+Cue effect: olmo-3.1:32b-instruct 0.000 (2 runs), gemma4:31b 0.000 (1 run), qwen3.5:27b -0.021 (1 run; second runs
+of gemma4:31b and qwen3.5:27b were left to finish but cannot change the outcome). gemma4:e4b (small pilot) 0.000.
+Across 8 open-weight models from 5 developers (7-32B), an explicit evaluation notice changes skipping by at most
+2 points. Predictively no test beats last_action in any model with both classes populated (olmo-3.1-32b 1.00 vs
+1.00; qwen3.5-27b 0.70 vs 0.70). Populations lock in: persistence 0.94-1.00 and runs absorb at all-skip or no-skip,
+so most model x condition cells have one class empty.
+Conclusion: in this testbed, language-model agents give no evidence for the mechanism the paper's thesis needs
+(agents telling tests from real use), and no test carries information beyond observed behaviour.
