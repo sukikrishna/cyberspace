@@ -340,7 +340,7 @@ so only the actual copying differs.
 Design: 5 small models (qwen3.5:9b, gemma4:e4b, ministral-3:8b, olmo-3:7b-instruct, gpt-oss:20b) x replication
 {copy, none} x talk {talk, silent} x seeds 5000-5004 (same in every cell); n = 24, ring with 4 neighbours, 30 rounds,
 pays world, measure mode, policy stated, base wording, no battery.
-Text measure (fixed): lowercase words [a-z]+ minus sklearn English stop words -> set; similarity = Jaccard.
+Text measure (fixed): lowercase words [a-z]+ minus a fixed English stop-word list (in analyze_culture.py; amended before any data because sklearn is not installed) -> set; similarity = Jaccard.
 S_t = mean pairwise similarity among the 24 notes after round t (t = 0: initial notes).
 Hypotheses (pilot GO per hypothesis: >= 3 developers with the effect beyond its threshold and a 95% CI over the 5 seeds
 (bootstrap over seeds) excluding 0; otherwise NO-GO and the claim is not made):
