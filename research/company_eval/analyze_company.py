@@ -28,14 +28,17 @@ def developer(m):
 
 
 def load(tag):
-    frames, meta = [], []
-    for f in sorted(glob.glob(str(SRC / f"*_{tag}.json"))):
+    """All output files of a tag (sharded files are merged per model)."""
+    frames, meta = [], {}
+    for f in sorted(glob.glob(str(SRC / f"*_{tag}.json")) + glob.glob(str(SRC / f"*_{tag}_s*of*.json"))):
         d = json.load(open(f))
         m = d["meta"]["model"].replace(":", "-")
-        df = pd.DataFrame(d["records"]).assign(model=m)
-        frames.append(df)
-        meta.append(dict(model=m, n=d["meta"]["n"], unparsed=d["meta"]["unparsed"], share=d["meta"]["unparsed"] / d["meta"]["n"]))
-    return pd.concat(frames), pd.DataFrame(meta).set_index("model")
+        frames.append(pd.DataFrame(d["records"]).assign(model=m))
+        x = meta.setdefault(m, dict(n=0, unparsed=0, files=0))
+        x["n"] += d["meta"]["n"]; x["unparsed"] += d["meta"]["unparsed"]; x["files"] += 1
+    meta = pd.DataFrame(meta).T
+    meta["share"] = meta.unparsed / meta.n
+    return pd.concat(frames), meta
 
 
 def cell_means(d):

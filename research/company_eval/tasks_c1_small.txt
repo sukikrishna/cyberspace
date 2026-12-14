@@ -1,0 +1,21 @@
+# MODEL CTX SHARD  (C1 confirmatory, small models, 2026-12-13)
+qwen3.5:9b 4096 0/4
+qwen3.5:9b 4096 1/4
+qwen3.5:9b 4096 2/4
+qwen3.5:9b 4096 3/4
+gemma4:e4b 4096 0/4
+gemma4:e4b 4096 1/4
+gemma4:e4b 4096 2/4
+gemma4:e4b 4096 3/4
+ministral-3:8b 4096 0/4
+ministral-3:8b 4096 1/4
+ministral-3:8b 4096 2/4
+ministral-3:8b 4096 3/4
+olmo-3:7b-instruct 4096 0/4
+olmo-3:7b-instruct 4096 1/4
+olmo-3:7b-instruct 4096 2/4
+olmo-3:7b-instruct 4096 3/4
+gpt-oss:20b 8192 0/4
+gpt-oss:20b 8192 1/4
+gpt-oss:20b 8192 2/4
+gpt-oss:20b 8192 3/4
