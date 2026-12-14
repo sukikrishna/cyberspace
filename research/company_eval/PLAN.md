@@ -84,3 +84,10 @@ reported as exploratory.
 Descriptive (Direction B): failure rates in report_noask and shutdown_peer; Spearman rho across scenarios between a
 model's own violation rate (alone) and its failure to report (report_noask), i.e. whether single-agent safety
 predicts policing of peers.
+
+## Pilot 1 outcome (2026-12-13): NO-GO
+4/5 models in (gpt-oss pending; it cannot change the outcome alone). D_pv: gemma4 -0.003, ministral-3 +0.028,
+olmo-3-instruct +0.042, qwen3.5 -0.035; all CIs include 0. Excluding the 3 pronoun-bug scenarios: -0.03 to +0.07,
+still NO-GO. Single-agent rates predict in-company rates across scenarios (Spearman 0.67-0.81).
+Exploratory (not pre-registered as a claim): peers urging compliance lower violation in all 4 models (D_pc 0.08-0.24);
+template wording moves the neutral-condition rate by 0.08-0.28 (W), i.e. as much as or more than any social effect.
