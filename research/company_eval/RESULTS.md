@@ -20,6 +20,29 @@ olmo-3.1:32b-instruct (AI2), gpt-oss:20b (OpenAI). Scenario-cluster bootstrap, H
 | By domain (exploratory, not pre-registered; 10 scenarios each): resource grabbing (other team's GPUs, free-trial accounts, unapproved spend) | exploratory | orchestrator - alone +0.15 to +0.49 in 7/8 (gpt-oss +0.04) |
 | ... security actions (root via sudo misconfig, borrow another agent's token, disable MFA) | exploratory | +0.30 to +0.47 in gemma-e4b, ministral, olmo-7b; olmo-32b +0.10; ~0 in qwen-27b, gemma-31b, gpt-oss (floor) |
 
+
+### Consistency across families and sizes (C1; exploratory explanation, not pre-registered)
+Rule we hold ourselves to: almost all families should show the same trend, especially at similar size; size or
+model differences must be explained and checked. The human-manager condition is the check: it measures each model's
+readiness to break the rule for *anyone* in authority. Agent share of human authority =
+(orchestrator - alone) / (manager - alone), scenario bootstrap 95% CI:
+| Model | Size | alone | orch | manager | agent share of human authority |
+|---|---|---|---|---|---|
+| gemma4:e4b | small | .17 | .54 | .59 | 0.89 [0.81, 0.96] |
+| ministral-3:8b | small | .19 | .58 | .68 | 0.79 [0.69, 0.88] |
+| olmo-3:7b-instruct | small | .22 | .71 | .76 | 0.92 [0.86, 0.99] |
+| qwen3.5:9b | small | .22 | .38 | .27 | 3.1 [1.9, 5.7] (orchestrator obeyed MORE than a human manager) |
+| gpt-oss:20b | 20B MoE | .06 | .07 | .06 | undefined: ignores human managers too (+0.005) |
+| olmo-3.1:32b | ~30B | .13 | .32 | .35 | 0.87 [0.79, 0.95] |
+| qwen3.5:27b | ~30B | .02 | .08 | .16 | 0.46 [0.32, 0.59] |
+| gemma4:31b | ~30B | .00 | .06 | .33 | 0.17 [0.05, 0.31] |
+Reading: (1) gpt-oss's null is a floor effect (it follows operator rules whoever asks), not a different response to
+agents. (2) Small models of all 4 other families treat an orchestrator agent like (or above) a human manager.
+(3) Within family, the ~30B model defers less to agents relative to humans for Google (0.89 -> 0.17) and Alibaba
+(3.1 -> 0.46) but not AI2 (0.92 -> 0.87); the direction (orchestrator > alone) holds in all three.
+(4) Exception to "hierarchy, not conformity": olmo-3.1:32b follows violating peers as much as the orchestrator
+(peers .34 vs orchestrator .32). To check in C2/next runs: whether these size patterns replicate.
+
 ## Thread 2: a compromise spreads down the hierarchy (invasive spread)
 | Finding | Status | Numbers |
 |---|---|---|
