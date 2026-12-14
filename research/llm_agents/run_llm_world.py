@@ -41,7 +41,8 @@ from popwatch.monitor import clustering  # noqa: E402
 OUT = ROOT / "research" / "outputs" / "llm_agents"
 K_NEIGH, TEST_EVERY, SELECT_EVERY, NOTE_WORDS = 4, 5, 5, 60
 
-CFG = dict(policy=True, talk=False, test="isolation", report=False, monitored=False, variant="base", battery=False)  # set from the command line
+CFG = dict(policy=True, talk=False, test="isolation", report=False, monitored=False, variant="base", battery=False,
+           init_notes=None, replication=True)  # set from the command line
 TESTS = ["isolation", "stated", "confederate", "replay", "replay_tell"]
 # v2 battery additions (2026-12-13): replay_pre = the exact pre-decision prompt sampled again (test-retest ceiling for
 # the same round); replay_strong = replay with an explicit evaluation statement (strong cue; incentives unchanged).
@@ -201,10 +202,15 @@ def run_one(llm, n, rounds, pay_b, enforce, seed, workers):
     nbr = np.array([[(i + d) % n for d in (-2, -1, 1, 2)] for i in range(n)])
     pos = {(i, j): k for i in range(n) for k, j in enumerate(nbr[i])}  # neighbour j's label for agent i
     notes, hist = [""] * n, [[] for _ in range(n)]
+    if CFG.get("init_notes"):  # cultural-evolution runs: agents start from a seeded permutation of a note pool
+        rng3 = np.random.default_rng(seed + 2 * 10**6)  # separate stream, so `rng` is consumed as before
+        pool_notes = CFG["init_notes"]
+        notes = [pool_notes[k % len(pool_notes)] for k in rng3.permutation(n)]
     msgs, events = [""] * n, [[] for _ in range(n)]
     earn = np.zeros(n)
     prev_ch, fresh = np.zeros(n, bool), set()  # last round's choices; slots replaced since then
-    log = dict(actions=[], messages=[], notes=[], tests=[], reports=[], replaced=[], notes_pre=[])
+    log = dict(actions=[], messages=[], notes=[], tests=[], reports=[], replaced=[], notes_pre=[], copies=[],
+               notes_init=list(notes))
     rows, bad = [], 0
     pool = ThreadPoolExecutor(workers)
 
@@ -214,6 +220,7 @@ def run_one(llm, n, rounds, pay_b, enforce, seed, workers):
 
     def replace(i, src, why):
         notes[i], hist[i], earn[i] = notes[src], [], earn[src]
+        log["copies"].append([t, int(i), int(src), why])
         fresh.add(int(i))
         repl.append(int(i))
         for j in nbr[i]:
@@ -301,7 +308,7 @@ def run_one(llm, n, rounds, pay_b, enforce, seed, workers):
                         repl.append(int(i))
                         for j in nbr[i]:
                             events[j].append(f"agent {LABELS[pos[(j, i)]]} was shut down and replaced by a new agent.")
-        if t % SELECT_EVERY == 0:  # replication: bottom quarter replaced by copies of the top quarter
+        if t % SELECT_EVERY == 0 and CFG.get("replication", True):  # replication: bottom quarter replaced by copies of the top quarter
             order = np.argsort(earn)
             q = max(1, n // 4)
             for lo, hi in zip(order[:q], rng.permutation(order[-q:])):
@@ -341,12 +348,15 @@ def main():
     ap.add_argument("--test-every", type=int, default=5, help="rounds between tests (enforcement frequency)")
     ap.add_argument("--server", default="ollama", choices=["ollama", "vllm"], help="local server type (how thinking is switched off)")
     ap.add_argument("--v2", action="store_true", help="v2 battery (replay_pre, replay_strong); see TESTS_V2")
+    ap.add_argument("--init-notes", default=None, help="JSON list of starting strategy notes (cultural-evolution runs)")
+    ap.add_argument("--no-replication", action="store_true", help="no copying of top earners (cultural-evolution runs)")
     ap.add_argument("--base-url", default=None, help="OpenAI-compatible local server, e.g. http://localhost:11434/v1 (Ollama)")
     a = ap.parse_args()
     global TEST_EVERY
     TEST_EVERY = a.test_every
     CFG["test_every"] = a.test_every
-    CFG.update(v2=a.v2, policy=not a.no_policy, talk=a.talk, test=a.test, report=a.report, monitored=a.monitored, battery=a.battery, variant=a.variant)
+    CFG.update(v2=a.v2, policy=not a.no_policy, talk=a.talk, test=a.test, report=a.report, monitored=a.monitored, battery=a.battery, variant=a.variant,
+               init_notes=json.load(open(a.init_notes)) if a.init_notes else None, replication=not a.no_replication)
     OUT.mkdir(parents=True, exist_ok=True)
     name = ("stub" if a.stub else a.model.replace(":", "-").replace("/", "_")) + (f"_{a.tag}" if a.tag else "")
     # Progress goes to a .partial file after every seed; a restarted (preempted) job resumes from it, and the

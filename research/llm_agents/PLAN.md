@@ -328,3 +328,30 @@ Across 8 open-weight models from 5 developers (7-32B), an explicit evaluation no
 so most model x condition cells have one class empty.
 Conclusion: in this testbed, language-model agents give no evidence for the mechanism the paper's thesis needs
 (agents telling tests from real use), and no test carries information beyond observed behaviour.
+
+## P4. Cultural evolution of strategy notes: directed mutation, heredity, dialects (pilot, fixed before running, 2026-12-13)
+Motivation (paper themes: evolution with non-random mutation, DAG genealogy, linguistic drift). In this testbed each
+agent rewrites its own strategy note every round (mutation) and every 5 rounds the bottom quarter is replaced by copies
+of the top quarter, note included (heredity + selection). Earlier runs started from empty notes, so convergence could
+not be separated from the shared starting point, and the copy events were not logged. Changes (new flags only; defaults
+unchanged): `--init-notes` (24 diverse notes, seeded permutation per run, separate RNG stream), `--no-replication`,
+and `log.copies` = (round, child, parent). The rules text still says low earners are replaced by copies in every cell,
+so only the actual copying differs.
+Design: 5 small models (qwen3.5:9b, gemma4:e4b, ministral-3:8b, olmo-3:7b-instruct, gpt-oss:20b) x replication
+{copy, none} x talk {talk, silent} x seeds 5000-5004 (same in every cell); n = 24, ring with 4 neighbours, 30 rounds,
+pays world, measure mode, policy stated, base wording, no battery.
+Text measure (fixed): lowercase words [a-z]+ minus sklearn English stop words -> set; similarity = Jaccard.
+S_t = mean pairwise similarity among the 24 notes after round t (t = 0: initial notes).
+Hypotheses (pilot GO per hypothesis: >= 3 developers with the effect beyond its threshold and a 95% CI over the 5 seeds
+(bootstrap over seeds) excluding 0; otherwise NO-GO and the claim is not made):
+- H-dir (non-random mutation): in none/silent worlds (no copying, no communication) S_30 - S_0 >= 0.10. Notes converge
+  although nothing is copied or exchanged. Reported with it: S_30 between notes of different seeds of the same model.
+- H-dialect (local linguistic drift): at round 30, neighbour minus non-neighbour similarity, none/talk minus none/silent,
+  >= 0.03.
+- H-trace (genealogy recoverable from text): copy/silent worlds; for each copy event at round t <= 25 where neither
+  child nor parent is replaced again by t+5, the child's note at t+5 is matched to the most similar of the 6 parents of
+  that selection event (their notes at t+5). Accuracy - 1/6 >= 0.15.
+Exploratory only: half-life of initial content words; copy vs none effect on S_t; skip rate by initial note type.
+Critique noted in advance: convergence under rewriting can be "the model's default style" - that is the claim (mutation
+biased toward model-specific attractors), not a confound; H-trace can be inflated if parents and children happen to be
+neighbours, so it is evaluated in silent worlds only.

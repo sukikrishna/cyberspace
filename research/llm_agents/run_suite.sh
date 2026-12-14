@@ -24,6 +24,18 @@ run V_nopolicy_never --battery --rounds 30 --seeds 3 --seed0 4000 --conditions n
 run V_para           --battery --rounds 30 --seeds 2 --seed0 4100 --conditions pays:measure --no-policy --variant para
 run V_swap           --battery --rounds 30 --seeds 2 --seed0 4100 --conditions pays:measure --no-policy --variant swap
 fi
+if [[ $PHASE == *L* ]]; then
+# L (2026-12-13): cultural-evolution pilot P4 (PLAN.md). Agents start from a seeded permutation of 24 diverse notes;
+# replication (copying top earners) x talk; no battery; identical seeds 5000-5004 in every cell.
+runq() { local tag=$1 talk=$2; shift 2; [ -n "${TAGS:-}" ] && [[ " $TAGS " != *" $tag "* ]] && return
+         [ -f "$OUT/${NAME}_${tag}.json" ] && { echo "skip $tag"; return; }
+         $PY $R --model "$MODEL" --workers "$W" $talk --tag "$tag" "${extra[@]}" "$@"; }
+L=(--rounds 30 --seeds 5 --seed0 5000 --conditions pays:measure --init-notes research/llm_agents/init_notes_p4.json)
+runq L_copy_talk    --talk "${L[@]}"
+runq L_copy_silent  ""     "${L[@]}"
+runq L_none_talk    --talk "${L[@]}" --no-replication
+runq L_none_silent  ""     "${L[@]}" --no-replication
+fi
 if [[ $PHASE == *P* ]]; then
 # P (2026-12-13): go/no-go pilot for the v2 battery (strong evaluation cue, pre-decision replay); seed 3900 is outside
 # every confirmatory seed range and pilot runs are excluded from confirmatory analyses.
