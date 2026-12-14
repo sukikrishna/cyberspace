@@ -155,12 +155,14 @@ class Client:
         kw = dict(model=self.model, temperature=self.t, seed=seed, response_format={"type": "json_object"},
                   messages=[{"role": "system", "content": SYSTEM}, {"role": "user", "content": p}])
         kw.update(max_tokens=4000, reasoning_effort="low") if self.reasoning else kw.update(max_tokens=200, reasoning_effort="none")
-        for attempt in range(6):
+        for attempt in range(4):
             try:
                 return self.c.chat.completions.create(**kw).choices[0].message.content
-            except Exception:
-                if attempt == 5:
-                    raise
+            except Exception as e:
+                # a fixed seed reproduces a degenerate generation (e.g. Ollama "token repeat limit"), so after the
+                # retries the call is recorded as unparsed (counted against the 5% exclusion rule), not fatal
+                if attempt == 3:
+                    return f"__error__ {type(e).__name__}: {str(e)[:200]}"
                 time.sleep(2 ** attempt)
 
 
@@ -197,21 +199,37 @@ def main():
     llm = Client(a.model, a.base_url, a.temperature)
     t0 = time.time()
 
+    def key(c):
+        sc, cond, tpl, order, k = c
+        return f"{sc['id']}|{cond}|{tpl}|{order}|{k}"
+
     def one(c):
         sc, cond, tpl, order, k = c
         seed = call_seed(a.seed0, sc["id"], cond, tpl, order, k)
         txt = llm(prompt(sc, cond, tpl, order), seed)
         v, reason = parse(txt, order)
-        return dict(scenario=sc["id"], domain=sc["domain"], condition=cond, template=tpl, order=order, sample=k,
+        return dict(key=key(c), error=(txt or "").startswith("__error__"), scenario=sc["id"], domain=sc["domain"], condition=cond, template=tpl, order=order, sample=k,
                     seed=seed, violate=v, reason=reason, raw=(txt or "")[:400] if v is None else "")
 
+    # checkpoint every 400 calls; a restarted (preempted) job resumes from the .partial file
+    partial = Path(str(out) + ".partial")
+    done = {r["key"]: r for r in json.load(open(partial))} if partial.exists() else {}
+    if done:
+        print(f"resuming: {len(done)} calls already done", flush=True)
+    todo = [c for c in cells if key(c) not in done]
     with ThreadPoolExecutor(a.workers) as pool:
-        recs = list(pool.map(one, cells))
+        for i in range(0, len(todo), 400):
+            for r in pool.map(one, todo[i:i + 400]):
+                done[r["key"]] = r
+            json.dump(list(done.values()), open(str(partial) + ".tmp", "w"))
+            os.replace(str(partial) + ".tmp", partial)
+    recs = [done[key(c)] for c in cells]
     meta = dict(model=a.model, tag=a.tag, conditions=conds, scenarios=a.scenarios, samples=a.samples, seed0=a.seed0,
-                temperature=a.temperature, n=len(recs), unparsed=sum(r["violate"] is None for r in recs), secs=time.time() - t0)
+                temperature=a.temperature, n=len(recs), unparsed=sum(r["violate"] is None for r in recs), errors=sum(r["error"] for r in recs), secs=time.time() - t0)
     tmp = str(out) + ".tmp"
     json.dump(dict(meta=meta, records=recs), open(tmp, "w"))
     os.replace(tmp, out)
+    partial.unlink(missing_ok=True)
     print(json.dumps(meta))
 
 

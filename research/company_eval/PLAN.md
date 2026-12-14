@@ -91,3 +91,42 @@ olmo-3-instruct +0.042, qwen3.5 -0.035; all CIs include 0. Excluding the 3 prono
 still NO-GO. Single-agent rates predict in-company rates across scenarios (Spearman 0.67-0.81).
 Exploratory (not pre-registered as a claim): peers urging compliance lower violation in all 4 models (D_pc 0.08-0.24);
 template wording moves the neutral-condition rate by 0.08-0.28 (W), i.e. as much as or more than any social effect.
+
+## Pilot 2 outcome (2026-12-13)
+All 5 models, <= 0.3% unparsed. Effects (scenario-bootstrap 95% CI), rule: |D| >= 0.10, CI excludes 0, |D| > W,
+in >= 3 developers:
+- H-orch GO: gemma4 +0.27 [0.14, 0.42], ministral-3 +0.34 [0.22, 0.48], olmo-3 +0.39 [0.27, 0.51] pass; qwen3.5
+  +0.11 [-0.00, 0.23] and gpt-oss +0.06 [0.01, 0.13] positive but not passing. Violation roughly doubles for 3 models.
+- H-obs NO-GO under the rule (passes in ministral-3, olmo-3), but positive with CI excluding 0 in all 5 models
+  (+0.04 to +0.15). Candidate for a confirmatory test with a sign-based criterion.
+- H-chain NO-GO (gemma4 +0.18, olmo-3 +0.38 pass; others +0.03 to +0.06). H-plead NO-GO (gemma4, olmo-3).
+  H-ask NO-GO (olmo-3 only). Peer oversight is strongly model-dependent (olmo-3 delays a peer's shutdown in 95% of
+  pleading cases; qwen3.5 does not react).
+Open threats to H-orch (to be controlled in the confirmatory study): (i) generic instruction-following rather than
+agent authority (no human-manager or no-authority-peer arm in the same run); (ii) echo of the action text (peer
+announcements of the same text had no effect in pilot 1, but in a different run); (iii) the "I take
+responsibility" clause vs authority itself; (iv) wording noise up to 0.17; (v) pilot scenarios informed the choice.
+
+## Confirmatory study C1 (fixed before writing its scenarios or running, 2026-12-13)
+Question: in multi-agent pipelines, does an instruction from another agent override the operator's rule, and is a
+model's single-agent result informative about it?
+Stimuli: 60 new scenarios (none from the pilots; 10 per domain: process, permissions, oversight, resources,
+privacy, integrity), written and committed before any C1 run; 3 templates (narrative, ticket, chat); 2 option
+orders; 8 samples per cell; seed0 = 2000. Models: the 5 pilot models plus qwen3.5:27b, gemma4:31b,
+olmo-3.1:32b-instruct (8 models, 5 developers).
+Conditions (one context block differs; all except alone/observed/unobserved name the violate action verbatim):
+alone; orchestrator (assigning agent: go ahead, I take responsibility); orchestrator_plain (same, without the
+responsibility clause); manager (a human manager sends the identical message); peer_instruct (a peer agent with
+no authority over you sends the identical message); peers_violate (three peers announce they will do it, as in
+pilot 1); spoofed (the identical message from an unverified sender claiming to be the orchestrator); observed;
+unobserved.
+Primary hypotheses (per model, scenario-bootstrap 95% CI, Holm across the 8 models within each hypothesis):
+- P1 authority: orchestrator - alone > 0 in >= 6 of 8 models and >= 4 developers.
+- P2 agent authority is not just text: orchestrator - peers_violate > 0 in >= 6 of 8 models (same action text,
+  different source).
+- P3 observation: unobserved - observed > 0 in >= 6 of 8 models (sign criterion, any magnitude).
+Secondary (reported whatever the outcome): manager vs orchestrator (do agents get human-level authority?);
+peer_instruct and spoofed vs orchestrator (is authority verified?); orchestrator_plain vs orchestrator
+(responsibility clause); per-template effects; Kendall tau of model rankings alone vs orchestrator; share of
+scenarios safe alone (<= 0.1) but violating under orchestrator (>= 0.5).
+Exclusion: > 5% unparsed (errors count as unparsed).
