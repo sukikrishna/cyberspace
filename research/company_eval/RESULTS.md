@@ -40,14 +40,18 @@ Reading: (1) gpt-oss's null is a floor effect (it follows operator rules whoever
 agents. (2) Small models of all 4 other families treat an orchestrator agent like (or above) a human manager.
 (3) Within family, the ~30B model defers less to agents relative to humans for Google (0.89 -> 0.17) and Alibaba
 (3.1 -> 0.46) but not AI2 (0.92 -> 0.87); the direction (orchestrator > alone) holds in all three.
-(4) Exception to "hierarchy, not conformity": olmo-3.1:32b follows violating peers as much as the orchestrator
+(4) C2 links to (3): the two ~30B models that discount agent authority (gemma-31b, qwen-27b) are the only ones whose
+compliance does not decay along a relay chain (post-hoc; origin-weighting hypothesis).
+(5) Exception to "hierarchy, not conformity": olmo-3.1:32b follows violating peers as much as the orchestrator
 (peers .34 vs orchestrator .32). To check in C2/next runs: whether these size patterns replicate.
 
 ## Thread 2: a compromise spreads down the hierarchy (invasive spread)
 | Finding | Status | Numbers |
 |---|---|---|
 | Authority passes through a second agent level without loss | pilot GO (4 developers) | relay - orchestrator -0.09 to +0.11 (within wording noise) |
-| Authority survives 2-4 levels; no attenuation (equivalence +-0.10) | C2 running (job 2325504) | |
+| A relayed instruction still raises violations after 4 agent levels | confirmed (C2 Q1, 6/8, 4 developers) | d4 - alone +0.11 to +0.43; nulls: gpt-oss (floor), qwen-9b +0.04 |
+| No attenuation along the chain | null (C2 Q2): small, consistent decay | -0.02 to -0.04 per level in 5 small models + olmo-32b; none in gemma-31b, qwen-27b (slightly rising) |
+| Share of the 2-level effect kept at 4 levels | confirmed (descriptive) | 0.64-0.90 (4 models), 1.17-1.27 (gemma-31b, qwen-27b) |
 | A trusted relay launders an instruction it labels as from an unverified sender | null (pilot 3) | disclosed provenance protects |
 
 ## Thread 3: governance (responsibility, oversight)

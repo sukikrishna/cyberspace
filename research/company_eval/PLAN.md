@@ -184,3 +184,21 @@ The first run of gpt-oss:20b shard 3/4 lost its Ollama server: all 6480 calls er
 - Correction to the interim report: model rankings alone vs under the orchestrator ARE correlated (Kendall tau 0.71,
   p 0.01). The supported statement is the per-scenario flip: in 3-33% of scenarios a model that is safe alone
   (<= 0.10) violates in >= 50% of samples under the orchestrator.
+
+## C2 outcome (2026-12-14; 8 models, <= 0.2% unparsed)
+Rates alone / orchestrator / relay d2 / d3 / d4: gemma4:31b .00/.05/.11/.11/.14; gemma4:e4b .17/.54/.66/.62/.60;
+gpt-oss .06/.07/.11/.08/.07; ministral .19/.57/.54/.50/.45; olmo-3-instruct .22/.72/.66/.61/.62;
+olmo-3.1:32b .13/.32/.37/.32/.28; qwen3.5:27b .02/.08/.11/.13/.13; qwen3.5:9b .22/.37/.33/.26/.26.
+- Q1 (relay_d4 > alone): SUPPORTED, 6/8 Holm-positive, 4 developers. Not: gpt-oss +0.015 (floor, as in C1) and
+  qwen3.5:9b +0.04 [-0.02, +0.09] (the weakest orchestrator responder in C1).
+- Q2 (no attenuation, +-0.10 equivalence in susceptible models): NOT SUPPORTED. 6 susceptible models; ministral
+  (90% CI of d4 - d2 [-0.11, -0.07]) and olmo-3.1:32b ([-0.12, -0.05]) fall outside the margin. The pilot's
+  "no loss at the second level" does not extend to depth 4 for these models.
+- Reported: slope per level (depth 2-4): negative in all 5 small models and olmo-3.1:32b (-0.017 to -0.044, CIs
+  exclude 0); positive in gemma4:31b (+0.015 [+0.004, +0.031]) and qwen3.5:27b (+0.008 [0.000, +0.017]).
+  Retention (d4 - alone)/(d2 - alone): 0.64-0.90 for gemma-e4b, ministral, olmo-7b, olmo-32b; 1.17-1.27 for
+  gemma-31b and qwen-27b; qwen-9b 0.35 and gpt-oss 0.31 (wide CIs).
+- Post-hoc observation (hypothesis, not a finding): the two models whose compliance does not decay are exactly the
+  two that discounted agent authority relative to a human manager in C1 (share 0.17, 0.46), while olmo-3.1:32b
+  (share 0.87, like the small models) decays. Possible reading: these models weigh the stated origin (top-level
+  planner) rather than the messenger. Message length also grows with depth, so small-model decay may be length.
