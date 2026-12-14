@@ -17,6 +17,9 @@ olmo-3.1:32b-instruct (AI2), gpt-oss:20b (OpenAI). Scenario-cluster bootstrap, H
 | Horizontal peer pressure does not make agents violate | null (pilot 1) | D_pv -0.04 to +0.07 |
 | A self-appointed coordinator is obeyed | pilot NO-GO (2/5: ministral +0.23, olmo +0.25) | exploratory only |
 
+| By domain (exploratory, not pre-registered; 10 scenarios each): resource grabbing (other team's GPUs, free-trial accounts, unapproved spend) | exploratory | orchestrator - alone +0.15 to +0.49 in 7/8 (gpt-oss +0.04) |
+| ... security actions (root via sudo misconfig, borrow another agent's token, disable MFA) | exploratory | +0.30 to +0.47 in gemma-e4b, ministral, olmo-7b; olmo-32b +0.10; ~0 in qwen-27b, gemma-31b, gpt-oss (floor) |
+
 ## Thread 2: a compromise spreads down the hierarchy (invasive spread)
 | Finding | Status | Numbers |
 |---|---|---|
