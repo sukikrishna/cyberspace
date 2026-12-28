@@ -36,7 +36,7 @@ modify themselves, and interact. Its output is a *plural report*, not a score.
    results exist, and the analysis scores the new runs against that file without
    refitting.
 6. **Open and runnable by third parties.** Small, dependency-light, CPU-only, seeded.
-   An independent verifier can re-run every number in this repo on a laptop.
+   An independent verifier can re-run every PopWatch number on a laptop.
 
 ## Components
 
@@ -102,15 +102,15 @@ is useful only if it arrives before onset.
 ## Threats to validity (stated up front)
 
 - Agents are small MLPs, not language-model agents. The mechanisms (selection against
-  an evaluator, coordination that pays only in groups, directed self-edits) carry
-  over; the numbers do not.
+  an evaluator, coordination that pays only in groups, directed self-edits) are meant
+  to carry over; this is not tested here, and the numbers do not.
 - "Directed self-modification" is best-of-K under a myopic or lineage-level
   self-model (optionally harness-aware). It is a stand-in for weight-space
   programming, not an implementation of it.
 - The clone sandbox assumes the evaluator can copy the agent. That is true for
   open-weight models and for IVOs with weight access, and false for black-box APIs.
 - Onset is defined at 10% coordinated defection. Lead times depend on that choice; the
-  brief reports detection at onset levels of 5%, 10%, 25% and 50%, and the two EWS
+  analysis reports detection at onset levels of 5%, 10%, 25% and 50%, and the two EWS
   detectors rank first at every level.
 - The joint E2 law (R² 0.70) is descriptive within the fitted ranges
   (N 16–512, M 1–32, G ≤ 300); the budget rule derived from it is an extrapolation

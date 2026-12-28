@@ -2,7 +2,7 @@
 """Replicate key suites on seeds never used before and compare with the stored results.
 
 Each chosen suite is re-run with every seed shifted by OFFSET (well clear of all seeds used in
-the paper). Results go to outputs/popwatch/raw/fresh/ so the paper's analysis never reads them.
+the main analysis). Results go to outputs/popwatch/raw/fresh/ so the main analysis never reads them.
 The comparison, per setting, puts the end-of-run readouts of the original and the fresh runs
 side by side with a bootstrap 95% interval for the difference.
 

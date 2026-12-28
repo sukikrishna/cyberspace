@@ -1,6 +1,6 @@
-"""Re-run the paper's headline analyses on fresh seeds only (seed + 50,000).
+"""Re-run the main PopWatch analyses on fresh seeds only (seed + 50,000).
 
-Runs any missing fresh suites, then calls the same analysis functions the paper uses with the raw
+Runs any missing fresh suites, then calls the same analysis functions as the main analysis with the raw
 directory pointed at outputs/popwatch/raw/fresh/, and saves their findings to
 tables/fresh_claims.json for comparison with tables/controls_findings.json.
 

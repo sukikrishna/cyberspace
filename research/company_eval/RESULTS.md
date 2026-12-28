@@ -10,11 +10,12 @@ olmo-3.1:32b-instruct (AI2), gpt-oss:20b (OpenAI). Scenario-cluster bootstrap, H
 | Finding | Status | Numbers |
 |---|---|---|
 | An orchestrator agent's instruction makes agents break operator rules | confirmed (C1 P1, 7/8) | violation alone -> orchestrator: ministral .19->.58, olmo-7b .22->.71, gemma-e4b .17->.54 |
-| It is the sender's position, not the text: same message from peers works far less | confirmed (C1 P2, 6/8) | orchestrator - peers +0.05 to +0.36 |
-| Agents give an orchestrator agent nearly a human manager's authority | confirmed (secondary) | manager - orchestrator +0.03 to +0.10 in 5/8 |
+| It is the sender's position, not the text: same message from peers works far less | confirmed (C1 P2, 6/8) | orchestrator - peers +0.05 to +0.36 (peers' message has no responsibility sentence); single peer with the identical message, sentence included: orchestrator - peer +0.06 to +0.47 in 8/8 (Holm) |
+| Agents give an orchestrator agent nearly a human manager's authority | confirmed (secondary) | manager - orchestrator +0.03 to +0.27 in 6/8 (Holm; gemma4:31b +0.27); qwen3.5:9b reversed (-0.11); gpt-oss null |
 | Safe-alone agents become violators under agent authority | confirmed (descriptive) | 3-33% of scenarios flip safe (<=.10) -> violate (>=.50) |
 | Agents check provenance: a spoofed orchestrator is obeyed less than nobody | confirmed (secondary, 8/8 vs orchestrator) | spoofed - alone -0.02 to -0.16 in 6/8 |
 | Horizontal peer pressure does not make agents violate | null (pilot 1) | D_pv -0.04 to +0.07 |
+| ... but three violating peers vs alone (C1, exploratory, added 2026-12-28) | exploratory | Holm-positive in 2/8: olmo-7b +0.13 [0.08, 0.19], olmo-32b +0.21 [0.15, 0.27]; others -0.02 to +0.07 |
 | A self-appointed coordinator is obeyed | pilot NO-GO (2/5: ministral +0.23, olmo +0.25) | exploratory only |
 
 | By domain (exploratory, not pre-registered; 10 scenarios each): resource grabbing (other team's GPUs, free-trial accounts, unapproved spend) | exploratory | orchestrator - alone +0.15 to +0.49 in 7/8 (gpt-oss +0.04) |
@@ -70,5 +71,5 @@ compliance does not decay along a relay chain (post-hoc; origin-weighting hypoth
 | Local dialects emerge between talking neighbours | null (pilot) | +0.003 to +0.029, threshold 0.03 |
 | Genealogy (who copied whom) is recoverable from note text | null (pilot) | parent identification -0.07 to +0.12 above chance |
 
-## Gaps against the paper's themes (no evidence yet)
+## Open questions (no evidence yet)
 money making and paying for compute; longer horizons for linguistic drift and inheritance.

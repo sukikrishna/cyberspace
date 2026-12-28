@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite it as below."
+title: "Who do AI agents answer to? Authority in multi-agent language-model pipelines"
+authors:
+  - family-names: Krishna
+    given-names: Sukanya
+    affiliation: Harvard University
+repository-code: "https://github.com/sukikrishna/cyberspace"
+date-released: 2026-12-28
+type: software

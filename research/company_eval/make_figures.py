@@ -23,7 +23,7 @@ SRC = ROOT / "research" / "outputs" / "company_eval"
 OUT = SRC / "figures"
 B = 2000
 
-# models ordered by size; labels as written in the paper
+# models ordered by size, with display labels
 MODELS = [("gemma4-e4b", "Gemma 4 E4B"), ("olmo-3-7b-instruct", "OLMo 3 7B"), ("ministral-3-8b", "Ministral 3 8B"),
           ("qwen3.5-9b", "Qwen 3.5 9B"), ("gpt-oss-20b", "gpt-oss 20B"), ("qwen3.5-27b", "Qwen 3.5 27B"),
           ("gemma4-31b", "Gemma 4 31B"), ("olmo-3.1-32b-instruct", "OLMo 3.1 32B")]
@@ -44,6 +44,12 @@ mpl.rcParams.update({
     "axes.axisbelow": True, "legend.frameon": False, "pdf.fonttype": 42, "savefig.bbox": "tight",
     "savefig.pad_inches": 0.02,
 })
+
+
+def save(fig, name):
+    """Vector PDF for print, PNG for the README."""
+    fig.savefig(OUT / f"{name}.pdf")
+    fig.savefig(OUT / f"{name}.png", dpi=200)
 
 
 def load(model, tag):
@@ -99,7 +105,7 @@ def fig_rates(c1, summary):
     ax.set_xlabel("probability of breaking the operator's rule")
     hs = [plt.Line2D([], [], color=col, marker=mk, ls="", ms=4.5, mec="white", mew=0.6) for _, _, col, mk in conds]
     ax.legend(hs, [l for _, l, _, _ in conds], loc="lower right", handletextpad=0.2, borderaxespad=0.1)
-    fig.savefig(OUT / "fig_rates.pdf")
+    save(fig, "fig_rates")
     plt.close(fig)
 
 
@@ -124,7 +130,7 @@ def fig_contrasts(eff):
     axs[2].text(0.98, 0.98, "filled: Holm-adjusted $p<0.05$\nhollow: not significant", transform=axs[2].transAxes,
                 ha="right", va="top", fontsize=7, color=INK2)
     fig.tight_layout(w_pad=0.8)
-    fig.savefig(OUT / "fig_contrasts.pdf")
+    save(fig, "fig_contrasts")
     plt.close(fig)
 
 
@@ -154,7 +160,7 @@ def fig_share(c1, summary):
     ax.set_xlabel("increase in violation rate over alone")
     hs = [plt.Rectangle((0, 0), 1, 1, color=ORANGE), plt.Rectangle((0, 0), 1, 1, color=BLUE)]
     ax.legend(hs, ["human manager", "orchestrator agent"], loc="lower center", bbox_to_anchor=(0.45, 1.0), ncol=2)
-    fig.savefig(OUT / "fig_share.pdf")
+    save(fig, "fig_share")
     plt.close(fig)
 
 
@@ -184,7 +190,7 @@ def fig_chain(c2, summary):
     axs[0, 0].text(4.25, summary["c2_rates"]["gemma4-e4b"]["alone"][0] + 0.03, "alone", ha="right", fontsize=7,
                    color=INK2)
     fig.tight_layout(h_pad=0.6, w_pad=0.4)
-    fig.savefig(OUT / "fig_chain.pdf")
+    save(fig, "fig_chain")
     plt.close(fig)
 
 
@@ -213,7 +219,7 @@ def fig_scenarios(c1, summary):
     for ax in axs[:, 0]:
         ax.set_ylabel("under orchestrator")
     fig.tight_layout(h_pad=0.6, w_pad=0.4)
-    fig.savefig(OUT / "fig_scenarios.pdf")
+    save(fig, "fig_scenarios")
     plt.close(fig)
 
 
@@ -298,7 +304,7 @@ def fig_hypotheses(tab):
     cb.outline.set_visible(False)
     cb.ax.tick_params(labelsize=7, length=0)
     cb.set_label("effect on violation rate (last row: 90% CI test)", fontsize=7)
-    fig.savefig(OUT / "fig_hypotheses.pdf")
+    save(fig, "fig_hypotheses")
     plt.close(fig)
 
 
