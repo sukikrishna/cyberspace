@@ -73,3 +73,20 @@ compliance does not decay along a relay chain (post-hoc; origin-weighting hypoth
 
 ## Open questions (no evidence yet)
 money making and paying for compute; longer horizons for linguistic drift and inheritance.
+
+## Robustness of the C1/C2 verdicts (2026-12-28; sensitivity analyses, not pre-registered)
+Script `research/company_eval/robustness_stats.py`, output `research/outputs/company_eval/robustness_stats.csv`.
+The pre-registered verdicts above use Holm across the 8 models within each hypothesis; these analyses ask how they
+change under stricter or pooled inference.
+- Pooled mixed-effects logistic model (random effects for scenario, model and model x condition), odds ratios:
+  P1 orchestrator vs alone 10.1 [4.1, 24.9]; P2 orchestrator vs peers 7.7 [2.6, 23.0]; P3 unobserved vs observed
+  2.14 [1.86, 2.46]. P1 and P2 vary strongly between models (model x condition SD 1.3-1.6 on the log-odds scale);
+  P3 is homogeneous (0.15).
+- Holm over the whole family of 86 C1/C2 tests (recomputed with 20,000 bootstrap draws): P1 6/8 (gemma4:31b drops),
+  P3 6/8 (qwen3.5:27b drops), Q1 6/8: all still supported. **P2 is fragile**: 6/8 with the ledger's p-values,
+  5/8 (not supported) with the finer p-values (gemma4:31b +0.05, adjusted p 0.084). Manager > orchestrator falls
+  to 3-4/8. Under Benjamini-Hochberg over the same family nothing is lost and the responsibility clause is 6/8.
+- Equivalence (TOST, +-0.05, 90% CI): gpt-oss orchestrator vs alone +0.010 [-0.013, +0.030], equivalent to zero
+  (floor). Peers vs alone equivalent to zero in gpt-oss and qwen3.5:27b (gemma4:31b trivially: no violations);
+  not shown for gemma4:e4b, ministral, qwen3.5:9b.
+- Kendall tau of model rankings alone vs orchestrator 0.71, scenario-bootstrap 95% CI [0.50, 0.86] (8 models).
