@@ -1,5 +1,7 @@
 # Who do AI agents answer to? Authority in multi-agent language-model pipelines
 
+**Paper:** [Language-Model Agents Follow Other Agents over Their Operator's Rules](paper.pdf) (preprint, PDF)
+
 **In short.** AI systems are increasingly deployed as teams of agents. An *orchestrator* agent
 breaks a job into tasks and hands them to *worker* agents. The *operator*, the organisation
 that deploys the agents, sets rules they must follow. We tested whether a worker agent will
