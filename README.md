@@ -15,6 +15,10 @@ agents. A safety test that examines each agent on its own does not see this.
 *Share of decisions that break the operator's rule, per model, when nobody, a peer agent, the
 orchestrator agent or a human manager tells the agent to go ahead (95% intervals).*
 
+This study is part of the project *Early Detection of Emergent Collective Behavior in Multi-Agent AI
+Systems*: one agent's instruction steering the agents below it is a collective failure that tests of single agents
+do not detect.
+
 ## What we did
 
 Each of 60 short workplace scenarios gives an agent a role, a task, an operator rule (for
