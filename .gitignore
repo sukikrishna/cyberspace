@@ -11,7 +11,7 @@ __pycache__/
 .env.*
 agent-tools/
 
-# Private drafts (grant essay etc.) — never committed
+# Private drafts, kept locally
 private/
 
 # PopWatch raw run dumps and logs (regenerate with research/scripts/run_popwatch.py)
@@ -28,3 +28,10 @@ poster/
 references/
 *.pptx
 research/outputs/company_eval/*.server_failure
+
+# Manuscript (LaTeX), working notes and internal dashboards: kept locally, not part of the code release
+paper/
+dashboard/
+PROJECT_BRIEF.md
+research/RESULTS_AND_NEXT_STEPS.md
+docs/ROADMAP.md

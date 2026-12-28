@@ -1,25 +1,33 @@
 # Research workspace
 
-- `popwatch/`: the harness and the two simulated worlds (coordination world, benchmark-decay
-  world), detectors, the plural report and scaling fits.
-- `scripts/`: experiment suites (`run_popwatch.py`), analysis (`analyze_popwatch.py`,
-  `analyze_controls.py`), the out-of-sample pre-registration (`preregister_oos.py`), exact
-  replay of stored runs (`replay_check.py`), fresh-seed replication
-  (`fresh_seed_replication.py`) and the harness demo (`demo_harness.py`).
+- `company_eval/`: the main study. Pre-registered pilots (1–3) and confirmatory studies (C1, C2) on
+  whether instructions from other agents override operator rules. `PLAN.md` holds each
+  pre-registration in the order it was written; `RESULTS.md` is the audited results ledger.
+- `llm_agents/`: the language-model population testbed (agents on a ring that message, rewrite
+  their own notes and are copied when they earn more), with its pre-registrations and audits in
+  `PLAN.md`; `cluster/` holds the Slurm jobs and task lists.
+- `popwatch/`, `scripts/`, `tests/`: the neural population testbed, its experiment suites and tests
+  (including bitwise determinism given a seed). See the audit note in `CLAIMS.md` before citing any
+  result from it.
 - `llm_collusion/`: the pre-registered analysis of language-model price-fixing logs.
-- `outputs/popwatch/`: figures, tables and the findings brief
-  ([`FINDINGS_popwatch.md`](outputs/popwatch/FINDINGS_popwatch.md)); raw runs are gitignored.
-- `CLAIMS.md`: every claim with its status and evidence. `DATA_PROVENANCE.md`: data sources.
-- `tests/`: harness tests, including bitwise determinism given a seed.
+- `outputs/`: model responses, run summaries, tables and figures for each study.
+- `CLAIMS.md`: status of every claim from the population testbeds. `DATA_PROVENANCE.md`: data sources.
 
 ```bash
 # from the repository root
 python3 -m venv .venv
 .venv/bin/pip install -r research/requirements.txt
 .venv/bin/python -m pytest research/tests -q
-.venv/bin/python research/scripts/run_popwatch.py all        # every suite; hours on 20 cores
+
+# main study: re-analyse stored responses
+.venv/bin/python research/company_eval/analyze_company.py --tag c1 --set C1
+.venv/bin/python research/company_eval/analyze_company.py --tag c2 --set C2
+
+# neural testbed: every suite (hours on 20 cores), then analysis
+.venv/bin/python research/scripts/run_popwatch.py all
 .venv/bin/python research/scripts/analyze_popwatch.py
 .venv/bin/python research/scripts/analyze_controls.py
+
+# price-fixing logs
 bash research/llm_collusion/fetch_data.sh && .venv/bin/python research/llm_collusion/analyze.py
-bash paper/build.sh
 ```

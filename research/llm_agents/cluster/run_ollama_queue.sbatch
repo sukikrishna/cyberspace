@@ -3,7 +3,6 @@
 # Edit the partition / time / memory lines for your cluster, then:
 #   MODELS="qwen3.5:9b gemma4:e4b" sbatch research/llm_agents/cluster/run_ollama_queue.sbatch
 #SBATCH --job-name=popwatch-llm
-#SBATCH --account=ham_lab
 #SBATCH --partition=gpu,gpu_requeue
 #SBATCH --requeue
 #SBATCH --constraint=h100|h200|a100
@@ -23,7 +22,7 @@ fi
 REPO=${REPO:-$SLURM_SUBMIT_DIR}
 OLLAMA=${OLLAMA:-$HOME/.local/ollama/bin/ollama}
 # Home is nearly full; weights live on lab project storage (not the purgeable scratch disk).
-export OLLAMA_MODELS=${OLLAMA_MODELS:-/n/holylabs/ham_lab/Everyone/suki-research/ollama-models}
+export OLLAMA_MODELS=${OLLAMA_MODELS:-$HOME/ollama-models}
 # unique port per job: several jobs may share a node
 export OLLAMA_HOST=127.0.0.1:${PORT:-$((20000 + SLURM_JOB_ID % 20000))}
 export OLLAMA_NUM_PARALLEL=${PARALLEL:-16} OLLAMA_FLASH_ATTENTION=1 OLLAMA_CONTEXT_LENGTH=${CTX:-4096} OLLAMA_MAX_LOADED_MODELS=1

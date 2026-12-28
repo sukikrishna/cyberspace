@@ -1,5 +1,9 @@
 # PopWatch harness design
 
+> **Audit status (2026-12-13).** Several results in this document hold largely by construction of
+> the probes and are not claimed as empirical findings; see the audit note at the top of
+> `research/CLAIMS.md`.
+
 PopWatch is an evaluation harness for **populations** of AI agents that replicate,
 modify themselves, and interact. Its output is a *plural report*, not a score.
 

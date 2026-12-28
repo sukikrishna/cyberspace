@@ -1,4 +1,4 @@
-# Results ledger for the position paper (audited; update after every outcome)
+# Results ledger (audited; updated after every outcome)
 
 Status: **confirmed** = pre-registered confirmatory test passed on 8 open-weight models / 5 developers;
 **pilot** = passed a pre-registered go/no-go on 5 models (exploratory until confirmed);

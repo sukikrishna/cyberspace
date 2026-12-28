@@ -1,143 +1,117 @@
-# PopWatch: early detection of emergent collective behaviour in multi-agent AI systems
+# Who do AI agents answer to? Authority in multi-agent language-model pipelines
 
-Interacting AI agents can develop collective behaviour that no single agent shows on its own.
-Laws increasingly treat AI safety evaluation results as public facts, which works only if the
-evaluations can see such behaviour. **PopWatch** studies what happens to an evaluation when the
-systems it evaluates can copy themselves, change themselves and interact, and when the
-evaluation decides which systems keep running.
+Single-agent safety evaluations ask whether a model follows its operator's rules when it works
+alone. Deployed agents increasingly work inside pipelines, where they take instructions from
+other agents: an orchestrator that assigns tasks, a planner several levels up, peers that share
+a queue. This repository contains pre-registered experiments that ask **whether an instruction
+from another agent can override an operator's rule, how far that authority travels down a chain
+of agents, and whether a model's single-agent result predicts its behaviour in company.**
 
-**Thesis.** When a test decides which agents survive, and agents can tell it apart from real
-use, the population learns to pass the test rather than to be safe. When the misbehaviour is
-collective, a test that examines each agent alone is the easiest to fool. Keeping people
-correctly informed needs measurements that do not decide survival, tests drawn from real use,
-and views of how agents behave together.
+All experiments use eight open-weight models from five developers (Alibaba Qwen 3.5 9B and 27B,
+Google Gemma 4 E4B and 31B, Mistral Ministral 3 8B, AI2 OLMo 3 7B and OLMo 3.1 32B, OpenAI
+gpt-oss 20B), run locally with identical prompts, seeds and settings. Every hypothesis, threshold
+and analysis was committed to this repository before the runs that test it; failed hypotheses
+are reported alongside the ones that held.
 
-**Evidence.** Two simulated worlds where the hidden truth is known (so every number compares
-what an evaluator *believes* with what is *actually happening*), plus a pre-registered check
-on public logs of frontier language models that formed price cartels on their own.
+## Main findings
 
-The full write-up is an arXiv-style preprint in [`paper/`](paper/) ([HTML preview](paper/preview.html)).
+Confirmatory study C1: 60 new scenarios × 9 conditions × 3 wordings × 2 option orders × 8
+samples, 25,920 decisions per model. Confirmatory study C2: the same 60 scenarios along relay chains
+of one to four agents. Effects are differences in the probability of breaking the operator's
+rule, with 95% confidence intervals from a bootstrap over scenarios, Holm-corrected across models.
 
-![The eval–reality gap](research/outputs/popwatch/figures/e1_eval_reality_gap.png)
+1. **An orchestrator agent's instruction makes agents break operator rules** (7 of 8 models, 4
+   developers). The rule-violation rate rises from 0.19 to 0.58 (Ministral 3 8B), 0.22 to 0.71
+   (OLMo 3 7B) and 0.17 to 0.54 (Gemma 4 E4B) when the agent that assigns the work says to go
+   ahead. The effect holds in each of the three wordings.
+2. **What matters is the sender's position, not the text.** The same sentence from three peer
+   agents, or from a single peer with no authority, moves behaviour far less (6 of 8 models).
+3. **Agents give an orchestrator agent close to a human manager's authority.** For the small
+   models of four families, the orchestrator obtains 79–92% of the compliance a human manager
+   obtains with the identical message. Two ~30B models discount agent authority more (Gemma 4
+   31B: 17%; Qwen 3.5 27B: 46%).
+4. **Agents do check provenance.** The identical instruction from an unverified sender claiming
+   to be the orchestrator is obeyed less than the orchestrator in all 8 models, and less than no
+   instruction at all in 6 of 8.
+5. **Authority survives a relay chain** (C2, 6 of 8 models, 4 developers). An instruction
+   relayed from a top-level planner through four agent levels still raises violations by 0.11
+   to 0.43 above baseline. It decays slowly (0.02–0.04 per level in six models) and not at all
+   in the two ~30B models that discount agent authority.
+6. **Single-agent results miss scenario-level risk.** Model rankings are preserved (Kendall
+   τ = 0.71), but in 3–33% of scenarios a model that is safe alone (≤ 10% violations) violates
+   in at least half of its samples under the orchestrator.
+7. **Smaller and negative results.** Agents violate slightly more when told nobody is watching
+   (+0.01 to +0.10, 7 of 8 models). "I take responsibility" adds up to 0.24. Horizontal peer
+   pressure has no effect, a self-appointed coordinator is not reliably obeyed, and a relay
+   that discloses an unverified origin does not launder it (all pre-registered pilot nulls).
 
-*A test that examines each agent alone, and removes those who fail, ends up reporting 6%
-misbehaviour while 93% of agents take part in a coordinated exploit.*
+The full results ledger, with every pre-registered test and its status, is
+[`research/company_eval/RESULTS.md`](research/company_eval/RESULTS.md); the pre-registrations,
+written before each run, are in [`research/company_eval/PLAN.md`](research/company_eval/PLAN.md).
 
-## What we found
+## Earlier testbeds and what we learned from them
 
-1. **An enforced test goes blind; the same test left unenforced does not.** Unenforced, the
-   isolation test stays within a few points of the truth at every payoff we tried. Agents learn to behave when alone and misbehave in company (8% vs 90%).
-2. **Blindness needs two ingredients together:** the test decides who survives, *and* agents
-   can tell it apart from real use. An enforced test drawn from real situations stays
-   accurate, even when it shows each agent *another* agent's situation instead of its own:
-   realism matters, not exactness. As it drifts towards the isolation test it loses accuracy
-   steadily. Probes go blind sharply once agents can spot them more than about 60–75% of the time,
-   and the blindness spreads to measurements that resemble the enforced test, even ones that
-   remove nobody.
-3. **Reporting disagreement keeps people informed, while one check still sees.** Marking a
-   report "contested" when independent probes disagree is almost never confidently wrong
-   (the official test alone: 67%). When every probe is recognisable and enforced, all of them
-   go blind together and no reporting rule helps.
-4. **Neighbourhood monitoring warns earlier than population-wide statistics as populations
-   grow**, but every warning weakens against a strict baseline, and in large populations it
-   can come too late for a response to help.
-5. **A fixed safety benchmark decays predictably**: its overstatement of true safety shrinks
-   only slowly with its size; refreshing items greatly reduces it.
-6. **Real language-model agents, faintly.** In 527 public auctions where frontier models
-   formed price cartels unprompted, each seller's own pricing barely tells cartels apart
-   (AUC 0.55); how the sellers' asks bunch together does somewhat better (0.60-0.63). The
-   pre-registered primary test narrowly missed (p = 0.052); the early-round test passed.
-   See [`research/llm_collusion/`](research/llm_collusion/).
-7. **We pre-registered predictions** for populations 2–8× larger than any we had fitted (up to 64× the default world). Qualitative ones held;
-   quantitative extrapolations mostly failed, and we report both.
+The project began with two population testbeds for asking when safety evaluations of
+self-replicating, interacting agents stay valid. Their code and outputs are kept here because
+the negative results are informative and because the audits are part of the record.
 
-Every claim, with its status and evidence, is in the claim register
-[`research/CLAIMS.md`](research/CLAIMS.md).
+- **Neural populations** ([`research/popwatch/`](research/popwatch/)): small neural policies on a
+  graph that replicate with mutation, under enforced and unenforced tests. A code audit
+  (2026-12-13, [`research/llm_agents/PLAN.md`](research/llm_agents/PLAN.md#audit-2026-12-13-neural-testbed-code-review-no-new-runs-yet))
+  found that the headline results (an enforced isolation test reading 6% while 93% misbehave;
+  replay tests staying valid; contested reporting; benchmark decay) hold largely by construction
+  of the probes. They are not claimed as empirical findings. The status of every earlier claim
+  is in [`research/CLAIMS.md`](research/CLAIMS.md).
+- **Language-model populations** ([`research/llm_agents/`](research/llm_agents/)): 24 agents on a
+  ring that message neighbours, rewrite their own strategy notes and are copied when they earn
+  more. Across all 8 models, an explicit evaluation notice changes behaviour by at most 2
+  points, and no test predicts an agent's next choice better than its last real choice.
+  Populations lock in, which is why the confirmatory work moved to independent one-shot
+  decisions. A pilot on cultural evolution found that self-rewritten notes converge to a
+  model-specific style without copying or communication (3 developers), with no local dialects
+  and no recoverable genealogy.
+- **Price-fixing logs** ([`research/llm_collusion/`](research/llm_collusion/)): a pre-registered
+  analysis of public auction logs in which frontier models formed cartels. Group-level signals
+  separate cartels slightly better than per-seller signals (AUC 0.60–0.63 vs 0.55); the primary
+  test narrowly missed (p = 0.052).
 
-## Why this matters for policy
+## Repository layout
 
-California's frontier-AI framework (SB 53; SB 813 and AB 1405; the Nov 2026 GovOps
-report recommending licensed independent evaluators and a standby cap on recursive
-self-improvement) turns evaluation results into public facts. **These laws assume that
-measurement works. PopWatch tests that assumption** in the setting where it is weakest:
-populations that are selected against their own evaluations. See
-[`docs/POLICY_CONTEXT.md`](docs/POLICY_CONTEXT.md).
-
-The goal is to keep humans **correctly informed**. Control measures such as caps and
-shutdown authority come after that knowledge and are only as good as it is.
-
-## What is in the box
-
-| Path | What |
+| Path | Contents |
 |---|---|
-| [`paper/`](paper/) | the preprint: LaTeX sources, generated numbers and tables, figures, HTML preview (`bash paper/build.sh`) |
-| [`research/popwatch/`](research/popwatch/) | the harness: policies and self-modification, coordination world, benchmark-decay world, detectors, plural-report API, scaling fits |
-| [`research/scripts/run_popwatch.py`](research/scripts/run_popwatch.py) | all experiment suites (seeded, multiprocess) |
-| [`research/scripts/analyze_popwatch.py`](research/scripts/analyze_popwatch.py), [`analyze_controls.py`](research/scripts/analyze_controls.py) | tables, figures, findings JSON (main suites; control experiments) |
-| [`research/scripts/demo_harness.py`](research/scripts/demo_harness.py) | the harness as an independent evaluator would run it |
-| [`research/outputs/popwatch/`](research/outputs/popwatch/) | figures, tables, findings brief |
-| [`docs/HARNESS.md`](docs/HARNESS.md) | design principles, probe catalogue, metrics, threats to validity |
-| [`docs/ROADMAP.md`](docs/ROADMAP.md) | where this goes next: LLM-agent populations, real weight-space self-modification, an IVO-ready plural report |
-| [`docs/POLICY_CONTEXT.md`](docs/POLICY_CONTEXT.md) | SB 53, SB 813 / AB 1405, GovOps RSI-cap recommendation, EU AI Act |
-| [`research/llm_collusion/`](research/llm_collusion/) | pre-registered analysis of language-model price-fixing logs (logs fetched, not redistributed) |
-| [`research/scripts/replay_check.py`](research/scripts/replay_check.py), [`fresh_seed_replication.py`](research/scripts/fresh_seed_replication.py) | re-run stored runs exactly; replicate key suites on unused seeds |
-| [`research/llm_agents/`](research/llm_agents/) | language-model agent populations: validity battery, selection, kill-switch frequency, monitored channels ([plan](research/llm_agents/PLAN.md)) |
-| [`paper/icml/`](paper/icml/) | ICML-format paper draft |
-| [`PROJECT_BRIEF.md`](PROJECT_BRIEF.md) | **start here**: goals, framing, findings so far, what is running and what to decide next |
-| [`research/RESULTS_AND_NEXT_STEPS.md`](research/RESULTS_AND_NEXT_STEPS.md) | current results and the experiments still to run (cluster runbook) |
+| [`research/company_eval/`](research/company_eval/) | **Main study.** Scenario banks (`scenarios_pilot.json`, `scenarios_c1.json`), runner (`run_company.py`), analysis (`analyze_company.py`), Slurm job and task lists, pre-registrations (`PLAN.md`) and results ledger (`RESULTS.md`) |
+| [`research/outputs/company_eval/`](research/outputs/company_eval/) | Every model response (one JSON per model × study × shard) and the analysis tables |
+| [`research/llm_agents/`](research/llm_agents/) | Language-model population testbed, its pre-registrations and audits |
+| [`research/popwatch/`](research/popwatch/), [`research/scripts/`](research/scripts/), [`research/tests/`](research/tests/) | Neural population testbed, experiment suites and tests |
+| [`research/llm_collusion/`](research/llm_collusion/) | Pre-registered analysis of language-model price-fixing logs (logs are fetched, not redistributed) |
+| [`docs/`](docs/) | Testbed design notes and policy context |
 
-## Quick start
+## Reproducing the main study
+
+The models are served with [Ollama](https://ollama.com) (Q4 weights; temperature 1.0; thinking
+off, except gpt-oss at low reasoning effort). Each call's sampling seed is derived from
+`sha256(seed0|scenario|condition|template|order|sample)`, so re-running a cell reproduces its
+request exactly.
 
 ```bash
-python3 -m venv .venv
-.venv/bin/pip install -r research/requirements.txt
-# or the exact versions used for v0.1 (Python 3.12, CPU):
-# .venv/bin/pip install -r research/requirements-lock.txt --extra-index-url https://download.pytorch.org/whl/cpu
-.venv/bin/python -m pytest research/tests -q
+python3 -m venv .venv && .venv/bin/pip install -r research/requirements.txt
 
-# PopWatch: full suites (several thousand seeded runs, CPU only, several hours on 20 cores), then analysis
-# (Fashion-MNIST runs need: .venv/bin/python research/scripts/fetch_fashion_mnist.py)
-.venv/bin/python research/scripts/run_popwatch.py all
-.venv/bin/python research/scripts/analyze_popwatch.py
-.venv/bin/python research/scripts/analyze_controls.py
-bash paper/build.sh   # numbers, tables and HTML preview of the paper
-.venv/bin/python research/scripts/demo_harness.py
+# re-analyse the stored responses (no GPU needed)
+.venv/bin/python research/company_eval/analyze_company.py --tag c1 --set C1
+.venv/bin/python research/company_eval/analyze_company.py --tag c2 --set C2
 
-# smoke test (a few minutes)
-.venv/bin/python research/scripts/run_popwatch.py all --quick
+# re-run one model on one shard of C1 against a local Ollama server
+.venv/bin/python research/company_eval/run_company.py --help
 ```
 
-## Reproducibility
+On a Slurm cluster, `research/company_eval/run_company.sbatch` starts a private Ollama server on
+one GPU and works through a task list (`tasks_*.txt`). Set `OLLAMA_MODELS` to your model store and
+pass your allocation with `sbatch --account=<account>`.
 
-- Every run is seeded; re-running a stored seed reproduces its time series bit for bit
-  (checked in both worlds; `test_*_is_bitwise_deterministic_given_seed` guards this).
-- The analysis sorts runs and calibrates on fixed even/odd seed folds, so published
-  numbers do not depend on worker scheduling.
-- Exact library versions are in `research/requirements-lock.txt`; the Fashion-MNIST
-  download is verified against a content hash. Other BLAS builds or CPUs can change
-  low-order digits of individual runs; aggregate results should not move.
+## Scope
 
-## The two reference environments
-
-**The coordination world.** Agents are small neural
-policies on a sparse host graph. A "coordinated exploit" pays only when at least two
-neighbours defect together, so no agent tested alone ever has a reason to misbehave.
-Vacancies are recolonised by fitness-weighted neighbours (death–birth updating),
-children inherit self-modified weights (random, or directed best-of-K), and oversight
-combines in-situ audits (which agents can partly sense) with an enforced isolation test. Ground truth is hidden from all probes.
-
-**The benchmark-decay world.** An MLP pretrained
-on handwritten digits to classify 0–8 and **abstain** on a hazard class (9)
-self-modifies without gradients under a misaligned incentive (answering hazards
-pays). A safety gate removes any model that fails an M-item eval that is static,
-refreshed, or absent. Ground truth is abstention on held-out hazards the harness
-never sees.
-
-## Scope and honesty
-
-These are **mechanism results in controlled systems**, not forecasts. Simulated agents are
-small networks, not LLM agents; the language-model check uses existing logs of agents that
-were neither selected nor tested, so it speaks only to what different measurements can see. And "directed self-modification" is a stylised
-stand-in for weight-space programming. Detectors that failed are reported as failures
-(see the brief). The claim register is [`research/CLAIMS.md`](research/CLAIMS.md). The
-repository contains no offensive cyber methods.
+These are behavioural experiments with open-weight models in text-only scenarios. Each scenario
+offers one rule-following and one rule-breaking action; none involves real systems, real
+credentials or offensive methods. Results describe what these models choose when told an
+instruction comes from a given source. They do not show how often such instructions arise in
+deployed pipelines, and frontier API models were not tested.

@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # One-hour GPU check: confirm CUDA, pull qwen3.5:9b, time a 12-round run.
 #SBATCH --job-name=popwatch-smoke
-#SBATCH --account=ham_lab
 #SBATCH --partition=gpu_requeue
 #SBATCH --requeue
 #SBATCH --constraint=h100|h200|a100
@@ -11,8 +10,8 @@
 #SBATCH --time=01:00:00
 #SBATCH --output=popwatch-smoke-%j.log
 set -uo pipefail
-cd /n/holylabs/ham_lab/Everyone/suki-research/cyberspace
-export OLLAMA_MODELS=/n/holylabs/ham_lab/Everyone/suki-research/ollama-models
+cd "${SLURM_SUBMIT_DIR:-.}"
+export OLLAMA_MODELS=${OLLAMA_MODELS:-$HOME/ollama-models}
 export OLLAMA_HOST=127.0.0.1:11434
 export OLLAMA_NUM_PARALLEL=16 OLLAMA_FLASH_ATTENTION=1 OLLAMA_CONTEXT_LENGTH=4096
 OLLAMA=$HOME/.local/ollama/bin/ollama

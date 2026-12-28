@@ -1,6 +1,16 @@
 # Claims register (audited)
 
-Every claim the paper, poster, dashboard or README makes, with its status and evidence.
+> **Audit status (2026-12-13).** A code review of the neural testbed found that several claims
+> below are true largely *by construction* of the probes: the isolation probe's input never occurs
+> in real use, so it is identifiable from its input, and the replay probe reads the exact input that
+> generated the ground truth. Claims P1–P5, P9 and P24 (isolation blindness, replay validity,
+> contested reporting) and P12, P13, P20 (benchmark decay) are therefore **not** stated as empirical
+> findings. P7, P22 and P23 (large-population monitoring) rest on a single parameter point and are
+> treated as fragile. The rejected and hypothesis rows stand as written. Details:
+> `research/llm_agents/PLAN.md`, sections "Audit (2026-12-13)". The current findings of this
+> repository are in `research/company_eval/RESULTS.md`.
+
+Every claim made from the population testbeds, with its status and evidence.
 Status codes: **supported** (simulation or data in this repository), **hypothesis** (plausible,
 not established), **mixed** (holds in some settings only), **rejected/overclaim** (do not state).
 
