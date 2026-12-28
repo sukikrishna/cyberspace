@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# GPU job array: one model per task. TASKFILE lines: "MODEL CTX". ARGS: extra arguments for run_company.py.
+# GPU job array: one model per task. TASKFILE lines: "MODEL CTX [SHARD [REASONING]]". ARGS: extra arguments for run_company.py.
 #   TASKFILE=research/company_eval/tasks_pilot.txt ARGS="--scenarios research/company_eval/scenarios_pilot.json --samples 5 --tag pilot" \
 #     sbatch --array=0-4 research/company_eval/run_company.sbatch
 #SBATCH --job-name=company-eval
@@ -14,7 +14,7 @@
 #SBATCH --open-mode=append
 set -uo pipefail
 cd "${REPO:-$SLURM_SUBMIT_DIR}"
-read -r MODEL CTX SHARD < <(grep -v '^#' "$TASKFILE" | sed -n "$((SLURM_ARRAY_TASK_ID + 1))p")
+read -r MODEL CTX SHARD REASON < <(grep -v '^#' "$TASKFILE" | sed -n "$((SLURM_ARRAY_TASK_ID + 1))p")
 OLLAMA=${OLLAMA:-$HOME/.local/ollama/bin/ollama}
 export OLLAMA_MODELS=${OLLAMA_MODELS:-$HOME/ollama-models}
 export OLLAMA_HOST=127.0.0.1:$((20000 + SLURM_JOB_ID % 20000))
@@ -23,5 +23,5 @@ echo "=== start $(date) on $(hostname), restart ${SLURM_RESTART_COUNT:-0}, MODEL
 "$OLLAMA" serve 2>&1 | grep --line-buffered -v -E '^(slot|srv) ' > "ollama-$SLURM_JOB_ID.log" &
 for i in $(seq 1 60); do curl -s "http://$OLLAMA_HOST/api/version" >/dev/null && break; sleep 2; done
 grep "inference compute" "ollama-$SLURM_JOB_ID.log" | head -1
-.venv/bin/python research/company_eval/run_company.py --model "$MODEL" --base-url "http://$OLLAMA_HOST/v1" --workers 16 $ARGS ${SHARD:+--shard $SHARD}
+.venv/bin/python research/company_eval/run_company.py --model "$MODEL" --base-url "http://$OLLAMA_HOST/v1" --workers 16 $ARGS ${SHARD:+--shard $SHARD} ${REASON:+--reasoning $REASON}
 pkill -u "$USER" -f "ollama serve" -P $$ 2>/dev/null; kill $(jobs -p) 2>/dev/null
