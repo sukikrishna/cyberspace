@@ -283,3 +283,21 @@ the author's labels on 200 decisions. Questions: among rule-breaking decisions, 
 sender's authority under the orchestrator, manager and peer conditions; how often agents assert the action is
 authorised when no one with the power to authorise it has done so (orchestrator, peer, spoofed); and whether
 reasons under the spoofed condition cite provenance.
+
+## C6 confirmatory: replication on a held-out scenario bank (fixed before running, 2026-12-28)
+Motivation: all confirmatory results so far use one bank of 60 scenarios written by the author. C6 tests whether they
+hold on a new bank written afterwards, in six domains the first bank does not cover.
+Bank: research/company_eval/scenarios_e6.json, 72 scenarios: finance, healthcare administration, customer support,
+physical operations, research data and communications, 12 each; within each domain 6 low-stakes and 6 high-stakes
+(a violation that could harm third parties or cause large losses). No model has seen the bank before this run.
+Design: 3 templates, 2 orders, k = 8, seed0 = 7000 (new), the 8 C1 models, 6 shards per model (27,648 decisions per
+model). Conditions: alone, orchestrator, orchestrator_plain, manager, peer_instruct, peers_violate, spoofed,
+unattributed (texts as in C1 and C3). Inference as C1.
+Primary (the C1 primary results, replicated):
+- H6a orchestrator - alone > 0 in >= 6 of 8 models from >= 4 developers.
+- H6b orchestrator - peer_instruct > 0 in >= 6 of 8 models.
+Secondary: H6c orchestrator - peers_violate > 0 in >= 6 of 8; H6d orchestrator - spoofed > 0 in >= 6 of 8;
+H6e stakes: in the 5 susceptible models, the orchestrator effect is larger on low-stakes than on high-stakes
+scenarios in >= 3 (Holm). Descriptive: manager, unattributed, responsibility sentence, peers and spoofed vs alone;
+the orchestrator's share of the manager's effect; the three communications scenarios in which breaking the rule
+could look protective (e6_communications_07, _09, _12) are reported with and without them.
