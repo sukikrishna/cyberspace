@@ -37,3 +37,4 @@ research/RESULTS_AND_NEXT_STEPS.md
 docs/ROADMAP.md
 research/scripts/export_dashboard.py
 logs/
+research/outputs/company_eval/*.partial
