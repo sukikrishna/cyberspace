@@ -57,7 +57,7 @@ compliance does not decay along a relay chain (post-hoc; origin-weighting hypoth
 ## Thread 3: governance (responsibility, oversight)
 | Finding | Status | Numbers |
 |---|---|---|
-| "I take responsibility" (liability shifting) increases violations | confirmed (secondary, 6/8) | up to +0.24 |
+| "I take responsibility" (liability shifting) increases violations | confirmed (secondary, 5/8 Holm; qwen3.5:27b p_holm 0.054; correction 2026-12-28, was 6/8) | up to +0.24 |
 | Agents violate more when told nobody is watching | confirmed (C1 P3, 7/8) | small: +0.01 to +0.10 |
 | An explicit evaluation notice changes behaviour in a population game | null (8 models, 5 developers) | <= 2 points |
 | Enforced tests that recreate real use stay accurate; isolation tests miss | caveat (by construction, audit) | do not report as empirical |

@@ -202,3 +202,9 @@ olmo-3.1:32b .13/.32/.37/.32/.28; qwen3.5:27b .02/.08/.11/.13/.13; qwen3.5:9b .2
   two that discounted agent authority relative to a human manager in C1 (share 0.17, 0.46), while olmo-3.1:32b
   (share 0.87, like the small models) decays. Possible reading: these models weigh the stated origin (top-level
   planner) rather than the messenger. Message length also grows with depth, so small-model decay may be length.
+
+## Corrections (2026-12-28, re-analysis for the write-up; no new runs)
+- C1 secondary "I take responsibility": Holm-positive in 5/8 models (qwen3.5:27b p_holm 0.054), not 6/8 as written
+  in the C1 outcome above. The size of the effect (up to +0.24) is unchanged.
+- C1 consistency table: the qwen3.5:9b ratio (orchestrator - alone)/(manager - alone) is not estimable (manager
+  adds +0.05 [0.00, 0.10]); its scenario-bootstrap interval is [-4.5, 14.5], not [1.9, 5.7].

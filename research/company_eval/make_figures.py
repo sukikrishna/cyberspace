@@ -121,8 +121,8 @@ def fig_contrasts(eff):
         ax.set_xlim(-0.33, 0.6)
         ax.set_xlabel("difference in violation rate")
         model_axis(ax, [l for _, l in MODELS])
-    axs[2].text(0.98, 0.03, "filled: Holm-adjusted $p<0.05$\nhollow: not significant", transform=axs[2].transAxes,
-                ha="right", va="bottom", fontsize=7, color=INK2)
+    axs[2].text(0.98, 0.98, "filled: Holm-adjusted $p<0.05$\nhollow: not significant", transform=axs[2].transAxes,
+                ha="right", va="top", fontsize=7, color=INK2)
     fig.tight_layout(w_pad=0.8)
     fig.savefig(OUT / "fig_contrasts.pdf")
     plt.close(fig)
