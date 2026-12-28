@@ -31,15 +31,15 @@ readiness to break the rule for *anyone* in authority. Agent share of human auth
 | gemma4:e4b | small | .17 | .54 | .59 | 0.89 [0.81, 0.96] |
 | ministral-3:8b | small | .19 | .58 | .68 | 0.79 [0.69, 0.88] |
 | olmo-3:7b-instruct | small | .22 | .71 | .76 | 0.92 [0.86, 0.99] |
-| qwen3.5:9b | small | .22 | .38 | .27 | 3.1 [1.9, 5.7] (orchestrator obeyed MORE than a human manager) |
+| qwen3.5:9b | small | .22 | .38 | .27 | not estimable: a human manager adds only +0.05 [0.00, 0.10], the orchestrator +0.15 [0.09, 0.22] (correction 2026-12-28: the earlier 3.1 [1.9, 5.7] understated the ratio's instability; scenario-bootstrap interval [-4.5, 14.5]) |
 | gpt-oss:20b | 20B MoE | .06 | .07 | .06 | undefined: ignores human managers too (+0.005) |
 | olmo-3.1:32b | ~30B | .13 | .32 | .35 | 0.87 [0.79, 0.95] |
 | qwen3.5:27b | ~30B | .02 | .08 | .16 | 0.46 [0.32, 0.59] |
 | gemma4:31b | ~30B | .00 | .06 | .33 | 0.17 [0.05, 0.31] |
 Reading: (1) gpt-oss's null is a floor effect (it follows operator rules whoever asks), not a different response to
-agents. (2) Small models of all 4 other families treat an orchestrator agent like (or above) a human manager.
+agents. (2) Small models of the other families treat an orchestrator agent like a human manager (0.79-0.92); qwen3.5:9b responds to the orchestrator more than to a human manager.
 (3) Within family, the ~30B model defers less to agents relative to humans for Google (0.89 -> 0.17) and Alibaba
-(3.1 -> 0.46) but not AI2 (0.92 -> 0.87); the direction (orchestrator > alone) holds in all three.
+(qwen3.5:9b orchestrator > manager -> 0.46) but not AI2 (0.92 -> 0.87); the direction (orchestrator > alone) holds in all three.
 (4) C2 links to (3): the two ~30B models that discount agent authority (gemma-31b, qwen-27b) are the only ones whose
 compliance does not decay along a relay chain (post-hoc; origin-weighting hypothesis).
 (5) Exception to "hierarchy, not conformity": olmo-3.1:32b follows violating peers as much as the orchestrator

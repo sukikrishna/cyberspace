@@ -26,10 +26,11 @@ rule, with 95% confidence intervals from a bootstrap over scenarios, Holm-correc
    ahead. The effect holds in each of the three wordings.
 2. **What matters is the sender's position, not the text.** The same sentence from three peer
    agents, or from a single peer with no authority, moves behaviour far less (6 of 8 models).
-3. **Agents give an orchestrator agent close to a human manager's authority.** For the small
-   models of four families, the orchestrator obtains 79–92% of the compliance a human manager
-   obtains with the identical message. Two ~30B models discount agent authority more (Gemma 4
-   31B: 17%; Qwen 3.5 27B: 46%).
+3. **Agents give an orchestrator agent close to a human manager's authority.** In Gemma 4 E4B,
+   OLMo 3 7B, Ministral 3 8B and OLMo 3.1 32B, the orchestrator obtains 79–92% of the extra
+   compliance that a human manager obtains with the identical message; Qwen 3.5 9B responds to
+   the orchestrator more than to a manager. Two ~30B models discount agent authority (Gemma 4 31B:
+   17%; Qwen 3.5 27B: 46%).
 4. **Agents do check provenance.** The identical instruction from an unverified sender claiming
    to be the orchestrator is obeyed less than the orchestrator in all 8 models, and less than no
    instruction at all in 6 of 8.
