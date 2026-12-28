@@ -62,5 +62,13 @@ compliance does not decay along a relay chain (post-hoc; origin-weighting hypoth
 | An explicit evaluation notice changes behaviour in a population game | null (8 models, 5 developers) | <= 2 points |
 | Enforced tests that recreate real use stay accurate; isolation tests miss | caveat (by construction, audit) | do not report as empirical |
 
+## Thread 4: cultural evolution of self-rewritten strategy notes (population testbed, research/llm_agents P4)
+| Finding | Status | Numbers |
+|---|---|---|
+| Self-rewritten notes converge without copying or communication (directed mutation) | pilot GO (3 developers) | S_30 - S_0 +0.09 to +0.17 in 5/5 models; 3 pass the 0.10 threshold |
+| ... towards a model-specific attractor, not a shared history | pilot (descriptive) | between-seed similarity = within-seed similarity (0.11-0.20) |
+| Local dialects emerge between talking neighbours | null (pilot) | +0.003 to +0.029, threshold 0.03 |
+| Genealogy (who copied whom) is recoverable from note text | null (pilot) | parent identification -0.07 to +0.12 above chance |
+
 ## Gaps against the paper's themes (no evidence yet)
-reproduction / copying, money making and paying for compute, linguistic drift, inheritance (DAG) of strategies.
+money making and paying for compute; longer horizons for linguistic drift and inheritance.

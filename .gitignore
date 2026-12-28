@@ -27,3 +27,4 @@ research/llm_collusion/data/
 poster/
 references/
 *.pptx
+research/outputs/company_eval/*.server_failure

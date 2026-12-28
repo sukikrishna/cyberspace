@@ -355,3 +355,18 @@ Exploratory only: half-life of initial content words; copy vs none effect on S_t
 Critique noted in advance: convergence under rewriting can be "the model's default style" - that is the claim (mutation
 biased toward model-specific attractors), not a confound; H-trace can be inflated if parents and children happen to be
 neighbours, so it is evaluated in silent worlds only.
+
+### P4 outcome (2026-12-14; 5 models x 4 cells x 5 seeds, all 100 runs; <= 1 unparsed decision per run)
+Analysis: `analyze_culture.py` (fixed before data); outputs `research/outputs/llm_agents/culture_L/`.
+Mean pairwise note similarity S rises from 0.023 at round 0 to 0.10-0.24 at round 30 in every model and cell.
+- H-dir GO (3 developers): S_30 - S_0 in none/silent worlds (no copying, no talk): gemma4:e4b +0.131 [0.118, 0.144],
+  gpt-oss +0.174 [0.161, 0.187], qwen3.5:9b +0.140 [0.130, 0.148] pass; ministral-3 +0.089 and olmo-3-instruct +0.087
+  are positive with CIs excluding 0 but below the 0.10 threshold. Notes converge without copying or communication.
+  Similarity between notes of *different* seeds of the same model (0.109-0.199) equals similarity within a seed
+  (0.109-0.197): the notes converge to a model-specific attractor, not to a shared local history.
+- H-dialect NO-GO: neighbour minus non-neighbour similarity, talk minus silent, +0.003 to +0.029 (none >= 0.03).
+  No local dialects within 30 rounds.
+- H-trace NO-GO: parent identification from text beats chance (1/6) by -0.07 to +0.12; passes in none. Copied notes
+  are rewritten towards the model's attractor within 5 rounds, so genealogy is not recoverable from text.
+Reading: self-rewriting in these models is directed mutation towards a model-specific default; heredity of text is
+erased quickly. Pilot only; not taken to a confirmatory study.
